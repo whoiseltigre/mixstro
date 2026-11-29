@@ -11,6 +11,7 @@ import { BAND_GLOW, nameWash } from "@/lib/projects";
 import { createClient } from "@/lib/supabase/server";
 import { FadeImg } from "@/components/fade-image";
 import { BandActions } from "@/components/band-actions";
+import { SafetyMenu } from "@/components/safety-menu";
 import { Toaster } from "@/components/toast";
 import { getOpenSeats, getUnclaimedBand } from "@/lib/band-claim";
 import { SeatList } from "@/components/band-claim";
@@ -93,6 +94,9 @@ export default async function BandPageView({ params }: Params) {
             <ButtonLink href="/" variant="glass" className="h-10 !w-auto px-4 text-subhead">
               Join Mixstro
             </ButtonLink>
+          )}
+          {signedIn && !band.isMember && !band.sample && band.members[0] && (
+            <SafetyMenu username={band.members[0].username} name={band.members[0].name} about={{ label: "this band page", ref: `band ${band.id} ${band.name}` }} canBlock={false} />
           )}
         </header>
 

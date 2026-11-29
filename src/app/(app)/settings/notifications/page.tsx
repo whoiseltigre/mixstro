@@ -1,7 +1,7 @@
 "use client";
 
-import { isNativeApp } from "@/lib/native";
-import { BackButton, Toggle } from "@/components/ui";
+import { canOpenAppSettings, isNativeApp, nativePlatform, openAppSettings } from "@/lib/native";
+import { BackButton, Button, Toggle } from "@/components/ui";
 import { type Channel, NOTIFICATION_TYPES, useNotificationPrefs, wants } from "@/lib/notifications";
 import { useState } from "react";
 import { usePush } from "@/lib/push-client";
@@ -59,9 +59,13 @@ function ThisDevice() {
     off: { title: "Push is off on this device", sub: "Turn it on to hear about Connects and messages right away." },
     blocked: {
       title: "Push is blocked on this device",
-      sub: isNativeApp()
-        ? "Open iPhone Settings, tap Mixstro, then Notifications, and turn on Allow Notifications."
-        : "Your browser is set to block Mixstro. Allow notifications for app.mixstro.com in its site settings.",
+      sub: !isNativeApp()
+        ? "Your browser is set to block Mixstro. Allow notifications for app.mixstro.com in its site settings."
+        : canOpenAppSettings()
+          ? "Turn on Allow Notifications for Mixstro in your phone's Settings."
+          : nativePlatform() === "android"
+            ? "Open your phone's Settings, then Apps, Mixstro, Notifications, and turn them on."
+            : "Open iPhone Settings, tap Mixstro, then Notifications, and turn on Allow Notifications.",
     },
     install: { title: "Add Mixstro to your Home Screen", sub: "On iPhone and iPad, push works once Mixstro is on your Home Screen. Tap Share, then Add to Home Screen, and open it from there." },
   };
@@ -76,6 +80,11 @@ function ThisDevice() {
       </span>
       {(state === "on" || state === "off") && <Toggle label="Push on this device" on={state === "on"} onChange={(on) => (on ? enable() : disable())} />}
       </div>
+      {state === "blocked" && canOpenAppSettings() && (
+        <Button variant="glass" onClick={() => openAppSettings()}>
+          Open Settings
+        </Button>
+      )}
       {state === "on" && <TestPush />}
     </section>
   );

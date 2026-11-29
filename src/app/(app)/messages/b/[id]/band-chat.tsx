@@ -13,6 +13,7 @@ import { nameWash } from "@/lib/projects";
 import { createClient } from "@/lib/supabase/client";
 import { useStickToBottom } from "@/lib/use-stick-to-bottom";
 import { markBandRead, sendBandMessage, sendBandVoice } from "../../../bands/actions";
+import { ChatSafetyButton, useReportHold } from "./report";
 import { VoiceBubble, clock, uploadVoice, useVoiceRecorder, type Recording } from "../../[id]/voice";
 
 /** The band chat: members talk, and the band's updates (new show, someone asked about the open spot) land here too. */
@@ -117,6 +118,7 @@ export function BandChatView({ chat }: { chat: BandChat }) {
         <Link href={`/b/${band.id}`} className="hit-slop relative glass h-[34px] px-3 rounded-full text-footnote font-semibold flex items-center shrink-0">
           Band page
         </Link>
+        {!chat.demo && <ChatSafetyButton bandId={band.id} members={chat.members} />}
       </header>
 
       {chat.nextShow && <PinnedShow show={chat.nextShow} />}
@@ -304,13 +306,23 @@ function Item({ m, bandId, showName, demo }: { m: BandChatMessage; bandId: strin
     </div>
   );
   if (m.mine) return <div className="self-end flex flex-col items-end max-w-[78%]">{bubble}</div>;
+  return <TheirLine m={m} bandId={bandId} showName={showName} demo={demo} bubble={bubble} />;
+}
+
+function TheirLine({ m, bandId, showName, demo, bubble }: { m: BandChatMessage; bandId: string; showName: boolean; demo: boolean; bubble: React.ReactNode }) {
+  const s = m.sender;
+  const quote = m.body ? `: "${m.body.slice(0, 120)}"` : " (voice note)";
+  const report = useReportHold(demo || m.id < 0 ? undefined : s, { label: "this message", ref: `band ${bandId} message ${m.id}${quote}` });
   return (
-    <div className="self-start flex items-end gap-2 max-w-[82%]">
+    <>
+    {report.sheet}
+    <div className="self-start flex items-end gap-2 max-w-[82%]" {...report.handlers}>
       {s && showName ? <Avatar s={s} /> : <span className="w-7 shrink-0" />}
       <div className="flex flex-col gap-1 min-w-0">
         {s && showName && <span className="text-caption text-smoke pl-1.5">{s.name}</span>}
         {bubble}
       </div>
     </div>
+    </>
   );
 }

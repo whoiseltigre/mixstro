@@ -1,5 +1,5 @@
 import { getBandPage, sampleBands, type BandPage } from "./band-page";
-import { SHOW_SAMPLES, getViewer } from "./people";
+import { SHOW_SAMPLES, getViewer, samplesFor } from "./people";
 
 /**
  * The member side of bands: Your band (/bands/<id>), the band chat (/messages/b/<id>),
@@ -286,7 +286,7 @@ export type BandCard = {
 
 /** Every band with someone on Mixstro (and the samples while Mixstro is small). */
 export async function getBands(): Promise<BandCard[]> {
-  const samples: BandCard[] = SHOW_SAMPLES
+  const samples: BandCard[] = samplesFor(await getViewer())
     ? sampleBands().map((b) => ({
         id: b.id,
         name: b.name,

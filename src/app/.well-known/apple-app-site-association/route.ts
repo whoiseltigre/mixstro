@@ -9,8 +9,8 @@ import { NextResponse } from "next/server";
 export const dynamic = "force-dynamic";
 
 export function GET() {
-  const team = process.env.APPLE_TEAM_ID;
-  if (!team) return NextResponse.json({ error: "not set up" }, { status: 404 });
+  // Greigh Labs LLC's Team ID is public (it's in every signed app), so it ships as the default.
+  const team = process.env.APPLE_TEAM_ID || "NXF6528S9M";
   const appID = `${team}.${process.env.APNS_BUNDLE_ID || "com.mixstro.app"}`;
   return NextResponse.json(
     {

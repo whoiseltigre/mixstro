@@ -3,8 +3,12 @@ import WebKit
 import Capacitor
 
 /// Native chrome around the web app, driven from src/lib/native.ts:
-/// - A real iOS tab bar (Liquid Glass on iOS 26+). The site says which tab is active and when
-///   the bar shows (`updateChrome`); taps come back as `tabSelect` / `create` events.
+/// - A real iOS tab bar (Liquid Glass on iOS 26+) with four destinations. The site says which tab
+///   is active and when the bar shows (`updateChrome`); taps come back as `tabSelect` events.
+///   Create is an action, not a destination, so it isn't a tab (Apple's tab bar guidance): the
+///   site draws its own + button above the bar when `updateChrome` reports chrome version 2+.
+/// - Swipe back only where there's somewhere to go back to: off on each tab's first screen.
+/// - `openSettings`: Mixstro's page in the Settings app (turning notifications back on).
 /// - Pull to refresh on the page (`refresh` event, the site calls `endRefresh` when done).
 /// - Native action-sheet menus for long presses (`showMenu`).
 @objc(MixstroNativePlugin)
@@ -15,13 +19,15 @@ public class MixstroNativePlugin: CAPPlugin, CAPBridgedPlugin, UITabBarDelegate 
         CAPPluginMethod(name: "updateChrome", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "endRefresh", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "showMenu", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "openSettings", returnType: CAPPluginReturnPromise),
     ]
+    /// What the site can count on from this build. 2: no Create tab, `back`, `openSettings`.
+    private let chromeVersion = 2
 
     private struct Tab { let href: String; let title: String; let symbol: String; let selected: String }
     private let tabs: [Tab] = [
         Tab(href: "/discover", title: "Home", symbol: "house", selected: "house.fill"),
         Tab(href: "/board", title: "Board", symbol: "pin", selected: "pin.fill"),
-        Tab(href: "create", title: "Create", symbol: "plus.circle.fill", selected: "plus.circle.fill"),
         Tab(href: "/messages", title: "Messages", symbol: "bubble.left.and.bubble.right", selected: "bubble.left.and.bubble.right.fill"),
         Tab(href: "/me", title: "Profile", symbol: "person.crop.circle", selected: "person.crop.circle.fill"),
     ]
@@ -50,13 +56,6 @@ public class MixstroNativePlugin: CAPPlugin, CAPBridgedPlugin, UITabBarDelegate 
         bar.items = tabs.enumerated().map { index, tab in
             let item = UITabBarItem(title: tab.title, image: UIImage(systemName: tab.symbol), selectedImage: UIImage(systemName: tab.selected))
             item.tag = index
-            if tab.href == "create" {
-                // The bright + : always tungsten, never "selected".
-                let config = UIImage.SymbolConfiguration(pointSize: 26, weight: .semibold)
-                item.image = UIImage(systemName: tab.symbol, withConfiguration: config)?.withTintColor(tungsten, renderingMode: .alwaysOriginal)
-                item.selectedImage = item.image
-                item.accessibilityLabel = "Create"
-            }
             return item
         }
         bar.isHidden = true
@@ -96,6 +95,7 @@ public class MixstroNativePlugin: CAPPlugin, CAPBridgedPlugin, UITabBarDelegate 
         let active = call.getString("active")
         let badge = call.getInt("badge") ?? 0
         let canRefresh = call.getBool("refresh") ?? true
+        let canGoBack = call.getBool("back") ?? true
         DispatchQueue.main.async {
             guard let bar = self.tabBar else { return call.resolve() }
             self.wantsTabBar = visible
@@ -109,7 +109,11 @@ public class MixstroNativePlugin: CAPPlugin, CAPBridgedPlugin, UITabBarDelegate 
                 bar.items?[messages].badgeValue = badge > 0 ? String(badge) : nil
             }
             self.bridge?.webView?.scrollView.refreshControl = canRefresh ? self.refresh : nil
-            call.resolve(["height": visible ? bar.frame.height : 0])
+            // A tab's first screen has nothing behind it: an edge swipe there would jump to
+            // whatever tab you were on before, which no iPhone app does.
+            self.bridge?.webView?.allowsBackForwardNavigationGestures = canGoBack
+            bar.layoutIfNeeded()
+            call.resolve(["height": visible ? bar.frame.height : 0, "version": self.chromeVersion])
         }
     }
 
@@ -129,10 +133,6 @@ public class MixstroNativePlugin: CAPPlugin, CAPBridgedPlugin, UITabBarDelegate 
     public func tabBar(_ tabBar: UITabBar, didSelect item: UITabBarItem) {
         let tab = tabs[item.tag]
         selection.selectionChanged()
-        if tab.href == "create" {
-            notifyListeners("create", data: [:])
-            return
-        }
         notifyListeners("tabSelect", data: ["href": tab.href])
     }
 
@@ -171,6 +171,18 @@ public class MixstroNativePlugin: CAPPlugin, CAPBridgedPlugin, UITabBarDelegate 
         DispatchQueue.main.async {
             self.refresh?.endRefreshing()
             call.resolve()
+        }
+    }
+
+    // MARK: Settings
+
+    /// Opens Mixstro's notification settings (iOS 16+), or its page in Settings on older iOS.
+    @objc func openSettings(_ call: CAPPluginCall) {
+        DispatchQueue.main.async {
+            var link = UIApplication.openSettingsURLString
+            if #available(iOS 16.0, *) { link = UIApplication.openNotificationSettingsURLString }
+            guard let url = URL(string: link) else { return call.resolve(["opened": false]) }
+            UIApplication.shared.open(url) { ok in call.resolve(["opened": ok]) }
         }
     }
 

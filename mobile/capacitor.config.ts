@@ -40,6 +40,10 @@ const config: CapacitorConfig = {
   plugins: {
     SplashScreen: { launchShowDuration: 1500, launchAutoHide: false, backgroundColor: "#0F0D0B", showSpinner: false },
     StatusBar: { style: "DARK", overlaysWebView: true },
+    // Android edge to edge: the page runs under the status and gesture bars and reads their size
+    // from env(safe-area-inset-*) (old WebViews get padding instead). "cover" up front avoids a
+    // layout jump on launch; DARK = light icons on Ink.
+    SystemBars: { insetsHandling: "css", initialViewportFitValueHint: "cover", style: "DARK" },
     FirebaseMessaging: { presentationOptions: ["badge", "sound", "alert"] },
     // The web view shrinks above the keyboard, so chat's message box rides up with it.
     Keyboard: { resize: "native", resizeOnFullScreen: true },
