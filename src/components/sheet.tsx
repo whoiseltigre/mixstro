@@ -43,6 +43,21 @@ type Props = {
 const DISMISS_FRACTION = 0.28;
 const FLICK_SPEED = 0.55; // px per ms
 
+let openSheets = 0;
+const SHEETS_EVENT = "mixstro:sheets";
+
+/** True while any sheet is open (the native tab bar sits above web content, so it hides). */
+export function useAnySheetOpen() {
+  const [open, setOpen] = useState(false);
+  useEffect(() => {
+    const update = () => setOpen(openSheets > 0);
+    update();
+    window.addEventListener(SHEETS_EVENT, update);
+    return () => window.removeEventListener(SHEETS_EVENT, update);
+  }, []);
+  return open;
+}
+
 export function Sheet({ onClose, children, className, scrimClassName = "bg-ink/65", labelledBy, label, z = "z-50", center = true, handle = true, style }: Props) {
   const panel = useRef<HTMLDivElement>(null);
   const scrim = useRef<HTMLDivElement>(null);
@@ -52,6 +67,16 @@ export function Sheet({ onClose, children, className, scrimClassName = "bg-ink/6
   onCloseRef.current = onClose;
   const key = useRef(`${Date.now()}-${Math.random()}`).current;
   const pushed = useRef(false);
+
+  // Count open sheets, so the iPhone app's native tab bar (drawn above the page) steps aside.
+  useEffect(() => {
+    openSheets++;
+    window.dispatchEvent(new Event(SHEETS_EVENT));
+    return () => {
+      openSheets--;
+      window.dispatchEvent(new Event(SHEETS_EVENT));
+    };
+  }, []);
 
   // Rise in on the next frame so the transition runs from the closed position.
   useEffect(() => {

@@ -33,7 +33,13 @@ const TODAY_SIZE = 5;
  * Set NEXT_PUBLIC_SAMPLE_PEOPLE=off (and redeploy) to show signed-in people only real musicians.
  */
 export const SHOW_SAMPLES = process.env.NEXT_PUBLIC_SAMPLE_PEOPLE !== "off";
-const SAMPLES = (viewer?: Viewer): Musician[] => (SHOW_SAMPLES ? MUSICIANS.map((m) => asSampleFor(m, viewer)) : []);
+
+/**
+ * Samples for this viewer. Apple's reviewer (the REVIEW_LOGIN_EMAIL account) never sees them,
+ * so review judges the real app, not example content (App Store rule 2.1).
+ */
+export const samplesFor = (viewer?: Viewer | null) => SHOW_SAMPLES && !viewer?.reviewer;
+const SAMPLES = (viewer?: Viewer): Musician[] => (samplesFor(viewer) ? MUSICIANS.map((m) => asSampleFor(m, viewer)) : []);
 
 /**
  * Sample people are written for Los Angeles and for one taste. Shown to a real musician they
@@ -66,7 +72,7 @@ function withSamples(people: Musician[], size: number, viewer: Viewer) {
  * claim a reply is waiting on you or that you sent something you didn't.
  */
 const SAMPLE_THREADS = (viewer?: Viewer): Thread[] =>
-  SHOW_SAMPLES
+  samplesFor(viewer)
     ? THREADS.map((t) => ({
         username: t.with,
         person: asSampleFor(findMusician(t.with)!, viewer),
@@ -115,6 +121,8 @@ export type Viewer = {
   id: string;
   profile: ProfileRow | null;
   influences: Artist[];
+  /** The App Review account (REVIEW_LOGIN_EMAIL): sees only real musicians. */
+  reviewer?: boolean;
 };
 
 const PROFILE_COLUMNS =
@@ -133,7 +141,9 @@ export const getViewer = cache(async (): Promise<Viewer | null> => {
     supabase.from("profiles").select(PROFILE_COLUMNS).eq("id", user.id).maybeSingle<ProfileRow>(),
     supabase.from("influences").select("profile_id, artist_id, artist_name, image_url, rank").eq("profile_id", user.id).order("rank"),
   ]);
-  return { supabase, id: user.id, profile, influences: ((influences ?? []) as InfluenceRow[]).map(toArtist) };
+  const review = process.env.REVIEW_LOGIN_EMAIL?.trim().toLowerCase();
+  const email = typeof claims?.claims.email === "string" ? claims.claims.email.toLowerCase() : "";
+  return { supabase, id: user.id, profile, influences: ((influences ?? []) as InfluenceRow[]).map(toArtist), reviewer: Boolean(review && email === review) };
 });
 
 // Influences picked while artist search was down were saved without a photo; fill in the ones we know.
@@ -454,7 +464,7 @@ export const getProfile = cache(async (username: string): Promise<ProfileView | 
     .eq("username", username.toLowerCase())
     .maybeSingle<ProfileRow>();
   if (!data) {
-    const sample = SHOW_SAMPLES ? findMusician(username) : undefined;
+    const sample = samplesFor(viewer) ? findMusician(username) : undefined;
     return sample ? { person: asSampleFor(sample, viewer), connection: null, viewerId: viewer.id, viewerPhoto: viewer.profile?.avatar_url ?? null } : null;
   }
   const [[person], connections] = await Promise.all([hydrate(viewer, [data]), myConnections(viewer)]);

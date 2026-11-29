@@ -1,5 +1,5 @@
 import { BOARD, findMusician } from "./mock";
-import { SHOW_SAMPLES, getMusicians, getViewer, locate, type Viewer } from "./people";
+import { getMusicians, samplesFor, getViewer, locate, type Viewer } from "./people";
 import type { Musician } from "./mock";
 import { myClips, openingCandidates, toOpening, type CandidateView, type MyClip, type Opening, type OpeningRow } from "./openings";
 
@@ -63,7 +63,7 @@ type PostRow = OpeningRow & {
 const WEEK = 7 * 24 * 60 * 60 * 1000;
 
 function samples(viewer?: Viewer | null): BoardPost[] {
-  if (!SHOW_SAMPLES) return [];
+  if (!samplesFor(viewer)) return [];
   return BOARD.map((p) => {
     const m = findMusician(p.author)!;
     return {

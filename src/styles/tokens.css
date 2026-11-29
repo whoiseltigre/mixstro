@@ -36,17 +36,20 @@
   --font-weight-bold: 640;
 
   /* Type scale (px, after Apple's text styles). Weight carries hierarchy: 400 body, 500-560 labels, 640 titles only. */
-  --text-caption2: 11px;
-  --text-caption: 12px;
-  --text-footnote: 13px;
-  --text-subhead: 14px;
-  --text-callout: 15px;
-  --text-body: 16px;
-  --text-body-lg: 17px;
-  --text-title4: 18px;
-  --text-title3: 20px;
-  --text-title2: 22px;
-  --text-title1: 24px;
+  /* Reading sizes follow the iPhone's text size setting (Dynamic Type) in the app: --type-scale
+     is set from the system body size by src/components/native-shell.tsx. 1 everywhere else.
+     Display sizes stay put: they're already big, and growing them would break layouts. */
+  --text-caption2: calc(11px * var(--type-scale, 1));
+  --text-caption: calc(12px * var(--type-scale, 1));
+  --text-footnote: calc(13px * var(--type-scale, 1));
+  --text-subhead: calc(14px * var(--type-scale, 1));
+  --text-callout: calc(15px * var(--type-scale, 1));
+  --text-body: calc(16px * var(--type-scale, 1));
+  --text-body-lg: calc(17px * var(--type-scale, 1));
+  --text-title4: calc(18px * var(--type-scale, 1));
+  --text-title3: calc(20px * var(--type-scale, 1));
+  --text-title2: calc(22px * var(--type-scale, 1));
+  --text-title1: calc(24px * var(--type-scale, 1));
   --text-title-lg: 28px;
   --text-display-sm: 32px;
   --text-display: 34px;

@@ -1,6 +1,6 @@
 import { cache } from "react";
 import { MUSICIANS, findMusician, type Musician } from "./mock";
-import { SHOW_SAMPLES, getMusicians, getViewer, myConnections } from "./people";
+import { SHOW_SAMPLES, getMusicians, samplesFor, getViewer, myConnections } from "./people";
 
 /**
  * Your network: who you're connected with, who you have in common with someone, and
@@ -81,5 +81,5 @@ export const getNetwork = cache(async (): Promise<Network> => {
         reason: r.reason,
       }));
   // While Mixstro is small, keep the shelf from looking empty.
-  return { demo: false, connections, suggestions: suggestions.length || !SHOW_SAMPLES ? suggestions : SAMPLE_SUGGESTIONS() };
+  return { demo: false, connections, suggestions: suggestions.length || !samplesFor(viewer) ? suggestions : SAMPLE_SUGGESTIONS() };
 });
