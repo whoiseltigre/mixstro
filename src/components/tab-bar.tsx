@@ -4,8 +4,9 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { isNativeApp, mixstroNative } from "@/lib/native";
-import { isSupabaseConfigured } from "@/lib/supabase/config";
+import { useUnread } from "@/lib/use-unread";
 import { CreateSheet } from "./create-sheet";
+import { useAnySheetOpen } from "./sheet";
 import { cx } from "./ui";
 
 export const TABS = [
@@ -56,8 +57,14 @@ export const TABS = [
   },
 ];
 
-// Sample badge in demo mode. TODO: count threads waiting on you once read state is tracked.
-export const UNREAD = isSupabaseConfigured ? 0 : 2;
+/**
+ * The tab a page belongs to. Settings is opened from Profile, so Profile stays lit there, the way
+ * an iPhone app keeps its tab selected on screens pushed from it.
+ */
+export function tabFor(path: string) {
+  const p = path.startsWith("/settings") ? "/me" : path;
+  return TABS.find((t) => p === t.href || p.startsWith(t.href + "/"));
+}
 
 // Full-screen moments (profiles, a conversation, a new connection, search, making something) hide the tab bar.
 const FULL_SCREEN = /^\/(m|connected)\/|^\/messages\/.+|^\/search|^\/board\/new|^\/me\/(projects|highlights)/;
@@ -66,12 +73,38 @@ export function TabBar() {
   const [tapped, setTapped] = useState<{ index: number; from: string } | null>(null);
   const path = usePathname();
   const [creating, setCreating] = useState(false);
-  const native = useNativeTabBar(path, creating, () => setCreating(true));
-  if (native) return <CreateSheet open={creating} onClose={() => setCreating(false)} />;
+  const unread = useUnread(path);
+  const native = useNativeTabBar(path, creating, unread, () => setCreating(true));
+  if (native.on) {
+    // App build 2+: Create isn't a tab (it's an action), so a glass + floats above the bar on
+    // the tab screens that don't already have their own (the Board has "+ Post").
+    const plus = native.version >= 2 && native.barHeight > 0 && !creating && TABS.some((t) => t.href === path) && path !== "/board";
+    return (
+      <>
+        {plus && (
+          <button
+            type="button"
+            aria-label="Create"
+            aria-haspopup="dialog"
+            data-haptic="tap"
+            onClick={() => setCreating(true)}
+            style={{ bottom: native.barHeight + 14 }}
+            className="fixed z-20 right-4 size-14 rounded-full bg-tungsten text-ink flex items-center justify-center shadow-spotlight transition active:scale-90"
+          >
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true">
+              <path d="M12 5v14M5 12h14" />
+            </svg>
+          </button>
+        )}
+        <CreateSheet open={creating} onClose={() => setCreating(false)} />
+      </>
+    );
+  }
   if (FULL_SCREEN.test(path)) return null;
 
   // The pill moves the moment a tab is tapped, not when the next screen has loaded.
-  const current = TABS.findIndex((t) => path === t.href || path.startsWith(t.href + "/"));
+  const lit0 = tabFor(path);
+  const current = lit0 ? TABS.indexOf(lit0) : -1;
   const lit = tapped && tapped.from === path ? tapped.index : current;
   // Five columns: two tabs, Create, two tabs.
   const column = lit < 0 ? -1 : lit < 2 ? lit : lit + 1;
@@ -90,9 +123,9 @@ export function TabBar() {
           active ? "text-paper" : "text-paper/70",
         )}
       >
-        {t.href === "/messages" && UNREAD > 0 && (
-          <span aria-label={`${UNREAD} unread`} className="absolute top-1.5 right-[calc(50%-24px)] min-w-[18px] h-[18px] px-1 rounded-full bg-paper text-ink text-caption2 font-bold flex items-center justify-center">
-            {UNREAD}
+        {t.href === "/messages" && unread > 0 && (
+          <span aria-label={`${unread} unread`} className="absolute top-1.5 right-[calc(50%-24px)] min-w-[18px] h-[18px] px-1 rounded-full bg-paper text-ink text-caption2 font-bold flex items-center justify-center">
+            {unread > 9 ? "9+" : unread}
           </span>
         )}
         <svg width="27" height="27" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" strokeLinecap="round" aria-hidden="true">
@@ -138,21 +171,29 @@ export function TabBar() {
 /**
  * In the iPhone app the tab bar is a real iOS one (MixstroNativePlugin.swift): this keeps its
  * active tab, visibility and badge in step with the page, and turns its taps into navigation.
- * Returns true when the native bar is in charge, so the web bar isn't drawn.
+ * `on` is true when the native bar is in charge, so the web bar isn't drawn. Build 1 of the app
+ * has a Create tab; build 2+ reports chrome version 2 and leaves Create to the site.
  */
-function useNativeTabBar(path: string, creating: boolean, onCreate: () => void) {
+function useNativeTabBar(path: string, creating: boolean, unread: number, onCreate: () => void) {
   const router = useRouter();
   const [native, setNative] = useState(false);
+  const [bar, setBar] = useState({ height: 0, version: 1 });
+  const sheet = useAnySheetOpen();
   useEffect(() => setNative(isNativeApp() && Boolean(mixstroNative())), []);
 
   useEffect(() => {
     if (!native) return;
-    const active = TABS.find((t) => path === t.href || path.startsWith(t.href + "/"))?.href ?? null;
+    const active = tabFor(path)?.href ?? null;
     const chat = /^\/messages\/.+/.test(path);
     // The Create sheet sits where the bar is, so the bar steps aside while it's open; closing
     // it puts the bar back with the page's own tab selected (not "Create").
-    mixstroNative()?.updateChrome({ visible: !FULL_SCREEN.test(path) && !creating, active, badge: UNREAD, refresh: !chat }).catch(() => {});
-  }, [native, path, creating]);
+    // A tab's first screen has nothing behind it, so the edge swipe back is off there.
+    const root = TABS.some((t) => t.href === path);
+    mixstroNative()
+      ?.updateChrome({ visible: !FULL_SCREEN.test(path) && !creating && !sheet, active, badge: unread, refresh: !chat, back: !root })
+      .then((r) => setBar((b) => (r && (r.height !== b.height || (r.version ?? 1) !== b.version) ? { height: r.height, version: r.version ?? 1 } : b)))
+      .catch(() => {});
+  }, [native, path, creating, unread, sheet]);
 
   useEffect(() => {
     const n = native ? mixstroNative() : null;
@@ -175,5 +216,5 @@ function useNativeTabBar(path: string, creating: boolean, onCreate: () => void) 
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [native, router]);
 
-  return native;
+  return { on: native, barHeight: bar.height, version: bar.version };
 }

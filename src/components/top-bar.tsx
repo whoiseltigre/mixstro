@@ -5,7 +5,8 @@ import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { useDraft } from "@/lib/onboarding";
 import { CreateSheet } from "./create-sheet";
-import { TABS, UNREAD } from "./tab-bar";
+import { TABS, tabFor } from "./tab-bar";
+import { useUnread } from "@/lib/use-unread";
 import { Wordmark, cx } from "./ui";
 import { AREA_GEL, COLOR } from "@/lib/tokens";
 
@@ -17,7 +18,8 @@ export function TopBar() {
   const path = usePathname();
   const { draft } = useDraft();
   const [creating, setCreating] = useState(false);
-  const tab = TABS.find((t) => path === t.href || path.startsWith(t.href + "/"));
+  const unread = useUnread(path);
+  const tab = tabFor(path);
   const area = Object.keys(GLOW).find((k) => path === k || path.startsWith(k + "/"));
   const glow = (area && GLOW[area]) ?? COLOR.tungsten;
 
@@ -47,9 +49,9 @@ export function TopBar() {
                   )}
                 >
                   {t.label}
-                  {t.href === "/messages" && UNREAD > 0 && !active && (
-                    <span aria-label={`${UNREAD} unread`} className="min-w-5 h-5 px-1.5 rounded-full bg-paper text-ink text-caption2 font-bold flex items-center justify-center">
-                      {UNREAD}
+                  {t.href === "/messages" && unread > 0 && !active && (
+                    <span aria-label={`${unread} unread`} className="min-w-5 h-5 px-1.5 rounded-full bg-paper text-ink text-caption2 font-bold flex items-center justify-center">
+                      {unread > 9 ? "9+" : unread}
                     </span>
                   )}
                 </Link>

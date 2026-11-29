@@ -81,3 +81,20 @@ One-time setup:
    `android/app/`.
 5. Icons and splash come from `assets/` via `npx @capacitor/assets generate --android`; the
    adaptive icon foreground is the Stage Light icon at 88% on Ink.
+
+## Build 2 (1.0 (2)): what changed in the native code
+
+The site works with both builds: it reads `version` from `updateChrome` and checks
+`window.Capacitor.PluginHeaders` before calling anything new, so build 1 keeps working until
+build 2 replaces it.
+
+- iPhone tab bar: four tabs (Home, Board, Messages, Profile). Create is an action, not a tab, so
+  the site draws a glass + above the bar instead.
+- Swipe back is off on each tab's first screen (`updateChrome({ back })`), on everywhere else.
+- `MixstroNative.openSettings()` (iPhone) and `MixstroAndroid.openSettings()` (Android, new
+  `MixstroAndroidPlugin.java`, registered in `MainActivity`): the "Open Settings" button when
+  notifications are blocked.
+- `capacitor.config.ts`: `SystemBars` for Android edge to edge (status and gesture bars).
+
+After pulling: `npm install && npx cap sync`, bump the build number to 2 in Xcode (and
+`versionCode` 2 on Android), then archive and upload as before.

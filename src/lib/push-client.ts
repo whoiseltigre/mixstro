@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { isNativeApp, nativePlatform, nativePush, registerNativePush } from "@/lib/native";
 import { createClient } from "@/lib/supabase/client";
 
@@ -162,8 +162,25 @@ export async function disablePush(): Promise<PushState> {
 
 export function usePush() {
   const [state, setState] = useState<PushState>("loading");
+  const seen = useRef(state);
+  seen.current = state;
   useEffect(() => {
     currentPushState().then(setState).catch(() => setState("unavailable"));
+    // Back from the phone's Settings: if notifications were just allowed there, finish turning
+    // them on for this device instead of making them flip the switch here too.
+    const onVisible = async () => {
+      if (document.visibilityState !== "visible") return;
+      const now = await currentPushState().catch(() => null);
+      if (!now) return;
+      if (seen.current === "blocked" && now === "off" && isNativeApp()) {
+        setState("loading");
+        setState(await enablePush().catch(() => "off" as const));
+        return;
+      }
+      setState(now);
+    };
+    document.addEventListener("visibilitychange", onVisible);
+    return () => document.removeEventListener("visibilitychange", onVisible);
   }, []);
   const enable = useCallback(async () => {
     setState("loading");

@@ -11,7 +11,18 @@ type Listener = { remove: () => Promise<void> };
 type Plugin = Record<string, (...args: never[]) => Promise<unknown>> & {
   addListener?: (event: string, cb: (data: never) => void) => Promise<Listener>;
 };
-type Bridge = { isNativePlatform?: () => boolean; getPlatform?: () => string; Plugins?: Record<string, Plugin | undefined> };
+type Bridge = {
+  isNativePlatform?: () => boolean;
+  getPlatform?: () => string;
+  Plugins?: Record<string, Plugin | undefined>;
+  /** Every native plugin in this app build and its methods. */
+  PluginHeaders?: { name: string; methods?: { name: string }[] }[];
+};
+
+/** True when this app build's native plugin has that method (older builds may not). */
+export function hasNativeMethod(pluginName: string, method: string) {
+  return Boolean(bridge()?.PluginHeaders?.find((h) => h.name === pluginName)?.methods?.some((m) => m.name === method));
+}
 
 function bridge(): Bridge | null {
   if (typeof window === "undefined") return null;
@@ -190,15 +201,40 @@ export async function registerNativePush(): Promise<{ token?: string; state: "gr
 // ---- Native chrome: tab bar, pull to refresh, menus (mobile/ios/App/App/MixstroNativePlugin.swift)
 
 export type MixstroNativePlugin = {
-  updateChrome: (o: { visible: boolean; active?: string | null; badge?: number; refresh?: boolean }) => Promise<{ height: number }>;
+  /** version 2+ (app 1.0 build 2): no Create tab (the site draws +), `back` and `openSettings`. */
+  updateChrome: (o: { visible: boolean; active?: string | null; badge?: number; refresh?: boolean; back?: boolean }) => Promise<{ height: number; version?: number }>;
   endRefresh: () => Promise<void>;
   showMenu: (o: { title?: string; actions: { title: string; destructive?: boolean }[] }) => Promise<{ index: number }>;
+  openSettings?: () => Promise<{ opened: boolean }>;
   addListener: (event: "tabSelect" | "create" | "refresh", cb: (d: { href?: string }) => void) => Promise<Listener>;
 };
 
 /** Mixstro's own native plugin, or null on the web (or an app build from before it existed). */
 export function mixstroNative() {
   return plugin<MixstroNativePlugin>("MixstroNative");
+}
+
+type AndroidPlugin = { openSettings: () => Promise<{ opened: boolean }> };
+
+/**
+ * Opens Mixstro's notification settings in the phone's Settings app. False when this app build
+ * can't (iPhone build 1, or the web), so the caller keeps its written steps.
+ */
+export async function openAppSettings(): Promise<boolean> {
+  if (!canOpenAppSettings()) return false;
+  try {
+    const r = hasNativeMethod("MixstroNative", "openSettings")
+      ? await mixstroNative()?.openSettings?.()
+      : await plugin<AndroidPlugin>("MixstroAndroid")?.openSettings();
+    return Boolean(r?.opened);
+  } catch {
+    return false;
+  }
+}
+
+/** True when this app build can open its settings page (see openAppSettings). */
+export function canOpenAppSettings() {
+  return isNativeApp() && (hasNativeMethod("MixstroNative", "openSettings") || hasNativeMethod("MixstroAndroid", "openSettings"));
 }
 
 /** A native iOS action sheet. Resolves to the picked index, or -1 (cancelled / not in the app). */
