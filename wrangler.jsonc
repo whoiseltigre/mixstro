@@ -8,6 +8,9 @@
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
   "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
   "observability": { "enabled": true },
+  // Public Android cert fingerprints for /.well-known/assetlinks.json: Play app signing key, then the upload key.
+  // Kept here so git deploys don't drop it (dashboard-only vars are removed on deploy).
+  "vars": { "ANDROID_CERT_SHA256": "B0:F0:79:3D:3A:13:13:16:F9:8A:4D:26:5E:B9:D5:41:9B:DD:90:89:BC:ED:03:F6:42:20:C0:D5:E7:79:83:A6,15:8D:CE:57:65:8D:9F:0D:9E:74:08:35:A9:C6:27:54:2B:D4:C8:55:1F:1C:71:F9:AD:84:A1:7B:42:77:F1:D8" },
   "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "mixstro" }],
   "r2_buckets": [{ "binding": "NEXT_INC_CACHE_R2_BUCKET", "bucket_name": "mixstro-next-cache" }],
   "durable_objects": {
@@ -17,6 +20,7 @@
   "env": {
     "staging": {
       "name": "mixstro-staging",
+      "vars": { "ANDROID_CERT_SHA256": "B0:F0:79:3D:3A:13:13:16:F9:8A:4D:26:5E:B9:D5:41:9B:DD:90:89:BC:ED:03:F6:42:20:C0:D5:E7:79:83:A6,15:8D:CE:57:65:8D:9F:0D:9E:74:08:35:A9:C6:27:54:2B:D4:C8:55:1F:1C:71:F9:AD:84:A1:7B:42:77:F1:D8" },
       "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "mixstro-staging" }],
       "r2_buckets": [{ "binding": "NEXT_INC_CACHE_R2_BUCKET", "bucket_name": "mixstro-next-cache-staging" }],
       "durable_objects": {
