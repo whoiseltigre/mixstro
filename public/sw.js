@@ -1,10 +1,20 @@
 /* Mixstro service worker: shows push notifications and opens the right page on tap.
-   Registered as /sw.js?app=1 inside the iPhone app, where it also caches, so the app opens
-   fast on a slow connection and still opens offline. The website never caches through it. */
+   Registered as /sw.js?app=1 inside the iPhone and Android apps, where it also caches static
+   files (scripts, fonts, images) so the app opens fast. It never stores pages: screens can hold
+   someone's inbox, chats or band, and a phone can change hands. Offline, it shows a plain
+   "you're offline" screen instead. The website never caches through it. */
 const IN_APP = new URL(self.location.href).searchParams.get("app") === "1";
-const CACHE = "mixstro-app-v1";
+const CACHE = "mixstro-static-v2";
 self.addEventListener("install", () => self.skipWaiting());
-self.addEventListener("activate", (event) => event.waitUntil(self.clients.claim()));
+// Drop every older cache, including mixstro-app-v1, which kept copies of signed-in screens.
+self.addEventListener("activate", (event) =>
+  event.waitUntil(
+    caches
+      .keys()
+      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
+      .then(() => self.clients.claim()),
+  ),
+);
 
 self.addEventListener("push", (event) => {
   let data = {};
@@ -71,24 +81,24 @@ self.addEventListener("fetch", (event) => {
   }
 
   if (req.mode === "navigate") {
-    // Network first, but don't keep someone staring at a blank screen: after 3.5s, or offline,
-    // show the last copy of this screen and keep the fresh one for next time.
-    event.respondWith(
-      caches.open(CACHE).then((cache) => {
-        const network = fetch(req).then((res) => {
-          if (res.ok && res.type === "basic" && !res.redirected) cache.put(req, res.clone());
-          return res;
-        });
-        const fallback = new Promise((resolve) => setTimeout(resolve, 3500)).then(() => cache.match(req));
-        return Promise.race([network.catch(() => cache.match(req)), fallback.then((hit) => hit || network)]).then(
-          (res) => res || network,
-        );
-      }),
-    );
+    // Always from the network, never from a saved copy. Offline: a generic screen with no data.
+    event.respondWith(fetch(req).catch(() => offlinePage()));
   }
 });
 
+function offlinePage() {
+  const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Mixstro</title>
+<style>html,body{margin:0;height:100%;background:#0F0D0B;color:#F5F1EC;font:16px/1.45 -apple-system,system-ui,sans-serif}
+main{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;box-sizing:border-box}
+h1{font-size:22px;font-weight:600;margin:0 0 8px}p{margin:0 0 24px;opacity:.7}
+button{background:#FFB245;color:#0F0D0B;border:0;border-radius:999px;padding:12px 24px;font:inherit;font-weight:600}</style></head>
+<body><main><h1>You're offline</h1><p>Mixstro needs a connection. Check it and try again.</p><button onclick="location.reload()">Try again</button></main></body></html>`;
+  return new Response(html, { status: 503, headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" } });
+}
+
 // Sign out and Delete account clear what this phone kept (src/lib/safety.ts).
 self.addEventListener("message", (event) => {
-  if (event.data && event.data.type === "mixstro:clear-cache") event.waitUntil(caches.delete(CACHE));
+  if (event.data && event.data.type === "mixstro:clear-cache") {
+    event.waitUntil(caches.keys().then((keys) => Promise.all(keys.map((k) => caches.delete(k)))));
+  }
 });
