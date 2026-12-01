@@ -108,7 +108,7 @@ function fromDeezer(a: DeezerArtist): DeezerHit {
 
 async function deezerSearch(term: string): Promise<DeezerHit[]> {
   const url = `https://api.deezer.com/search/artist?q=${encodeURIComponent(term)}&limit=${FETCH}`;
-  const res = await fetch(url, { next: { revalidate: 86400 } });
+  const res = await fetch(url, { signal: AbortSignal.timeout(6000), next: { revalidate: 86400 } });
   if (!res.ok) throw new Error(`Deezer search failed: ${res.status}`);
   const body = (await res.json()) as { data?: DeezerArtist[]; error?: { message: string } };
   if (body.error) throw new Error(`Deezer search failed: ${body.error.message}`);
@@ -139,6 +139,7 @@ async function searchApple(term: string): Promise<Artist[]> {
   const url = `https://api.music.apple.com/v1/catalog/${storefront}/search?types=artists&limit=${FETCH}&term=${encodeURIComponent(term)}`;
   const res = await fetch(url, {
     headers: { Authorization: `Bearer ${appleDeveloperToken()}` },
+    signal: AbortSignal.timeout(6000),
     next: { revalidate: 86400 },
   });
   if (!res.ok) throw new Error(`Apple Music search failed: ${res.status}`);

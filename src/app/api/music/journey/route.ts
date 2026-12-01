@@ -20,7 +20,7 @@ const journeys = memoLookup<Awaited<ReturnType<typeof appleJourney>>>(6 * 3600_0
 export async function GET(req: Request) {
   const params = new URL(req.url).searchParams;
   const id = params.get("id") ?? "";
-  if (!(await withinBudget([{ key: `music:journey:ip:${await callerIp()}`, limit: 300, windowSeconds: 3600 }]))) return BUSY();
+  if (!(await withinBudget([{ key: `music:journey:ip:${await callerIp()}`, limit: 300, windowSeconds: 3600 }, { key: "music:journey:all", limit: 10000, windowSeconds: 3600 }]))) return BUSY();
   if (/^apple:\d{1,15}$/.test(id)) {
     const journey = await journeys(id, () => appleJourney(Number(id.slice(6)))).catch(() => null);
     return NextResponse.json(journey ?? { name: "", acts: [] }, { headers: journey ? cache : {} });
@@ -35,7 +35,7 @@ export async function POST(req: Request) {
   if (body === undefined) return NextResponse.json({ acts: [] }, { status: 413 });
   const acts = parseActs(body);
   if (!acts) return NextResponse.json({ acts: [] }, { status: 400 });
-  if (!(await withinBudget([{ key: `music:journey-post:ip:${await callerIp()}`, limit: 60, windowSeconds: 3600 }]))) return BUSY();
+  if (!(await withinBudget([{ key: `music:journey-post:ip:${await callerIp()}`, limit: 60, windowSeconds: 3600 }, { key: "music:journey-post:all", limit: 2000, windowSeconds: 3600 }]))) return BUSY();
   const enriched = await withApple(acts).catch(() => acts);
   return NextResponse.json({ acts: enriched });
 }
