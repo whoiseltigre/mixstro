@@ -15,7 +15,7 @@ type ItunesSong = { wrapperType: string; kind?: string; trackName?: string; trac
 
 async function json<T>(url: string, revalidate = 86400): Promise<T | null> {
   try {
-    const res = await fetch(url, { next: { revalidate } });
+    const res = await fetch(url, { signal: AbortSignal.timeout(6000), next: { revalidate } });
     return res.ok ? ((await res.json()) as T) : null;
   } catch {
     return null;
