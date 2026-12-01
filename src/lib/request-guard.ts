@@ -44,10 +44,13 @@ export async function readJson(req: Request, max: number): Promise<unknown | nul
   }
 }
 
-/** The caller's address as the CDN saw it (first X-Forwarded-For hop). */
+/**
+ * The caller's address. On Cloudflare, CF-Connecting-IP is set by the edge and can't be forged by
+ * the caller, so it wins; X-Forwarded-For (first hop) is only a fallback for local dev and other hosts.
+ */
 export async function callerIp(): Promise<string> {
   const h = await headers();
-  return (h.get("x-forwarded-for")?.split(",")[0] ?? h.get("x-real-ip") ?? "unknown").trim().slice(0, 64);
+  return (h.get("cf-connecting-ip") ?? h.get("x-forwarded-for")?.split(",")[0] ?? h.get("x-real-ip") ?? "unknown").trim().slice(0, 64);
 }
 
 export type Budget = { key: string; limit: number; windowSeconds: number };
@@ -55,11 +58,12 @@ export type Budget = { key: string; limit: number; windowSeconds: number };
 /**
  * Spends one hit from each budget; false when any is used up. If the limiter itself can't be
  * reached it lets the request through (the database's own global brakes still apply) and logs
- * it, so an outage of the limiter never takes the feature down with it.
+ * it, so an outage of the limiter never takes the feature down with it. Sign-in paths pass
+ * `failClosed` instead: no limiter, no attempt.
  */
-export async function withinBudget(budgets: Budget[]): Promise<boolean> {
+export async function withinBudget(budgets: Budget[], opts: { failClosed?: boolean } = {}): Promise<boolean> {
   const db = adminClient();
-  if (!db) return true;
+  if (!db) return !opts.failClosed;
   try {
     const results = await Promise.all(
       budgets.map((b) => db.rpc("rate_hit", { p_key: b.key, p_limit: b.limit, p_window_seconds: b.windowSeconds })),
@@ -67,8 +71,8 @@ export async function withinBudget(budgets: Budget[]): Promise<boolean> {
     for (const r of results) if (r.error) throw r.error;
     return results.every((r) => r.data === true);
   } catch (e) {
-    console.warn("[rate-limit] limiter unavailable, allowing request", e instanceof Error ? e.message : e);
-    return true;
+    console.warn(`[rate-limit] limiter unavailable, ${opts.failClosed ? "refusing" : "allowing"} request`, e instanceof Error ? e.message : e);
+    return !opts.failClosed;
   }
 }
 
