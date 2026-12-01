@@ -109,7 +109,7 @@ export async function deleteAccount(): Promise<{ error?: string }> {
   return {};
 }
 
-/** The iPhone app keeps copies of screens for fast launches (public/sw.js): drop them. */
+/** The apps cache static files (public/sw.js), and older versions kept screens: drop it all. */
 function clearAppCache() {
   try {
     navigator.serviceWorker?.controller?.postMessage({ type: "mixstro:clear-cache" });

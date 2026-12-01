@@ -49,7 +49,7 @@ export function NativeShell() {
     // Tapping a text field never zooms the page in (pinch zoom isn't an app gesture either).
     const vp = document.querySelector<HTMLMetaElement>('meta[name="viewport"]');
     if (vp && !/maximum-scale/.test(vp.content)) vp.content += ", maximum-scale=1, user-scalable=no";
-    // The service worker caches screens and assets so the app opens fast, and offline (public/sw.js).
+    // The service worker caches static files so the app opens fast; never pages (public/sw.js).
     navigator.serviceWorker?.register("/sw.js?app=1", { scope: "/" }).catch(() => {});
 
     const subs: Promise<Listener>[] = [];
