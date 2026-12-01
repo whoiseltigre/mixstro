@@ -63,19 +63,27 @@ export { adminClient };
 /** Anything to send with: the service role key is the only must (push keys come from Supabase). */
 export const emailEnabled = () => Boolean(adminClient());
 
-export async function notify(recipientId: string, email: Email): Promise<void> {
+/**
+ * What happened to one notification: at least one channel went out ("delivered"), nothing was
+ * due (preferences, throttle, no device or address: "suppressed"), or a lookup or the email
+ * provider failed in a way worth trying again ("retry"). Push is best effort and never retried.
+ */
+export type NotifyOutcome = "delivered" | "suppressed" | "retry";
+
+export async function notify(recipientId: string, email: Email): Promise<NotifyOutcome> {
   try {
     const db = adminClient();
-    if (!db) return;
+    if (!db) return "suppressed";
     const key = process.env.RESEND_API_KEY;
-    const { data: prefsRow } = await db.from("notification_prefs").select("prefs").eq("profile_id", recipientId).maybeSingle();
+    const { data: prefsRow, error: prefsError } = await db.from("notification_prefs").select("prefs").eq("profile_id", recipientId).maybeSingle();
+    if (prefsError) throw new Error(`prefs lookup: ${prefsError.message}`);
     const prefs = ((prefsRow?.prefs as Prefs) ?? {}) as Prefs;
     const ref = email.ref ?? "";
 
     const recentlySent = async (channel: "email" | "push") => {
       if (!email.throttleMinutes) return false;
       const since = new Date(Date.now() - email.throttleMinutes * 60_000).toISOString();
-      const { count } = await db
+      const { count, error } = await db
         .from("notification_log")
         .select("id", { count: "exact", head: true })
         .eq("recipient_id", recipientId)
@@ -83,12 +91,13 @@ export async function notify(recipientId: string, email: Email): Promise<void> {
         .eq("ref", ref)
         .eq("channel", channel)
         .gte("sent_at", since);
+      if (error) throw new Error(`throttle lookup: ${error.message}`);
       return Boolean(count);
     };
     const log = (channel: "email" | "push") => db.from("notification_log").insert({ recipient_id: recipientId, type: email.type, ref, channel });
 
-    const sendPushSide = async () => {
-      if (!wants(prefs, email.type, "push") || (await recentlySent("push"))) return;
+    const sendPushSide = async (): Promise<NotifyOutcome> => {
+      if (!wants(prefs, email.type, "push") || (await recentlySent("push"))) return "suppressed";
       const who = email.blocks.find((b) => b.kind === "who");
       const ok = await sendPush(db, recipientId, {
         title: email.push?.title ?? email.subject,
@@ -97,14 +106,17 @@ export async function notify(recipientId: string, email: Email): Promise<void> {
         tag: `${email.type}:${ref}`,
         icon: who?.kind === "who" ? who.photo : null,
       });
-      if (ok) await log("push");
+      if (!ok) return "suppressed";
+      await log("push");
+      return "delivered";
     };
 
-    const sendEmailSide = async () => {
-      if (!key || !wants(prefs, email.type, "email") || (await recentlySent("email"))) return;
-      const { data: user } = await db.auth.admin.getUserById(recipientId);
+    const sendEmailSide = async (): Promise<NotifyOutcome> => {
+      if (!key || !wants(prefs, email.type, "email") || (await recentlySent("email"))) return "suppressed";
+      const { data: user, error: userError } = await db.auth.admin.getUserById(recipientId);
+      if (userError && userError.status !== 404) throw new Error(`user lookup: ${userError.message}`);
       const to = user?.user?.email;
-      if (!to) return;
+      if (!to) return "suppressed";
       const res = await fetch("https://api.resend.com/emails", {
         method: "POST",
         headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
@@ -119,13 +131,25 @@ export async function notify(recipientId: string, email: Email): Promise<void> {
         }),
         signal: AbortSignal.timeout(8000),
       });
-      if (res.ok) await log("email");
-      else console.error("notify: Resend", res.status, await res.text().catch(() => ""));
+      if (res.ok) {
+        await log("email");
+        return "delivered";
+      }
+      // Rate limits and provider errors are worth another try; other 4xx (bad address) are not.
+      console.error("notify: Resend", res.status, (await res.text().catch(() => "")).slice(0, 200));
+      return res.status === 429 || res.status >= 500 ? "retry" : "suppressed";
     };
 
-    await Promise.all([sendPushSide().catch((e) => console.error("notify push:", e)), sendEmailSide().catch((e) => console.error("notify email:", e))]);
+    const sides = await Promise.all([
+      sendPushSide().catch((e): NotifyOutcome => (console.error("notify push:", e instanceof Error ? e.message : e), "suppressed")),
+      sendEmailSide().catch((e): NotifyOutcome => (console.error("notify email:", e instanceof Error ? e.message : e), "retry")),
+    ]);
+    // A retry re-sends only what's still due: channels already sent are in the log and throttled.
+    if (sides.includes("retry")) return "retry";
+    return sides.includes("delivered") ? "delivered" : "suppressed";
   } catch (e) {
-    console.error("notify:", e);
+    console.error("notify:", e instanceof Error ? e.message : e);
+    return "retry";
   }
 }
 
@@ -253,10 +277,12 @@ function plain(e: Email) {
 
 type Person = { id: string; first_name: string; username: string; main_instrument: string | null; instruments: string[]; neighborhood: string | null; avatar_url: string | null };
 
-async function people(ids: string[]) {
+/** `strict`: a failed lookup throws (so the caller can retry) instead of looking like "nobody". */
+async function people(ids: string[], strict = false) {
   const db = adminClient();
   if (!db) return new Map<string, Person>();
-  const { data } = await db.from("profiles").select("id, first_name, username, main_instrument, instruments, neighborhood, avatar_url").in("id", ids);
+  const { data, error } = await db.from("profiles").select("id, first_name, username, main_instrument, instruments, neighborhood, avatar_url").in("id", ids);
+  if (error && strict) throw new Error(`profile lookup: ${error.message}`);
   return new Map(((data ?? []) as Person[]).map((p) => [p.id, p]));
 }
 
@@ -272,13 +298,14 @@ function line(p: Person) {
 const who = (p: Person): Block => ({ kind: "who", photo: p.avatar_url?.startsWith("https://") ? p.avatar_url : null, name: p.first_name, line: line(p) });
 
 /** The other person in a connection, and who's sending. */
-async function across(connectionId: number, senderId: string) {
+async function across(connectionId: number, senderId: string, strict = false) {
   const db = adminClient();
   if (!db) return null;
-  const { data } = await db.from("connections").select("from_id, to_id").eq("id", connectionId).maybeSingle<{ from_id: string; to_id: string }>();
+  const { data, error } = await db.from("connections").select("from_id, to_id").eq("id", connectionId).maybeSingle<{ from_id: string; to_id: string }>();
+  if (error && strict) throw new Error(`connection lookup: ${error.message}`);
   if (!data) return null;
   const otherId = data.from_id === senderId ? data.to_id : data.from_id;
-  const map = await people([senderId, otherId]);
+  const map = await people([senderId, otherId], strict);
   const from = map.get(senderId);
   return from ? { from, otherId } : null;
 }
@@ -337,13 +364,13 @@ export async function notifyConnectBack(fromId: string, toId: string) {
 }
 
 /** A new message or voice note. At most one email per chat every 30 minutes. */
-export async function notifyMessage(connectionId: number, senderId: string, preview: string | null, voiceSeconds: number | null = null) {
-  if (!emailEnabled()) return;
-  const x = await across(connectionId, senderId);
-  if (!x) return;
+export async function notifyMessage(connectionId: number, senderId: string, preview: string | null, voiceSeconds: number | null = null): Promise<NotifyOutcome> {
+  if (!emailEnabled()) return "suppressed";
+  const x = await across(connectionId, senderId, true);
+  if (!x) return "suppressed";
   const text = preview ? (preview.length > 280 ? `${preview.slice(0, 277)}…` : preview) : null;
   const short = text && text.length > 48 ? `${text.slice(0, 46).trimEnd()}…` : text;
-  await notify(x.otherId, {
+  return notify(x.otherId, {
     type: "message",
     ref: String(connectionId),
     throttleMinutes: 30,
@@ -528,19 +555,20 @@ export async function notifyRoleAlert(recipientId: string, joinerId: string, rol
  * Someone nearby opened (or renewed) an opening for what you play. One per opening and renewal
  * (the intent key), at most three a week (opening_alert_targets), and only if alerts are on.
  */
-export async function notifyOpening(recipientId: string, postId: number, authorId: string, miles: number) {
+export async function notifyOpening(recipientId: string, postId: number, authorId: string, miles: number): Promise<NotifyOutcome> {
   const db = adminClient();
-  if (!db) return;
-  const [{ data: post }, map] = await Promise.all([
+  if (!db) return "suppressed";
+  const [{ data: post, error: postError }, map] = await Promise.all([
     db.from("board_posts").select("title, needed_role, offered_role, rehearsal_days, status").eq("id", postId).maybeSingle<{ title: string; needed_role: string; offered_role: string | null; rehearsal_days: string[]; status: string }>(),
-    people([authorId]),
+    people([authorId], true),
   ]);
+  if (postError) throw new Error(`post lookup: ${postError.message}`);
   const from = map.get(authorId);
-  if (!post || post.status !== "open" || !from) return;
+  if (!post || post.status !== "open" || !from) return "suppressed";
   const where = miles <= 1 ? "nearby" : `${Math.round(miles)} mi away`;
   const asker = post.offered_role ? `${/^[aeiou]/i.test(nounFor(post.offered_role)) ? "An" : "A"} ${nounFor(post.offered_role)}` : from.first_name;
   const head = `${asker} ${where} is looking for a ${nounFor(post.needed_role)}`;
-  await notify(recipientId, {
+  return notify(recipientId, {
     type: "alerts",
     ref: `opening:${postId}`,
     throttleMinutes: 60 * 24 * 7,
