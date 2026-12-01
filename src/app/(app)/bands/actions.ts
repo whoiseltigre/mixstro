@@ -1,5 +1,6 @@
 "use server";
 
+import { createHash } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { after } from "next/server";
 import { getViewer } from "@/lib/people";
@@ -176,6 +177,12 @@ export async function sendBandMessage(id: string, body: string, clientId?: strin
   return {};
 }
 
+/** One send id per uploaded file, so the same upload posted twice (a retry after a lost answer) is one message. */
+function voiceSendId(path: string) {
+  const h = createHash("sha256").update(`band-voice:${path}`).digest("hex");
+  return `${h.slice(0, 8)}-${h.slice(8, 12)}-5${h.slice(13, 16)}-a${h.slice(17, 20)}-${h.slice(20, 32)}`;
+}
+
 /** A voice note already uploaded to voice/band-<id>/<you>/…; this posts it to the band chat. */
 export async function sendBandVoice(id: string, path: string, seconds: number): Promise<Result> {
   const n = bandId(id);
@@ -184,7 +191,10 @@ export async function sendBandVoice(id: string, path: string, seconds: number): 
   if (!viewer) return SIGNED_OUT;
   if (!path.startsWith(`band-${n}/${viewer.id}/`) || path.includes("..")) return { error: "That didn't send. Try again." };
   const voice_seconds = Math.min(120, Math.max(1, Math.round(seconds)));
-  const { error } = await viewer.supabase.from("band_messages").insert({ band_id: n, sender_id: viewer.id, kind: "voice", voice_url: path, voice_seconds });
+  const row = { band_id: n, sender_id: viewer.id, kind: "voice", voice_url: path, voice_seconds };
+  let { error } = await viewer.supabase.from("band_messages").insert({ ...row, client_id: voiceSendId(path) });
+  if (error?.code === "23505") return {}; // this upload was already posted on an earlier try
+  if (error && (error.code === "42703" || error.code === "PGRST204")) ({ error } = await viewer.supabase.from("band_messages").insert(row));
   if (error) return { error: "That didn't send. Try again." };
   after(() => notifyBandMessage(n, viewer.id, null, voice_seconds));
   revalidatePath("/messages", "layout");
