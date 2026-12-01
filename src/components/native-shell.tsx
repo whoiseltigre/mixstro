@@ -16,7 +16,8 @@ const MENU_LINK = /^\/(m|b|p)\/[^/]+\/?$|^\/@[^/]+\/?$/;
 
 /** Only paths inside Mixstro, never another site. */
 function safePath(u: string | undefined) {
-  return u && u.startsWith("/") && !u.startsWith("//") ? u : null;
+  // No "//", backslashes or control characters: browsers read "/\\x.com" and "/\t/x.com" as other sites.
+  return u && u.startsWith("/") && !u.startsWith("//") && !/[\\\u0000-\u001f\u007f]/.test(u) ? u : null;
 }
 
 /**
