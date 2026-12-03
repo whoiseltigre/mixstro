@@ -36,7 +36,7 @@ export default function EmailPage() {
   return (
     <form onSubmit={submit} className="min-h-dvh flex flex-col">
       <StepHeader back="/" />
-      <StepTitle title="What's your email?" sub="We'll send a 6-digit code. No password to remember." />
+      <StepTitle title="What's your email?" sub="We'll send you a code. No password to remember." />
       <div className="px-5 pt-8">
         <Field
           id="email"

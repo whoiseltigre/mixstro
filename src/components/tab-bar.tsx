@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { isNativeApp, mixstroNative } from "@/lib/native";
+import { isNativeApp, mixstroNative, setTabbedScreen } from "@/lib/native";
 import { useUnread } from "@/lib/use-unread";
 import { CreateSheet } from "./create-sheet";
 import { useAnySheetOpen } from "./sheet";
@@ -198,6 +198,7 @@ function useNativeTabBar(path: string, creating: boolean, unread: number, onCrea
   useEffect(() => {
     const n = native ? mixstroNative() : null;
     if (!n) return;
+    setTabbedScreen(true);
     const subs = [
       n.addListener("tabSelect", ({ href }) => {
         if (!href) return;
@@ -210,6 +211,7 @@ function useNativeTabBar(path: string, creating: boolean, unread: number, onCrea
     return () => {
       subs.forEach((s) => s.then((l) => l.remove()).catch(() => {}));
       // Leaving the app's tabbed screens (sign out, a public page): hide the bar.
+      setTabbedScreen(false);
       n.updateChrome({ visible: false }).catch(() => {});
     };
     // onCreate only opens the sheet; a stale copy is fine.

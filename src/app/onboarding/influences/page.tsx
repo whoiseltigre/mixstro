@@ -203,10 +203,14 @@ export default function Influences() {
         )}
       </div>
       <StepFooter>
-        {picked.length < MIN && <p className="text-center text-caption text-smoke">Pick at least {MIN}</p>}
         {error && <p role="alert" className="text-center text-footnote text-danger">{error}</p>}
+        {/* Until there are enough picks the button says how many more, so it never reads as ready. */}
         <Button disabled={picked.length < MIN || saving} onClick={save}>
-          {saving ? "Saving…" : `${fromProfile ? "Save" : "Continue"}${picked.length ? ` · ${picked.length} picked` : ""}`}
+          {saving
+            ? "Saving…"
+            : picked.length < MIN
+              ? `Pick ${MIN - picked.length} more`
+              : `${fromProfile ? "Save" : "Continue"} · ${picked.length} picked`}
         </Button>
       </StepFooter>
     </main>

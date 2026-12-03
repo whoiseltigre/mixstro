@@ -6,7 +6,10 @@ import { StepFooter, StepHeader, StepTitle } from "@/components/step-header";
 import { Button } from "@/components/ui";
 import { createClient } from "@/lib/supabase/client";
 
-const LENGTH = 6;
+// Sign-in emails carry an 8-digit code (Supabase's setting); the App Review account's fixed code
+// is 6 digits. Any length in between works: 8 checks itself, shorter ones go with Verify.
+const LENGTH = 8;
+const MIN_LENGTH = 6;
 
 export function VerifyForm() {
   const router = useRouter();
@@ -55,15 +58,15 @@ export function VerifyForm() {
     <form
       onSubmit={(e) => {
         e.preventDefault();
-        if (code.length === LENGTH) verify(code);
+        if (code.length >= MIN_LENGTH) verify(code);
       }}
       className="min-h-dvh flex flex-col"
     >
       <StepHeader back="/auth/email" />
-      <StepTitle title="Enter the code" sub={`Sent to ${email || "your email"}. Enter the code, or just tap the link in the email.`} />
+      <StepTitle title="Enter the code" sub={`Sent to ${email || "your email"}. Enter the code from the email.`} />
       <div className="px-5 pt-8 flex flex-col gap-5">
         <label className="relative block">
-          <span className="sr-only">6-digit code</span>
+          <span className="sr-only">Code from the email</span>
           <input
             value={code}
             onChange={(e) => {
@@ -76,11 +79,11 @@ export function VerifyForm() {
             autoFocus
             className="absolute inset-0 opacity-0"
           />
-          <div aria-hidden="true" className="flex gap-2">
+          <div aria-hidden="true" className="flex gap-1.5">
             {Array.from({ length: LENGTH }, (_, i) => (
               <span
                 key={i}
-                className={`flex-1 h-[60px] rounded-2xl bg-stage border flex items-center justify-center headline text-title-lg ${
+                className={`flex-1 min-w-0 h-[56px] rounded-xl bg-stage border flex items-center justify-center headline text-title1 ${
                   i === code.length ? "border-paper/60" : "border-paper/12"
                 }`}
               >
@@ -102,7 +105,7 @@ export function VerifyForm() {
         </p>
       </div>
       <StepFooter>
-        <Button type="submit" disabled={code.length < LENGTH || busy}>
+        <Button type="submit" disabled={code.length < MIN_LENGTH || busy}>
           {busy ? "Checking…" : "Verify"}
         </Button>
       </StepFooter>

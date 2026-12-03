@@ -209,6 +209,15 @@ export type MixstroNativePlugin = {
   addListener: (event: "tabSelect" | "create" | "refresh", cb: (d: { href?: string }) => void) => Promise<Listener>;
 };
 
+/** Whether a screen with tabs (the (app) layout's TabBar) is showing; see NativeShell. */
+let tabbedScreen = false;
+export function setTabbedScreen(on: boolean) {
+  tabbedScreen = on;
+}
+export function isTabbedScreen() {
+  return tabbedScreen;
+}
+
 /** Mixstro's own native plugin, or null on the web (or an app build from before it existed). */
 export function mixstroNative() {
   return plugin<MixstroNativePlugin>("MixstroNative");
