@@ -9,13 +9,13 @@ import { adminClient, notifyMessage, notifyOpening } from "./notify";
  * never send the same intent.
  */
 
-type Intent = { id: number; event_key: string; recipient_id: string; payload: { kind?: string; message_id?: number; connection_id?: number; sender_id?: string; post_id?: number; author_id?: string; miles?: number } };
+type Intent = { id: number; event_key: string; recipient_id: string; payload: { kind?: string; message_id?: number; connection_id?: number; sender_id?: string; post_id?: number; author_id?: string; miles?: number | null } };
 
 async function deliver(intent: Intent): Promise<"sent" | "skipped"> {
   const db = adminClient()!;
   const p = intent.payload;
   if (p.kind === "opening" && p.post_id && p.author_id) {
-    await notifyOpening(intent.recipient_id, p.post_id, p.author_id, p.miles ?? 0);
+    await notifyOpening(intent.recipient_id, p.post_id, p.author_id, p.miles ?? null);
     return "sent";
   }
   if (p.kind !== "message" || !p.message_id) return "skipped";
