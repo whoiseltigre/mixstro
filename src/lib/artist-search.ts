@@ -1,4 +1,4 @@
-import { createPrivateKey, sign } from "node:crypto";
+import { appleDeveloperToken, appleMusicConfigured } from "./apple-catalog";
 import type { Artist } from "./onboarding";
 import { artistId } from "./artists";
 
@@ -17,14 +17,14 @@ const LIMIT = 8;
 const FETCH = 25;
 
 export function activeProvider(): Provider {
-  const { APPLE_TEAM_ID, APPLE_MUSIC_KEY_ID, APPLE_MUSIC_PRIVATE_KEY } = process.env;
-  return APPLE_TEAM_ID && APPLE_MUSIC_KEY_ID && APPLE_MUSIC_PRIVATE_KEY ? "apple" : "deezer";
+  return appleMusicConfigured() ? "apple" : "deezer";
 }
 
 export async function searchArtistsRemote(q: string): Promise<Artist[]> {
   const term = q.trim();
   if (!term) return [];
-  const found = activeProvider() === "apple" ? await searchApple(term) : await deezerSearch(term);
+  // Apple first when its key is set; Deezer answers if Apple fails, so search never goes dark.
+  const found = activeProvider() === "apple" ? await searchApple(term).catch(() => deezerSearch(term)) : await deezerSearch(term);
   return rankArtists(term, found).slice(0, LIMIT).map(({ id, name, image }) => ({ id, name, image }));
 }
 
@@ -118,21 +118,6 @@ async function deezerSearch(term: string): Promise<DeezerHit[]> {
 // Apple Music: https://developer.apple.com/documentation/applemusicapi/search_for_catalog_resources
 
 type AppleArtist = { attributes?: { name: string; artwork?: { url: string } } };
-
-let appleToken: { value: string; expires: number } | undefined;
-
-/** A developer token: an ES256 JWT signed with the MusicKit key, reused for 12 hours. */
-function appleDeveloperToken() {
-  const now = Math.floor(Date.now() / 1000);
-  if (appleToken && appleToken.expires - 60 > now) return appleToken.value;
-  const exp = now + 12 * 3600;
-  const enc = (o: object) => Buffer.from(JSON.stringify(o)).toString("base64url");
-  const head = `${enc({ alg: "ES256", kid: process.env.APPLE_MUSIC_KEY_ID })}.${enc({ iss: process.env.APPLE_TEAM_ID, iat: now, exp })}`;
-  const key = createPrivateKey(process.env.APPLE_MUSIC_PRIVATE_KEY!.replace(/\\n/g, "\n"));
-  const sig = sign("sha256", Buffer.from(head), { key, dsaEncoding: "ieee-p1363" }).toString("base64url");
-  appleToken = { value: `${head}.${sig}`, expires: exp };
-  return appleToken.value;
-}
 
 async function searchApple(term: string): Promise<Artist[]> {
   const storefront = process.env.APPLE_MUSIC_STOREFRONT || "us";
