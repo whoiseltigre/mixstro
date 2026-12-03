@@ -3,7 +3,7 @@
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { Sheet, SheetCloser } from "./sheet";
-import { APP_SCHEME, closeSafari, isNativeApp, mixstroNative, nativeMenu, nativePlatform, nativePush, openInSafari, plugin, shareLink, tapHaptic } from "@/lib/native";
+import { APP_SCHEME, closeSafari, isNativeApp, isTabbedScreen, mixstroNative, nativeMenu, nativePlatform, nativePush, openInSafari, plugin, shareLink, tapHaptic } from "@/lib/native";
 
 type Listener = { remove: () => Promise<void> };
 type AppPlugin = { addListener: (e: "appUrlOpen", cb: (d: { url: string }) => void) => Promise<Listener> };
@@ -110,6 +110,23 @@ export function NativeShell() {
       subs.forEach((s) => s.then((l) => l.remove()).catch(() => {}));
     };
   }, [router]);
+
+  // Screens without tabs (sign-in, signup, public pages, the error screen) never show the native
+  // tab bar, however you got there: a swipe back, a page restored from the back-forward cache,
+  // or an error that replaced the app's screen before it could hide the bar itself.
+  useEffect(() => {
+    if (!inApp) return;
+    const hideIfUntabbed = () => {
+      if (!isTabbedScreen()) mixstroNative()?.updateChrome({ visible: false }).catch(() => {});
+    };
+    const t = setTimeout(hideIfUntabbed, 50);
+    const onShow = (e: PageTransitionEvent) => e.persisted && hideIfUntabbed();
+    window.addEventListener("pageshow", onShow);
+    return () => {
+      clearTimeout(t);
+      window.removeEventListener("pageshow", onShow);
+    };
+  }, [inApp, path]);
 
   return inApp ? (
     <>

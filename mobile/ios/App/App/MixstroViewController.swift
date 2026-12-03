@@ -6,8 +6,8 @@ import Capacitor
 class MixstroViewController: CAPBridgeViewController {
     override func capacitorDidLoad() {
         bridge?.registerPluginInstance(MixstroNativePlugin())
-        // Swipe from the left edge to go back, like every iPhone app.
-        webView?.allowsBackForwardNavigationGestures = true
+        // Swipe back is Mixstro's own edge gesture (MixstroNativePlugin): WebKit's flashes white.
+        webView?.allowsBackForwardNavigationGestures = false
         webView?.scrollView.contentInsetAdjustmentBehavior = .never
         // Capacitor turns the page's bounce off; pull to refresh (MixstroNativePlugin) needs it.
         webView?.scrollView.bounces = true
