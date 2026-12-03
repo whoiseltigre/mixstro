@@ -123,7 +123,7 @@ async function searchApple(term: string): Promise<Artist[]> {
   const storefront = process.env.APPLE_MUSIC_STOREFRONT || "us";
   const url = `https://api.music.apple.com/v1/catalog/${storefront}/search?types=artists&limit=${FETCH}&term=${encodeURIComponent(term)}`;
   const res = await fetch(url, {
-    headers: { Authorization: `Bearer ${appleDeveloperToken()}` },
+    headers: { Authorization: `Bearer ${await appleDeveloperToken()}` },
     signal: AbortSignal.timeout(6000),
     next: { revalidate: 86400 },
   });

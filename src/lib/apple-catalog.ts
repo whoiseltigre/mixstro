@@ -1,5 +1,3 @@
-import { createPrivateKey, sign } from "node:crypto";
-
 /**
  * Apple's music catalog, server side. Every Apple lookup in the app goes through here.
  *
@@ -43,16 +41,24 @@ export function appleMusicConfigured() {
 
 let token: { value: string; expires: number } | undefined;
 
-/** A developer token: an ES256 JWT signed with the MusicKit key, reused for 12 hours. */
-export function appleDeveloperToken() {
+const b64url = (bytes: Uint8Array) => btoa(String.fromCharCode(...bytes)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+const text64 = (o: object) => b64url(new TextEncoder().encode(JSON.stringify(o)));
+
+/**
+ * A developer token: an ES256 JWT signed with the MusicKit key, reused for 12 hours.
+ * Web Crypto, not node:crypto, so this file can sit in the same bundle as browser code.
+ */
+export async function appleDeveloperToken() {
   const now = Math.floor(Date.now() / 1000);
   if (token && token.expires - 60 > now) return token.value;
   const exp = now + 12 * 3600;
-  const enc = (o: object) => Buffer.from(JSON.stringify(o)).toString("base64url");
-  const head = `${enc({ alg: "ES256", kid: process.env.APPLE_MUSIC_KEY_ID })}.${enc({ iss: process.env.APPLE_TEAM_ID, iat: now, exp })}`;
-  const key = createPrivateKey(process.env.APPLE_MUSIC_PRIVATE_KEY!.replace(/\\n/g, "\n"));
-  const sig = sign("sha256", Buffer.from(head), { key, dsaEncoding: "ieee-p1363" }).toString("base64url");
-  token = { value: `${head}.${sig}`, expires: exp };
+  const head = `${text64({ alg: "ES256", kid: process.env.APPLE_MUSIC_KEY_ID })}.${text64({ iss: process.env.APPLE_TEAM_ID, iat: now, exp })}`;
+  const pem = process.env.APPLE_MUSIC_PRIVATE_KEY!.replace(/\\n/g, "\n").replace(/-----[A-Z ]+-----/g, "").replace(/\s+/g, "");
+  const der = Uint8Array.from(atob(pem), (c) => c.charCodeAt(0));
+  const key = await crypto.subtle.importKey("pkcs8", der, { name: "ECDSA", namedCurve: "P-256" }, false, ["sign"]);
+  // Web Crypto's ECDSA signature is already the raw r||s form a JWT wants.
+  const sig = new Uint8Array(await crypto.subtle.sign({ name: "ECDSA", hash: "SHA-256" }, key, new TextEncoder().encode(head)));
+  token = { value: `${head}.${b64url(sig)}`, expires: exp };
   return token.value;
 }
 
@@ -62,7 +68,7 @@ const storefront = () => process.env.APPLE_MUSIC_STOREFRONT || "us";
 async function am<T>(path: string, timeout = 6000): Promise<T | null> {
   try {
     const res = await fetch(`https://api.music.apple.com/v1/catalog/${storefront()}/${path}`, {
-      headers: { Authorization: `Bearer ${appleDeveloperToken()}` },
+      headers: { Authorization: `Bearer ${await appleDeveloperToken()}` },
       signal: AbortSignal.timeout(timeout),
       next: { revalidate: DAY },
     });
