@@ -71,7 +71,7 @@ export function OpeningPanel({
 
       {opening.status === "open" && candidates && (
         <div className="flex flex-col gap-2.5">
-          <h2 className="text-title4 font-semibold tracking-[-0.01em]">{who[0].toUpperCase() + who.slice(1)}s near you</h2>
+          <h2 className="text-title4 font-semibold tracking-[-0.01em]">{who[0].toUpperCase() + who.slice(1)}s {opening.remote ? "to meet" : "near you"}</h2>
           {candidates.state === "no_location" && (
             <p className="rounded-card bg-stage p-4 text-subhead text-smoke">
               We don&rsquo;t know where you are yet, so we can&rsquo;t look nearby. <Link href="/settings" className="text-paper underline underline-offset-2">Add your neighborhood</Link>.
@@ -81,7 +81,9 @@ export function OpeningPanel({
           {candidates.state === "ok" && candidates.people.length === 0 && (
             <div className="rounded-card bg-stage p-4 flex flex-col gap-3">
               <p className="text-subhead text-smoke">
-                No {who}s within {opening.radiusMi ?? 25} mi have joined yet. Your opening is up, and we&rsquo;ll alert {who}s nearby as they join.
+                {opening.remote
+                  ? <>No {who}s have joined yet. Your opening is up, and we&rsquo;ll alert {who}s anywhere as they join.</>
+                  : <>No {who}s within {opening.radiusMi ?? 25} mi have joined yet. Your opening is up, and we&rsquo;ll alert {who}s nearby as they join.</>}
               </p>
               <button
                 type="button"

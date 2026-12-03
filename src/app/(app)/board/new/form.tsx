@@ -9,6 +9,8 @@ import { createPost } from "../actions";
 
 const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 const RADII = [5, 10, 15, 25];
+/** How far they can be: miles, or anywhere ("remote"). */
+type Reach = number | "remote";
 
 const HINTS: Record<BoardKind, { title: string; role: string; details: string }> = {
   band_seeking: { title: "Drummer for a neo-soul trio", role: "Drummer", details: "We gig about once a month and rehearse Thursdays in Echo Park. Into D'Angelo, Hiatus Kaiyote." },
@@ -29,7 +31,8 @@ export function NewPostForm({ neighborhood, signedIn, myRole }: { neighborhood: 
   const [needed, setNeeded] = useState<string>();
   const [offered, setOffered] = useState<string | undefined>(myRole);
   const [days, setDays] = useState<string[]>([]);
-  const [radius, setRadius] = useState(15);
+  const [radius, setRadius] = useState<Reach>(15);
+  const remote = radius === "remote";
   const [error, setError] = useState<string>();
   const [pending, start] = useTransition();
   const hint = HINTS[kind];
@@ -53,7 +56,8 @@ export function NewPostForm({ neighborhood, signedIn, myRole }: { neighborhood: 
         neededRole: kind === "collab" ? undefined : needed,
         offeredRole: offered,
         days,
-        radiusMi: radius,
+        radiusMi: remote ? undefined : radius,
+        remote,
       });
       if (res?.error) setError(res.error);
     });
@@ -141,7 +145,9 @@ export function NewPostForm({ neighborhood, signedIn, myRole }: { neighborhood: 
                     );
                   })}
                 </div>
-                <p className="text-footnote text-smoke text-pretty">We&rsquo;ll show you nearby musicians who play it, and let them know you&rsquo;re looking.</p>
+                <p className="text-footnote text-smoke text-pretty">
+                  We&rsquo;ll show you {remote ? "musicians anywhere" : "nearby musicians"} who play it, and let them know you&rsquo;re looking.
+                </p>
               </fieldset>
               {needed && (
                 <>
@@ -163,7 +169,11 @@ export function NewPostForm({ neighborhood, signedIn, myRole }: { neighborhood: 
                           {r} mi
                         </Chip>
                       ))}
+                      <Chip selected={remote} onClick={() => setRadius("remote")}>
+                        Remote
+                      </Chip>
                     </div>
+                    {remote && <p className="mt-2.5 text-footnote text-smoke text-pretty">Anyone can answer, wherever they live. Good for sessions you record from home and writing online.</p>}
                   </fieldset>
                   <fieldset className="flex flex-col gap-2.5">
                     <legend className="text-footnote font-semibold text-smoke mb-2.5">You play</legend>

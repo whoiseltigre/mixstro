@@ -27,6 +27,8 @@ export type PostInput = {
   offeredRole?: string;
   days?: string[];
   radiusMi?: number;
+  /** Open to musicians anywhere: no radius. */
+  remote?: boolean;
 };
 
 const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
@@ -49,7 +51,9 @@ export async function createPost(input: PostInput): Promise<{ error?: string }> 
         needed_instruments: expandRoles([needed]),
         offered_role: input.offeredRole && ROLE_IDS.includes(input.offeredRole) ? input.offeredRole : null,
         rehearsal_days: (input.days ?? []).filter((d) => DAYS.includes(d)),
-        radius_mi: Number.isInteger(input.radiusMi) && input.radiusMi! >= 1 && input.radiusMi! <= 100 ? input.radiusMi : null,
+        radius_mi: !input.remote && Number.isInteger(input.radiusMi) && input.radiusMi! >= 1 && input.radiusMi! <= 100 ? input.radiusMi : null,
+        // Only sent when on, so a distance opening still posts before the remote migration is in.
+        ...(input.remote ? { remote: true } : {}),
         // A session or dated sub request ends on its date; an ongoing search expires in 14 days.
         event_date: input.kind === "session" ? closesOn : null,
       }
@@ -67,8 +71,15 @@ export async function createPost(input: PostInput): Promise<{ error?: string }> 
       closes_on: closesOn,
   };
   let { data, error } = await viewer.supabase.from("board_posts").insert({ ...base, ...opening }).select("id").single();
+  const missingColumn = () => error && (error.code === "PGRST204" || error.code === "42703");
+  // Before the remote migration: post it as a distance opening rather than failing.
+  if (missingColumn() && "remote" in opening) {
+    const rest: Record<string, unknown> = { ...opening };
+    delete rest.remote;
+    ({ data, error } = await viewer.supabase.from("board_posts").insert({ ...base, ...rest }).select("id").single());
+  }
   // Before the openings migration: post it as a plain Board post.
-  if (error && needed && (error.code === "PGRST204" || error.code === "42703")) ({ data, error } = await viewer.supabase.from("board_posts").insert(base).select("id").single());
+  if (needed && missingColumn()) ({ data, error } = await viewer.supabase.from("board_posts").insert(base).select("id").single());
   if (error || !data) return { error: "That didn't post. Try again." };
   revalidatePath("/board");
   // An opening lands on its share step: the musician you need is usually in a Facebook group or on Reddit, not here yet.
