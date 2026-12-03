@@ -7,7 +7,9 @@ import Capacitor
 ///   is active and when the bar shows (`updateChrome`); taps come back as `tabSelect` events.
 ///   Create is an action, not a destination, so it isn't a tab (Apple's tab bar guidance): the
 ///   site draws its own + button above the bar when `updateChrome` reports chrome version 2+.
-/// - Swipe back only where there's somewhere to go back to: off on each tab's first screen.
+/// - Swipe back from the left edge, only where there's somewhere to go back to (off on each tab's
+///   first screen). Mixstro's own gesture, not WebKit's: WebKit's shows a blank white page
+///   whenever it has no picture of the screen behind, which is most screens in a web app.
 /// - `openSettings`: Mixstro's page in the Settings app (turning notifications back on).
 /// - Pull to refresh on the page (`refresh` event, the site calls `endRefresh` when done).
 /// - Native action-sheet menus for long presses (`showMenu`).
@@ -38,6 +40,9 @@ public class MixstroNativePlugin: CAPPlugin, CAPBridgedPlugin, UITabBarDelegate 
     private var wantsTabBar = false
     private var keyboardUp = false
     private var refresh: UIRefreshControl?
+    private var backGesture: UIScreenEdgePanGestureRecognizer?
+    /// The current screen's picture, slid off to the right during a swipe back.
+    private var backSnapshot: UIView?
     private let selection = UISelectionFeedbackGenerator()
 
     public override func load() {
@@ -66,6 +71,14 @@ public class MixstroNativePlugin: CAPPlugin, CAPBridgedPlugin, UITabBarDelegate 
             bar.bottomAnchor.constraint(equalTo: root.bottomAnchor),
         ])
         tabBar = bar
+
+        if let web = bridge?.webView {
+            web.allowsBackForwardNavigationGestures = false
+            let edge = UIScreenEdgePanGestureRecognizer(target: self, action: #selector(edgePan(_:)))
+            edge.edges = .left
+            root.addGestureRecognizer(edge)
+            backGesture = edge
+        }
 
         if let scroll = bridge?.webView?.scrollView {
             scroll.bounces = true
@@ -111,7 +124,8 @@ public class MixstroNativePlugin: CAPPlugin, CAPBridgedPlugin, UITabBarDelegate 
             self.bridge?.webView?.scrollView.refreshControl = canRefresh ? self.refresh : nil
             // A tab's first screen has nothing behind it: an edge swipe there would jump to
             // whatever tab you were on before, which no iPhone app does.
-            self.bridge?.webView?.allowsBackForwardNavigationGestures = canGoBack
+            self.bridge?.webView?.allowsBackForwardNavigationGestures = false
+            self.backGesture?.isEnabled = canGoBack
             bar.layoutIfNeeded()
             call.resolve(["height": visible ? bar.frame.height : 0, "version": self.chromeVersion])
         }
@@ -156,6 +170,62 @@ public class MixstroNativePlugin: CAPPlugin, CAPBridgedPlugin, UITabBarDelegate 
             }
         }
         return nil
+    }
+
+    // MARK: Swipe back
+
+    /// Like a navigation controller: the current screen follows your finger off to the right and
+    /// the previous one (already going back underneath) shows through. Let go early and it springs
+    /// back, and the page steps forward again.
+    @objc private func edgePan(_ gesture: UIScreenEdgePanGestureRecognizer) {
+        guard let web = bridge?.webView, let root = bridge?.viewController?.view else { return }
+        let width = max(root.bounds.width, 1)
+        let x = max(0, gesture.translation(in: root).x)
+        switch gesture.state {
+        case .began:
+            guard backSnapshot == nil, web.canGoBack, let snap = web.snapshotView(afterScreenUpdates: false) else {
+                gesture.isEnabled = false
+                gesture.isEnabled = true
+                return
+            }
+            // Capacitor's root view is the web view itself, so the picture sits on top of the page
+            // (outside its scrolling content) and under the tab bar.
+            snap.frame = root.bounds
+            snap.layer.shadowColor = UIColor.black.cgColor
+            snap.layer.shadowOpacity = 0.45
+            snap.layer.shadowRadius = 12
+            snap.layer.shadowOffset = CGSize(width: -4, height: 0)
+            if let bar = tabBar, bar.superview === root {
+                root.insertSubview(snap, belowSubview: bar)
+            } else {
+                root.addSubview(snap)
+            }
+            backSnapshot = snap
+            web.goBack()
+        case .changed:
+            backSnapshot?.transform = CGAffineTransform(translationX: x, y: 0)
+        case .ended, .cancelled, .failed:
+            guard let snap = backSnapshot else { return }
+            let velocity = gesture.velocity(in: root).x
+            let finish = gesture.state == .ended && (x > width * 0.33 || velocity > 600)
+            UIView.animate(withDuration: 0.25, delay: 0, options: [.curveEaseOut], animations: {
+                snap.transform = CGAffineTransform(translationX: finish ? width : 0, y: 0)
+            }, completion: { _ in
+                if finish {
+                    snap.removeFromSuperview()
+                    self.backSnapshot = nil
+                } else {
+                    // Changed their mind: forward again, and keep the picture up while it redraws.
+                    web.goForward()
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.25) {
+                        snap.removeFromSuperview()
+                        self.backSnapshot = nil
+                    }
+                }
+            })
+        default:
+            break
+        }
     }
 
     // MARK: Pull to refresh
