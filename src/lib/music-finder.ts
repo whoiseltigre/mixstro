@@ -72,7 +72,8 @@ export async function findMusic(name: string): Promise<FoundArtist[]> {
     .slice(0, 3);
   const found = await Promise.all(
     close.map(async (x, i) => ({
-      id: x.id,
+      // Two artists can share a name ("Wilco" the band and a Dutch singer), so "Not me" needs Apple's own id.
+      id: x.a.artistId ? `apple-${x.a.artistId}` : x.id,
       name: x.name,
       image: x.a.artistImage ?? photos.get(x.id)?.image,
       fans: x.fans,
