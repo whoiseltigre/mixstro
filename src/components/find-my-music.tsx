@@ -4,13 +4,13 @@ import { useEffect, useState } from "react";
 import type { FoundArtist } from "@/lib/music-finder";
 
 /**
- * "Is this you?" for solo musicians: type the name you release under and we look it up on
- * Apple Music (and YouTube when set up). One tap adds your songs, no link hunting.
+ * "Is this you?" for solo musicians: type the name you release under and matching artists show up
+ * as you type, best known first. Tap yours, check its songs, and one more tap adds them.
  */
 export function FindMyMusic({ onAdd, disabled }: { onAdd: (urls: string[]) => void; disabled?: boolean }) {
   const [name, setName] = useState("");
   const [found, setFound] = useState<{ q: string; artists: FoundArtist[] }>({ q: "", artists: [] });
-  const [skipped, setSkipped] = useState<string[]>([]);
+  const [picked, setPicked] = useState<string>();
   const [looking, setLooking] = useState(false);
   const [added, setAdded] = useState<string>();
   const term = name.trim();
@@ -28,15 +28,17 @@ export function FindMyMusic({ onAdd, disabled }: { onAdd: (urls: string[]) => vo
         setFound({ q: term, artists: (body.artists ?? []).filter((a) => a.tracks.length) });
       } catch {}
       if (!ctrl.signal.aborted) setLooking(false);
-    }, 600);
+    }, 350);
     return () => {
       clearTimeout(t);
       ctrl.abort();
     };
   }, [term]);
 
-  const match = found.q === term ? found.artists.find((a) => !skipped.includes(a.id)) : undefined;
-  const exhausted = found.q === term && term.length > 1 && !looking && !match;
+  // The last results stay up while the next search runs, so the list doesn't flicker as you type.
+  const list = term.length > 1 ? found.artists : [];
+  const match = list.find((a) => a.id === picked);
+  const exhausted = found.q === term && term.length > 1 && !looking && !list.length;
 
   return (
     <div className="flex flex-col gap-2.5">
@@ -49,6 +51,7 @@ export function FindMyMusic({ onAdd, disabled }: { onAdd: (urls: string[]) => vo
         onChange={(e) => {
           setName(e.target.value);
           setAdded(undefined);
+          setPicked(undefined);
         }}
         disabled={disabled}
         autoComplete="off"
@@ -80,7 +83,7 @@ export function FindMyMusic({ onAdd, disabled }: { onAdd: (urls: string[]) => vo
             ))}
           </ul>
           <div className="relative grid grid-cols-2 gap-2">
-            <button type="button" onClick={() => setSkipped((s) => [...s, match.id])} className="h-11 rounded-full border border-paper/20 text-callout hover:border-paper/40 transition">
+            <button type="button" onClick={() => setPicked(undefined)} className="h-11 rounded-full border border-paper/20 text-callout hover:border-paper/40 transition">
               Not me
             </button>
             <button
@@ -89,12 +92,30 @@ export function FindMyMusic({ onAdd, disabled }: { onAdd: (urls: string[]) => vo
                 onAdd(match.tracks.slice(0, 3).map((t) => t.url));
                 setAdded(match.name);
                 setName("");
+                setPicked(undefined);
               }}
               className="press h-11 rounded-full bg-paper text-ink text-callout font-semibold"
             >
               Yes, add my songs
             </button>
           </div>
+        </div>
+      ) : list.length ? (
+        <div className="flex flex-col gap-1.5">
+          <p className="text-caption text-smoke px-1">{looking ? "Looking…" : "Tap your name"}</p>
+          <ul className="glass !bg-[rgb(26_24_22/0.7)] rounded-panel overflow-hidden divide-y divide-paper/8">
+            {list.map((a) => (
+              <li key={a.id}>
+                <button type="button" onClick={() => setPicked(a.id)} className="press w-full flex items-center gap-3 px-3.5 py-2.5 text-left hover:bg-paper/5 transition">
+                  <Cover src={a.image ?? a.tracks[0]?.thumb} size={44} round />
+                  <span className="flex-1 flex flex-col min-w-0">
+                    <span className="text-callout font-medium truncate">{a.name}</span>
+                    <span className="text-footnote text-smoke truncate">{[a.genre, a.tracks[0]?.title].filter(Boolean).join(" · ")}</span>
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ul>
         </div>
       ) : looking ? (
         <p className="text-footnote text-smoke px-1">Looking for {term}&apos;s music…</p>
