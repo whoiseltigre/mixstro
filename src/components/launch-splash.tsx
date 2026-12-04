@@ -1,9 +1,9 @@
 /**
  * The app's opening moment (iPhone and Android app only, never the website).
  *
- * The native splash (a still Tungsten logo on Ink) stays up until the page asks to hide it. This
+ * The native splash (a still, dimly lit logo on Ink) stays up until the page asks to hide it. This
  * overlay draws the same logo in the same spot, so the handoff can't be seen, then brings it to
- * life: a stage light comes up on it (like the Stage Light app icon) and the logo warms to white,
+ * life: a stage light comes up on it (like the Stage Light app icon) and the logo lights up to white,
  * then the overlay fades into the page underneath (Home's skeleton, or Home when it's loaded).
  * About 1.5 seconds, all CSS (globals.css, "Launch"), so a slow page can never hold it up.
  *

@@ -417,6 +417,8 @@ html[data-native] body {
   --out: 1.15s;
   /* Light colors: the app icon's warm white mark and beam (public/icon.svg). */
   --launch-mark: color-mix(in srgb, var(--color-paper) 55%, white);
+  /* Same as the logo in the native splash images (mobile/ios, mobile/android): rgb(130 127 124). */
+  --launch-dim: color-mix(in srgb, var(--color-paper) 50%, var(--color-ink));
   --launch-beam: color-mix(in srgb, var(--color-tungsten) 35%, var(--color-paper));
 }
 html[data-launch] .launch {
@@ -459,8 +461,8 @@ html[data-launch="intro"] .launch-stage {
   width: var(--mark);
   height: var(--mark);
   margin: calc(var(--mark) / -2) 0 0 calc(var(--mark) / -2);
-  /* Starts in the native splash's Tungsten, then the light brings it up to the icon's warm white. */
-  color: var(--color-tungsten);
+  /* Starts dim, like the native splash (house lights down), then the light brings it up to the icon's warm white. */
+  color: var(--launch-dim);
   animation: launch-lit 0.5s var(--ease-standard) 0.2s forwards, launch-logo-out 0.35s var(--ease-exit) var(--out) forwards;
 }
 html[data-launch="intro"] .launch-logo {
