@@ -40,7 +40,14 @@ async function deezerPhotos(name: string) {
   const body = await json<{ data?: { name: string; picture_big?: string; nb_fan?: number }[] }>(
     `https://api.deezer.com/search/artist?q=${encodeURIComponent(name)}&limit=10`,
   );
-  return new Map((body?.data ?? []).map((a) => [artistId(a.name), { image: a.picture_big?.includes("/artist//") ? undefined : a.picture_big, fans: a.nb_fan }]));
+  // Several Deezer artists can share a name: keep the biggest, which is the one people usually mean.
+  const map = new Map<string, { image?: string; fans?: number }>();
+  for (const a of body?.data ?? []) {
+    const id = artistId(a.name);
+    if ((map.get(id)?.fans ?? -1) >= (a.nb_fan ?? 0)) continue;
+    map.set(id, { image: a.picture_big?.includes("/artist//") ? undefined : a.picture_big, fans: a.nb_fan });
+  }
+  return map;
 }
 
 async function youtubeVideos(name: string): Promise<FoundTrack[]> {
@@ -59,23 +66,33 @@ async function youtubeVideos(name: string): Promise<FoundTrack[]> {
 /** "The Low Tides" and "low tides" both become "low-tides", so a missing "The" still finds the band. */
 const bare = (name: string) => artistId(name).replace(/^the-/, "");
 
-/** Up to three artists whose name is (or starts with) what you typed, each with a few playable tracks. */
+/**
+ * Up to four artists whose name starts with what you typed, best known first, each with a few
+ * playable tracks. Typing "red hot" should offer Red Hot Chili Peppers before a small act that is
+ * literally called "Red Hot", so starts-with matches are ranked by fans, not by exactness. A name
+ * shared by several artists lends Deezer's photo and fans only to the first (Apple's top) one.
+ */
 export async function findMusic(name: string): Promise<FoundArtist[]> {
   const term = name.trim();
   if (term.length < 2) return [];
   const [artists, photos, videos] = await Promise.all([appleArtists(term), deezerPhotos(term), youtubeVideos(term)]);
-  const close = rankArtists(
+  const seen = new Set<string>();
+  const ranked = rankArtists(
     term,
-    artists.map((a) => ({ id: artistId(a.artistName!), name: a.artistName!, fans: photos.get(artistId(a.artistName!))?.fans, a })),
-  )
-    .filter((x) => bare(x.name).startsWith(bare(term)))
-    .slice(0, 3);
+    artists.map((a, order) => {
+      const id = artistId(a.artistName!);
+      const deezer = seen.has(id) ? undefined : photos.get(id);
+      seen.add(id);
+      return { id, name: a.artistName!, fans: deezer?.fans, deezerImage: deezer?.image, order, a };
+    }),
+  ).filter((x) => bare(x.name).startsWith(bare(term)));
+  const close = ranked.sort((x, y) => (y.fans ?? 0) - (x.fans ?? 0) || x.order - y.order).slice(0, 4);
   const found = await Promise.all(
     close.map(async (x, i) => ({
       // Two artists can share a name ("Wilco" the band and a Dutch singer), so "Not me" needs Apple's own id.
       id: x.a.artistId ? `apple-${x.a.artistId}` : x.id,
       name: x.name,
-      image: x.a.artistImage ?? photos.get(x.id)?.image,
+      image: x.a.artistImage ?? x.deezerImage,
       fans: x.fans,
       genre: x.a.primaryGenreName,
       // YouTube results are matched on name only, so they go with the closest artist.
