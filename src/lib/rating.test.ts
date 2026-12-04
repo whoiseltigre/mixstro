@@ -1,24 +1,31 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { ratingAllowed } from "./rating-rules.ts";
+import { isBackAndForth, ratingAllowed } from "./rating-rules.ts";
 
 const DAY = 86_400_000;
 const now = Date.UTC(2027, 0, 20);
-const settled = { firstOpen: now - 10 * DAY, opens: 9, asks: 0, lastAsk: 0 };
 
-test("the rating popup waits for a few days and app opens", () => {
-  assert.equal(ratingAllowed(null, now, "/messages/maya"), false);
-  assert.equal(ratingAllowed({ ...settled, firstOpen: now - 1 * DAY }, now, "/messages/maya"), false);
-  assert.equal(ratingAllowed({ ...settled, opens: 2 }, now, "/messages/maya"), false);
-  assert.equal(ratingAllowed(settled, now, "/messages/maya"), true);
+test("a first good moment can ask right away", () => {
+  assert.equal(ratingAllowed({ asks: [] }, now, "/messages/maya"), true);
+  assert.equal(ratingAllowed({ asks: [] }, now, "/discover"), true);
 });
 
 test("never during sign-up or sign-in", () => {
-  for (const p of ["/", "/onboarding/basics", "/auth/verify", "/join/abc"]) assert.equal(ratingAllowed(settled, now, p), false, p);
+  for (const p of ["/", "/onboarding/basics", "/auth/verify", "/join/abc"]) assert.equal(ratingAllowed({ asks: [] }, now, p), false, p);
 });
 
-test("at most once every 4 months, 3 times ever", () => {
-  assert.equal(ratingAllowed({ ...settled, asks: 1, lastAsk: now - 30 * DAY }, now, "/board"), false);
-  assert.equal(ratingAllowed({ ...settled, asks: 1, lastAsk: now - 121 * DAY, firstOpen: now - 200 * DAY }, now, "/board"), true);
-  assert.equal(ratingAllowed({ ...settled, asks: 3, lastAsk: now - 400 * DAY }, now, "/board"), false);
+test("two weeks between asks, 3 a year", () => {
+  assert.equal(ratingAllowed({ asks: [now - 5 * DAY] }, now, "/board"), false);
+  assert.equal(ratingAllowed({ asks: [now - 15 * DAY] }, now, "/board"), true);
+  assert.equal(ratingAllowed({ asks: [now - 300 * DAY, now - 200 * DAY, now - 100 * DAY] }, now, "/board"), false);
+  assert.equal(ratingAllowed({ asks: [now - 400 * DAY, now - 200 * DAY, now - 100 * DAY] }, now, "/board"), true);
+});
+
+test("a back and forth needs their reply after yours", () => {
+  const me = { mine: true };
+  const them = { mine: false };
+  assert.equal(isBackAndForth([them, me, them]), true);
+  assert.equal(isBackAndForth([me, them]), false);
+  assert.equal(isBackAndForth([them, them, them]), false);
+  assert.equal(isBackAndForth([them, me, them, me]), false);
 });

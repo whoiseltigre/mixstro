@@ -6,6 +6,7 @@ import { SharePage, hasSharedPage } from "@/components/share-page";
 import { ChevronRight, buttonClass } from "@/components/ui";
 import type { Stage } from "@/lib/people";
 import { useDraft } from "@/lib/onboarding";
+import { profileComplete } from "@/lib/rating";
 
 /** "Evening, Sundy" and search, where people look for it. */
 export function HomeHeader() {
@@ -59,6 +60,12 @@ export function YourStage({ stage }: { stage: Stage }) {
       setHidden(false);
     }
   }, []);
+
+  // Song, project and photo all in: a good moment for the "Rate Mixstro" popup (once).
+  const profileFull = stage.hasSong && stage.hasProject && stage.hasPhoto;
+  useEffect(() => {
+    if (profileFull) profileComplete();
+  }, [profileFull]);
 
   const url = `${origin}/@${stage.username}`;
   const steps: Step[] = [

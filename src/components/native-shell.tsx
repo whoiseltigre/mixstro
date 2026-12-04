@@ -3,7 +3,7 @@
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { Sheet, SheetCloser } from "./sheet";
-import { noteAppOpen, testRatingFromUrl } from "@/lib/rating";
+import { testRatingFromUrl } from "@/lib/rating";
 import { APP_SCHEME, closeSafari, isNativeApp, isTabbedScreen, mixstroNative, nativeMenu, nativePlatform, nativePush, openInSafari, plugin, shareLink, tapHaptic } from "@/lib/native";
 
 type Listener = { remove: () => Promise<void> };
@@ -74,8 +74,7 @@ export function NativeShell() {
     if (vp && !/maximum-scale/.test(vp.content)) vp.content += ", maximum-scale=1, user-scalable=no";
     // The service worker caches static files so the app opens fast; never pages (public/sw.js).
     navigator.serviceWorker?.register("/sw.js?app=1", { scope: "/" }).catch(() => {});
-    // The "Rate Mixstro" popup waits for a few days and app opens (src/lib/rating.ts).
-    noteAppOpen();
+    // ?rate=now shows the "Rate Mixstro" popup, for testing (src/lib/rating.ts).
     testRatingFromUrl();
 
     const subs: Promise<Listener>[] = [];
