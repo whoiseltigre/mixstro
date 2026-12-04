@@ -1,17 +1,15 @@
+import { artistSongs, catalogSearch } from "./apple-catalog";
 import { rankArtists } from "./artist-search";
 import { artistId } from "./artists";
 
 /**
  * "Is this you?": type your band or artist name once and we look for your music everywhere we can.
- * Apple Music via the iTunes Search API (free, no key) gives playable song links; Deezer adds the
- * artist photo and fan count; YouTube videos join in when YOUTUBE_API_KEY is set. SoundCloud,
+ * Apple's catalog (see apple-catalog.ts) gives playable song links; Deezer adds the artist photo
+ * when Apple has none, and the fan count we rank by; YouTube videos join in when YOUTUBE_API_KEY is set. SoundCloud,
  * Bandcamp and Spotify don't allow this kind of search for new apps, so those stay paste-a-link.
  */
 export type FoundTrack = { title: string; url: string; thumb?: string; source: "Apple Music" | "YouTube" };
 export type FoundArtist = { id: string; name: string; image?: string; fans?: number; genre?: string; tracks: FoundTrack[] };
-
-type ItunesArtist = { artistId: number; artistName: string; primaryGenreName?: string };
-type ItunesSong = { wrapperType: string; kind?: string; trackName?: string; trackViewUrl?: string; artworkUrl100?: string };
 
 async function json<T>(url: string, revalidate = 86400): Promise<T | null> {
   try {
@@ -23,14 +21,12 @@ async function json<T>(url: string, revalidate = 86400): Promise<T | null> {
 }
 
 async function appleArtists(name: string) {
-  const body = await json<{ results: ItunesArtist[] }>(`https://itunes.apple.com/search?term=${encodeURIComponent(name)}&entity=musicArtist&limit=10`);
-  return body?.results ?? [];
+  return (await catalogSearch(name, "musicArtist", 10)).filter((a) => a.artistId && a.artistName);
 }
 
 async function appleSongs(id: number): Promise<FoundTrack[]> {
-  const body = await json<{ results: ItunesSong[] }>(`https://itunes.apple.com/lookup?id=${id}&entity=song&limit=4`);
-  return (body?.results ?? [])
-    .filter((r) => r.wrapperType === "track" && r.kind === "song" && r.trackViewUrl && r.trackName)
+  return (await artistSongs(id, 3))
+    .filter((r) => r.kind === "song" && r.trackViewUrl && r.trackName)
     .slice(0, 3)
     .map((r) => ({
       title: r.trackName!,
@@ -60,6 +56,9 @@ async function youtubeVideos(name: string): Promise<FoundTrack[]> {
     .map((v) => ({ title: v.snippet.title, url: `https://www.youtube.com/watch?v=${v.id.videoId}`, thumb: v.snippet.thumbnails?.high?.url, source: "YouTube" as const }));
 }
 
+/** "The Low Tides" and "low tides" both become "low-tides", so a missing "The" still finds the band. */
+const bare = (name: string) => artistId(name).replace(/^the-/, "");
+
 /** Up to three artists whose name is (or starts with) what you typed, each with a few playable tracks. */
 export async function findMusic(name: string): Promise<FoundArtist[]> {
   const term = name.trim();
@@ -67,19 +66,19 @@ export async function findMusic(name: string): Promise<FoundArtist[]> {
   const [artists, photos, videos] = await Promise.all([appleArtists(term), deezerPhotos(term), youtubeVideos(term)]);
   const close = rankArtists(
     term,
-    artists.map((a) => ({ id: artistId(a.artistName), name: a.artistName, fans: photos.get(artistId(a.artistName))?.fans, a })),
+    artists.map((a) => ({ id: artistId(a.artistName!), name: a.artistName!, fans: photos.get(artistId(a.artistName!))?.fans, a })),
   )
-    .filter((x) => artistId(x.name).startsWith(artistId(term)))
+    .filter((x) => bare(x.name).startsWith(bare(term)))
     .slice(0, 3);
   const found = await Promise.all(
     close.map(async (x, i) => ({
       id: x.id,
       name: x.name,
-      image: photos.get(x.id)?.image,
+      image: x.a.artistImage ?? photos.get(x.id)?.image,
       fans: x.fans,
       genre: x.a.primaryGenreName,
       // YouTube results are matched on name only, so they go with the closest artist.
-      tracks: [...(await appleSongs(x.a.artistId)), ...(i === 0 ? videos : [])],
+      tracks: [...(await appleSongs(x.a.artistId!)), ...(i === 0 ? videos : [])],
     })),
   );
   if (!found.length && videos.length) return [{ id: artistId(term), name: term, tracks: videos }];
