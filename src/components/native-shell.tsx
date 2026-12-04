@@ -35,6 +35,27 @@ export function NativeShell() {
   const [menu, setMenu] = useState<LinkMenu | null>(null);
   const [inApp, setInApp] = useState(false);
 
+  // When a background page fetch fails, Next quietly reloads the whole page instead; in the app a
+  // reload that fails shows "This page missed its cue". Report each one (sendBeacon survives the
+  // reload) so the cause can be found.
+  useEffect(() => {
+    const original = console.error;
+    console.error = (...args: unknown[]) => {
+      try {
+        const first = typeof args[0] === "string" ? args[0] : "";
+        if (/Failed to fetch RSC payload|Failed to find Server Action/.test(first)) {
+          const err = args.find((a) => a instanceof Error) as Error | undefined;
+          const report = JSON.stringify({ source: isNativeApp() ? "app-rsc" : "web-rsc", message: `${first} ${err?.message ?? ""}`.slice(0, 500), name: err?.name, path: location.pathname });
+          navigator.sendBeacon?.("/api/client-error", new Blob([report], { type: "application/json" }));
+        }
+      } catch {}
+      original.apply(console, args);
+    };
+    return () => {
+      console.error = original;
+    };
+  }, []);
+
   useEffect(() => {
     if (!isNativeApp()) return;
     setInApp(true);
