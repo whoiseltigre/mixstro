@@ -90,10 +90,19 @@ export function ButtonLink({
   size = "lg",
   className,
   children,
+  reload,
   ...props
-}: ComponentProps<typeof Link> & { variant?: Exclude<Variant, "gel">; size?: Size }) {
+}: ComponentProps<typeof Link> & { variant?: Exclude<Variant, "gel">; size?: Size; /** A full page load instead of an in-app navigation. */ reload?: boolean }) {
+  const cls = cx(core, sizes[size], variants[variant], className);
+  if (reload && typeof props.href === "string") {
+    return (
+      <a data-haptic="tap" href={props.href} className={cls}>
+        {children}
+      </a>
+    );
+  }
   return (
-    <Link data-haptic="tap" {...props} className={cx(core, sizes[size], variants[variant], className)}>
+    <Link data-haptic="tap" {...props} className={cls}>
       {children}
     </Link>
   );
