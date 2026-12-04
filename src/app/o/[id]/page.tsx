@@ -16,7 +16,7 @@ type Params = { params: Promise<{ id: string }> };
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const o = await getPublicOpening((await params).id);
   if (!o) return { title: "Mixstro", robots: { index: false } };
-  const title = `${headline(o)}${o.area ? ` in ${o.area}` : ""} · Mixstro`;
+  const title = `${headline(o)}${o.remote ? ", remote" : o.area ? ` in ${o.area}` : ""} · Mixstro`;
   const description = [o.title, o.rehearsal_days.length ? `Rehearses ${o.rehearsal_days.join("/")}.` : null, "Listen and answer on Mixstro."].filter(Boolean).join(" ");
   return { title, description, robots: { index: false }, openGraph: { title, description }, twitter: { card: "summary", title, description } };
 }

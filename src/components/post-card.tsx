@@ -68,7 +68,11 @@ export function PostCard({ post: p }: { post: BoardPost }) {
           </span>
           <span className="text-footnote text-paper truncate">{p.mine ? "You" : p.author.name.split(" ")[0]}</span>
         </span>
-        {p.distanceMi !== undefined && <span className="absolute bottom-3 right-3 glass-thick h-8 px-2.5 rounded-full text-footnote font-medium flex items-center tabular-nums">{p.distanceMi} mi</span>}
+        {p.opening?.remote ? (
+          <span className="absolute bottom-3 right-3 glass-thick h-8 px-2.5 rounded-full text-footnote font-medium flex items-center">Remote</span>
+        ) : (
+          p.distanceMi !== undefined && <span className="absolute bottom-3 right-3 glass-thick h-8 px-2.5 rounded-full text-footnote font-medium flex items-center tabular-nums">{p.distanceMi} mi</span>
+        )}
       </div>
       <div className="p-4 flex flex-col gap-1">
         <span className="text-body-lg font-semibold tracking-[-0.01em] leading-[1.25]">{p.title}</span>

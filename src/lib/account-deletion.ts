@@ -3,13 +3,14 @@ import { adminClient } from "./notify";
 /**
  * Deleting an account, on the server, in an order that can always be finished:
  *
- * 1. Record the request (public.account_deletions), so an interrupted run is picked up again
- *    by the 15-minute reminder job (resumeDeletions below).
+ * 1. Record the request and claim this run (claim_account_deletion), so an interrupted run is
+ *    picked up again by the 15-minute reminder job (resumeDeletions below), two runs never work
+ *    the same account at once, and the account can't upload anything new from here on.
  * 2. Remove every stored file, a page at a time: clips, photos, voice notes in DMs and bands,
  *    and the other person's voice notes in chats with them (those chats go too).
  * 3. Hand files that stay (band photos) over to no one, so Auth can delete the account.
  * 4. Delete the account in Auth. The profile and everything under it cascades.
- * 5. Mark the request complete.
+ * 5. Scan once more (anything that landed mid-run), check nothing is left, mark it complete.
  *
  * Every step is safe to repeat, so retrying after any failure just carries on.
  */
@@ -27,33 +28,49 @@ export async function deleteAccountNow(uid: string): Promise<DeletionResult> {
   const { data: row, error: readErr } = await db.from("account_deletions").select("completed_at, attempts").eq("profile_id", uid).maybeSingle();
   if (readErr) return { done: false, error: readErr.message };
   if (row?.completed_at) return { done: true };
-  const { error: recErr } = await db
-    .from("account_deletions")
-    .upsert({ profile_id: uid, attempts: (row?.attempts ?? 0) + 1, last_error: null }, { onConflict: "profile_id" });
-  if (recErr) return { done: false, error: recErr.message };
+  const claim = await db.rpc("claim_account_deletion", { p_uid: uid });
+  if (claim.error?.code === "PGRST202") {
+    // The claim function isn't in this database yet (SQL not run): the old way, one record.
+    const { error: recErr } = await db
+      .from("account_deletions")
+      .upsert({ profile_id: uid, attempts: (row?.attempts ?? 0) + 1, last_error: null }, { onConflict: "profile_id" });
+    if (recErr) return { done: false, error: recErr.message };
+  } else if (claim.error) {
+    return { done: false, error: claim.error.message };
+  } else if (claim.data == null) {
+    return { done: false, error: "another run is deleting this account right now" };
+  }
 
   const fail = async (step: string, message: string): Promise<DeletionResult> => {
+    // Releases the claim, so the next run can carry on without waiting it out.
     await db.from("account_deletions").update({ last_error: `${step}: ${message}`.slice(0, 500) }).eq("profile_id", uid);
+    await db.from("account_deletions").update({ claimed_at: null }).eq("profile_id", uid); // no-op error before the SQL runs
     console.error("account deletion:", step, message);
     return { done: false, error: message };
   };
 
-  try {
+  /** Removes every file of the account, a page at a time. Returns an error message, or null. */
+  const removeFiles = async (): Promise<string | null> => {
     for (let round = 0; ; round++) {
-      if (round >= MAX_ROUNDS) return fail("files", "more files than one run can remove; the next run continues");
+      if (round >= MAX_ROUNDS) return "files: more files than one run can remove; the next run continues";
       const { data, error } = await db.rpc("account_files", { p_uid: uid, p_limit: PAGE });
-      if (error) return fail("list files", error.message);
+      if (error) return `list files: ${error.message}`;
       const files = (data ?? []) as { bucket_id: string; name: string }[];
-      if (!files.length) break;
+      if (!files.length) return null;
       const byBucket = new Map<string, string[]>();
       for (const f of files) byBucket.set(f.bucket_id, [...(byBucket.get(f.bucket_id) ?? []), f.name]);
       for (const [bucket, names] of byBucket) {
         for (let i = 0; i < names.length; i += CHUNK) {
           const { error: rmErr } = await db.storage.from(bucket).remove(names.slice(i, i + CHUNK));
-          if (rmErr) return fail(`remove ${bucket}`, rmErr.message);
+          if (rmErr) return `remove ${bucket}: ${rmErr.message}`;
         }
       }
     }
+  };
+
+  try {
+    const first = await removeFiles();
+    if (first) return fail("files", first);
 
     const { error: relErr } = await db.rpc("release_account_files", { p_uid: uid });
     if (relErr) return fail("release files", relErr.message);
@@ -61,6 +78,13 @@ export async function deleteAccountNow(uid: string): Promise<DeletionResult> {
     const { error: authErr } = await db.auth.admin.deleteUser(uid);
     // Already gone (a run that stopped right after this step) counts as done.
     if (authErr && !/not.?found/i.test(authErr.message)) return fail("delete account", authErr.message);
+
+    // Anything uploaded while the run was underway goes too, and nothing may be left.
+    const again = await removeFiles();
+    if (again) return fail("files after delete", again);
+    const { data: left, error: leftErr } = await db.rpc("account_files", { p_uid: uid, p_limit: 1 });
+    if (leftErr) return fail("final check", leftErr.message);
+    if ((left ?? []).length) return fail("final check", "files still present");
 
     // Only report done once the record says so; otherwise the next run finishes the bookkeeping.
     const { error: doneErr } = await db.from("account_deletions").update({ completed_at: new Date().toISOString(), last_error: null }).eq("profile_id", uid);

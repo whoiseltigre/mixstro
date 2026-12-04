@@ -555,26 +555,30 @@ export async function notifyRoleAlert(recipientId: string, joinerId: string, rol
  * Someone nearby opened (or renewed) an opening for what you play. One per opening and renewal
  * (the intent key), at most three a week (opening_alert_targets), and only if alerts are on.
  */
-export async function notifyOpening(recipientId: string, postId: number, authorId: string, miles: number): Promise<NotifyOutcome> {
+export async function notifyOpening(recipientId: string, postId: number, authorId: string, miles: number | null): Promise<NotifyOutcome> {
   const db = adminClient();
   if (!db) return "suppressed";
   const [{ data: post, error: postError }, map] = await Promise.all([
-    db.from("board_posts").select("title, needed_role, offered_role, rehearsal_days, status").eq("id", postId).maybeSingle<{ title: string; needed_role: string; offered_role: string | null; rehearsal_days: string[]; status: string }>(),
+    // "*" so it reads the same before and after the remote column exists.
+    db.from("board_posts").select("*").eq("id", postId).maybeSingle<{ title: string; needed_role: string; offered_role: string | null; rehearsal_days: string[]; status: string; remote?: boolean }>(),
     people([authorId], true),
   ]);
   if (postError) throw new Error(`post lookup: ${postError.message}`);
   const from = map.get(authorId);
   if (!post || post.status !== "open" || !from) return "suppressed";
-  const where = miles <= 1 ? "nearby" : `${Math.round(miles)} mi away`;
+  const remote = Boolean(post.remote);
+  const where = remote ? null : miles == null || miles <= 1 ? "nearby" : `${Math.round(miles)} mi away`;
   const asker = post.offered_role ? `${/^[aeiou]/i.test(nounFor(post.offered_role)) ? "An" : "A"} ${nounFor(post.offered_role)}` : from.first_name;
-  const head = `${asker} ${where} is looking for a ${nounFor(post.needed_role)}`;
+  const head = remote
+    ? `${asker} is looking for a ${nounFor(post.needed_role)}, remote`
+    : `${asker} ${where} is looking for a ${nounFor(post.needed_role)}`;
   return notify(recipientId, {
     type: "alerts",
     ref: `opening:${postId}`,
     throttleMinutes: 60 * 24 * 7,
     subject: head,
     preheader: [post.title, post.rehearsal_days?.length ? `Rehearses ${post.rehearsal_days.join("/")}` : null].filter(Boolean).join(" · "),
-    blocks: [{ kind: "badge", text: "Opening near you" }, who(from), { kind: "headline", text: head }],
+    blocks: [{ kind: "badge", text: remote ? "Remote opening" : "Opening near you" }, who(from), { kind: "headline", text: head }],
     cta: { label: "See the opening", path: `/board/${postId}` },
     alt: { label: "Change these alerts", path: "/settings/notifications" },
   });

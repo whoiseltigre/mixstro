@@ -9,6 +9,8 @@ export type Opening = {
   offeredRole?: string;
   days: string[];
   radiusMi?: number;
+  /** Open to musicians anywhere; radiusMi is unset. */
+  remote: boolean;
   eventDate?: string;
   status: OpeningStatus;
   expiresAt: string | null;
@@ -22,6 +24,7 @@ export type OpeningRow = {
   offered_role?: string | null;
   rehearsal_days?: string[] | null;
   radius_mi?: number | null;
+  remote?: boolean | null;
   event_date?: string | null;
   status?: string | null;
   expires_at?: string | null;
@@ -36,6 +39,7 @@ export function toOpening(r: OpeningRow): Opening | undefined {
     offeredRole: r.offered_role ?? undefined,
     days: r.rehearsal_days ?? [],
     radiusMi: r.radius_mi ?? undefined,
+    remote: Boolean(r.remote),
     eventDate: r.event_date ?? undefined,
     status: (r.status as OpeningStatus) ?? "open",
     expiresAt: r.expires_at ?? null,

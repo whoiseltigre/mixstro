@@ -9,7 +9,7 @@ import { adminClient, notifyMessage, notifyOpening, type NotifyOutcome } from ".
  * never send the same intent.
  */
 
-type Intent = { id: number; claimed_at?: string | null; event_key: string; recipient_id: string; payload: { kind?: string; message_id?: number; connection_id?: number; sender_id?: string; post_id?: number; author_id?: string; miles?: number } };
+type Intent = { id: number; claimed_at?: string | null; event_key: string; recipient_id: string; payload: { kind?: string; message_id?: number; connection_id?: number; sender_id?: string; post_id?: number; author_id?: string; miles?: number | null } };
 
 /** "retry" from a provider becomes an error, so the intent backs off and is tried again. */
 function settled(outcome: NotifyOutcome): "sent" | "skipped" {
@@ -21,7 +21,7 @@ async function deliver(intent: Intent): Promise<"sent" | "skipped"> {
   const db = adminClient()!;
   const p = intent.payload;
   if (p.kind === "opening" && p.post_id && p.author_id) {
-    return settled(await notifyOpening(intent.recipient_id, p.post_id, p.author_id, p.miles ?? 0));
+    return settled(await notifyOpening(intent.recipient_id, p.post_id, p.author_id, p.miles ?? null));
   }
   if (p.kind !== "message" || !p.message_id) return "skipped";
   // Eligibility is checked right before sending: the message must still exist and be readable

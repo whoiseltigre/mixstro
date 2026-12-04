@@ -97,7 +97,7 @@ function toPost(row: PostRow, author: Musician | undefined, viewer: Viewer, extr
   const mine = row.author_id === viewer.id;
   const where = row.neighborhood ?? author?.neighborhood;
   const days = row.needed_role && row.rehearsal_days?.length ? row.rehearsal_days.join("/") : null;
-  const meta = [where, row.role, days, row.paid ? row.pay || "Paid" : null].filter(Boolean).join(" · ");
+  const meta = [row.remote ? (where ? `Remote · ${where}` : "Remote") : where, row.role, days, row.paid ? row.pay || "Paid" : null].filter(Boolean).join(" · ");
   const foot = mine
     ? extra.replies
       ? `${extra.replies} musician${extra.replies === 1 ? "" : "s"} answered`
@@ -169,7 +169,7 @@ export type BoardView = {
   demo: boolean;
 };
 
-/** Open posts near you (your radius; posts whose distance we don't know yet stay in), newest first, then samples. */
+/** Open posts near you (your radius; remote openings and posts whose distance we don't know yet stay in), newest first, then samples. */
 export async function getBoard(): Promise<BoardView> {
   const viewer = await getViewer();
   if (!viewer) return { posts: samples(), area: "Los Angeles · within 25 mi", demo: true };
@@ -191,7 +191,8 @@ export async function getBoard(): Promise<BoardView> {
   const posts = (await decorate(viewer, (data ?? []) as PostRow[]))
     // An opening past its expiry is gone even before the 15-minute job marks it expired.
     .filter((p) => !p.opening?.expiresAt || p.opening.expiresAt > now)
-    .filter((p) => p.mine || p.distanceMi === undefined || p.distanceMi <= radius);
+    // Remote openings are for anyone, wherever they are.
+    .filter((p) => p.mine || p.opening?.remote || p.distanceMi === undefined || p.distanceMi <= radius);
   const hood = viewer.profile?.neighborhood?.split(",")[0]?.trim();
   return { posts: [...posts, ...samples(viewer)], area: hood ? `${hood} · within ${radius} mi` : `Within ${radius} mi`, demo: false };
 }

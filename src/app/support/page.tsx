@@ -17,7 +17,7 @@ export default function SupportPage() {
       <section>
         <h2>Signing in</h2>
         <p>
-          Sign in with Apple, Google or your email. With email, we send a 6-digit code; if it hasn&apos;t arrived within a
+          Sign in with Apple, Google or your email. With email, we send a one-time code; if it hasn&apos;t arrived within a
           minute, check your spam folder or ask for a new one.
         </p>
       </section>

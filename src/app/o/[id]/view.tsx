@@ -27,7 +27,7 @@ function ctaFor(role: string) {
 export function OpeningView({ o, signedIn, own, answered }: { o: PublicOpening; signedIn: boolean; own: boolean; answered: boolean }) {
   const open = o.status === "open";
   const facts = [
-    o.area || null,
+    o.remote ? (o.area ? `Remote · based in ${o.area}` : "Remote") : o.area || null,
     o.rehearsal_days.length ? `Rehearses ${o.rehearsal_days.map((d) => DAY[d] ?? d).join("/")}` : null,
     o.event_date ? new Date(`${o.event_date}T12:00:00`).toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" }) : null,
     o.offered_role ? `${o.author.first_name} plays ${o.offered_role.toLowerCase()}` : null,

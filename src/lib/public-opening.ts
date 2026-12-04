@@ -14,6 +14,8 @@ export type PublicOpening = {
   rehearsal_days: string[];
   event_date: string | null;
   area: string;
+  /** Open to musicians anywhere. Missing before the remote migration. */
+  remote?: boolean;
   status: OpeningStatus;
   expires_at: string | null;
   author: { id: string; first_name: string; username: string; avatar_url: string | null; instrument: string | null };
