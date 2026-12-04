@@ -3,9 +3,9 @@
  *
  * The native splash (a still Tungsten logo on Ink) stays up until the page asks to hide it. This
  * overlay draws the same logo in the same spot, so the handoff can't be seen, then brings it to
- * life: a pulse of light runs along the waveform with one soft beat and glow, and the overlay
- * fades into the page underneath (Home's skeleton, or Home itself when it's already loaded).
- * About 1.4 seconds, all CSS (globals.css, "Launch"), so a slow page can never hold it up.
+ * life: a stage light comes up on it (like the Stage Light app icon) and the logo warms to white,
+ * then the overlay fades into the page underneath (Home's skeleton, or Home when it's loaded).
+ * About 1.5 seconds, all CSS (globals.css, "Launch"), so a slow page can never hold it up.
  *
  * The very first launch also shows three lines about what Mixstro is for, about 4.5 seconds in
  * all; a tap skips them. Later launches and reloads in the same session skip the intro.
@@ -43,20 +43,20 @@ export function LaunchSplash() {
   return (
     <>
       <div id="mx-launch" className="launch" aria-hidden="true">
-        <div className="launch-glow" />
-        <div className="launch-logo">
-          <svg viewBox="1.05 1.05 21.9 21.9" className="launch-mark">
-            <polygon points={LOGO} fill="currentColor" />
-          </svg>
-          <svg viewBox="1.05 1.05 21.9 21.9" className="launch-mark launch-pulse">
-            <polygon points={LOGO} fill="currentColor" />
-          </svg>
+        <div className="launch-stage">
+          <div className="launch-beam" />
+          <div className="launch-floor" />
+          <div className="launch-logo">
+            <svg viewBox="1.05 1.05 21.9 21.9" className="launch-mark">
+              <polygon points={LOGO} fill="currentColor" />
+            </svg>
+          </div>
         </div>
         <div className="launch-intro">
           {LINES.map(([a, b, c], i) => (
             <p key={i} className="launch-line" style={{ "--n": i } as React.CSSProperties}>
               {a}
-              <span className="text-tungsten">{b}</span>
+              <span className="text-paper">{b}</span>
               {c}
             </p>
           ))}

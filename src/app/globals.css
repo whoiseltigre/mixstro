@@ -409,12 +409,15 @@ html[data-native] body {
  * Launch: the app's opening moment (components/launch-splash.tsx). Hidden unless the app marks
  * <html data-launch="quick|intro"> on a fresh launch. The logo matches the native splash image
  * exactly (360 of its 2732px, centered, filling the screen), so the handoff is invisible.
- * Quick: pulse 0.2-0.85s, beat at 0.5s, fade out from 1.05s. Intro: logo lifts, three lines, out at 4.4s.
+ * Quick: beam comes up 0.15-0.65s as the logo warms to white, fade out from 1.15s. Intro: logo lifts, three lines, out at 4.4s.
  */
 .launch {
   display: none;
   --mark: calc(100vmax * 360 / 2732);
-  --out: 1.05s;
+  --out: 1.15s;
+  /* Light colors: the app icon's warm white mark and beam (public/icon.svg). */
+  --launch-mark: color-mix(in srgb, var(--color-paper) 55%, white);
+  --launch-beam: color-mix(in srgb, var(--color-tungsten) 35%, var(--color-paper));
 }
 html[data-launch] .launch {
   display: block;
@@ -438,6 +441,17 @@ html[data-launch="intro"] .launch {
   from { opacity: 1; }
   to { opacity: 0; visibility: hidden; }
 }
+/* The stage: beam, floor glow and logo move together (the intro lifts them to make room for the lines). */
+.launch-stage {
+  position: absolute;
+  inset: 0;
+}
+html[data-launch="intro"] .launch-stage {
+  animation: launch-lift 0.45s var(--ease-settle) 0.8s forwards;
+}
+@keyframes launch-lift {
+  to { transform: translateY(-70px); }
+}
 .launch-logo {
   position: absolute;
   left: 50%;
@@ -445,10 +459,19 @@ html[data-launch="intro"] .launch {
   width: var(--mark);
   height: var(--mark);
   margin: calc(var(--mark) / -2) 0 0 calc(var(--mark) / -2);
-  animation: launch-beat 0.3s var(--ease-settle) 0.48s, launch-logo-out 0.35s var(--ease-exit) var(--out) forwards;
+  /* Starts in the native splash's Tungsten, then the light brings it up to the icon's warm white. */
+  color: var(--color-tungsten);
+  animation: launch-lit 0.5s var(--ease-standard) 0.2s forwards, launch-logo-out 0.35s var(--ease-exit) var(--out) forwards;
 }
 html[data-launch="intro"] .launch-logo {
-  animation: launch-beat 0.3s var(--ease-settle) 0.48s, launch-lift 0.45s var(--ease-settle) 0.8s forwards;
+  animation: launch-lit 0.5s var(--ease-standard) 0.2s forwards;
+}
+@keyframes launch-lit {
+  to { color: var(--launch-mark); transform: scale(1.03); }
+}
+@keyframes launch-logo-out {
+  from { color: var(--launch-mark); transform: scale(1.03); }
+  to { color: var(--launch-mark); transform: scale(0.88); }
 }
 .launch-mark {
   position: absolute;
@@ -457,49 +480,45 @@ html[data-launch="intro"] .launch-logo {
   height: 100%;
   overflow: visible;
 }
-.launch-pulse {
-  color: color-mix(in srgb, var(--color-paper) 75%, var(--color-tungsten));
-  -webkit-mask-image: linear-gradient(100deg, transparent 42%, black 50%, transparent 58%);
-  mask-image: linear-gradient(100deg, transparent 42%, black 50%, transparent 58%);
-  -webkit-mask-size: 300% 100%;
-  mask-size: 300% 100%;
-  -webkit-mask-repeat: no-repeat;
-  mask-repeat: no-repeat;
-  -webkit-mask-position: 100% 0;
-  mask-position: 100% 0;
-  animation: launch-sweep 0.65s ease-in-out 0.2s forwards;
-}
-@keyframes launch-sweep {
-  to { -webkit-mask-position: 0% 0; mask-position: 0% 0; }
-}
-@keyframes launch-beat {
-  50% { transform: scale(1.06); }
-}
-@keyframes launch-logo-out {
-  to { transform: scale(0.85); }
-}
-@keyframes launch-lift {
-  to { transform: translateY(-70px); }
-}
-.launch-glow {
+.launch-beam {
   position: absolute;
   left: 50%;
-  top: 50%;
-  width: calc(var(--mark) * 2.9);
-  height: calc(var(--mark) * 2.9);
-  margin: calc(var(--mark) * -1.45) 0 0 calc(var(--mark) * -1.45);
-  border-radius: 50%;
-  background: radial-gradient(color-mix(in srgb, var(--color-tungsten) 55%, transparent), transparent 65%);
+  top: -5%;
+  width: calc(var(--mark) * 2.4);
+  margin-left: calc(var(--mark) * -1.2);
+  height: calc(55% + var(--mark) * 0.5);
+  filter: blur(10px);
+  transform-origin: 50% 0;
   opacity: 0;
-  animation: launch-glow 0.85s ease-in-out 0.25s;
+  animation: launch-beam 0.5s var(--ease-standard) 0.15s forwards;
 }
-html[data-launch="intro"] .launch-glow {
-  animation: launch-glow 0.85s ease-in-out 0.25s, launch-lift 0.45s var(--ease-settle) 0.8s forwards;
+/* The cone itself, clipped inside the blurred box so its edges stay soft. */
+.launch-beam::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(transparent, color-mix(in srgb, var(--launch-beam) 34%, transparent) 40%, color-mix(in srgb, var(--launch-beam) 14%, transparent) 85%, transparent);
+  clip-path: polygon(41% 0, 59% 0, 100% 100%, 0 100%);
 }
-@keyframes launch-glow {
-  0% { opacity: 0; transform: scale(0.7); }
-  50% { opacity: 0.9; }
-  100% { opacity: 0; transform: scale(1.1); }
+@keyframes launch-beam {
+  from { opacity: 0; transform: scaleY(0.6); }
+  to { opacity: 1; transform: none; }
+}
+.launch-floor {
+  position: absolute;
+  left: 50%;
+  top: calc(50% + var(--mark) * 0.68);
+  width: calc(var(--mark) * 2.5);
+  height: calc(var(--mark) * 0.55);
+  margin-left: calc(var(--mark) * -1.25);
+  border-radius: 50%;
+  background: radial-gradient(color-mix(in srgb, var(--launch-beam) 45%, transparent), transparent 70%);
+  filter: blur(6px);
+  opacity: 0;
+  animation: launch-line-last 0.4s ease-out 0.35s forwards;
+}
+html[data-launch="intro"] .launch-floor {
+  display: none;
 }
 .launch-intro {
   display: none;
@@ -516,7 +535,7 @@ html[data-launch="intro"] .launch-intro {
   inset-inline: 24px;
   top: 0;
   margin: 0;
-  color: var(--color-paper);
+  color: var(--color-smoke);
   /* --font-outfit lives on <body> (layout.tsx), so name it here rather than through the root token. */
   font-family: var(--font-outfit), var(--font-wordmark);
   font-weight: 500;
@@ -558,7 +577,7 @@ html[data-launch="intro"] .launch-intro {
   animation: launch-dot 1.15s steps(1) 3.3s forwards;
 }
 @keyframes launch-dot {
-  0%, 100% { background: var(--color-tungsten); }
+  0%, 100% { background: var(--color-paper); }
 }
 .launch-skip {
   position: fixed;
