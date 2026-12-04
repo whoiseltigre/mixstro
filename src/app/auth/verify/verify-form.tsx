@@ -8,6 +8,7 @@ import { createClient } from "@/lib/supabase/client";
 
 // Sign-in emails carry an 8-digit code (Supabase's setting); the App Review account's fixed code
 // is 6 digits. Any length in between works: 8 checks itself, shorter ones go with Verify.
+// The screen shows 6 boxes and adds one per extra digit, so a 6-digit code never looks short.
 const LENGTH = 8;
 const MIN_LENGTH = 6;
 
@@ -80,7 +81,7 @@ export function VerifyForm() {
             className="absolute inset-0 opacity-0"
           />
           <div aria-hidden="true" className="flex gap-1.5">
-            {Array.from({ length: LENGTH }, (_, i) => (
+            {Array.from({ length: Math.max(MIN_LENGTH, code.length) }, (_, i) => (
               <span
                 key={i}
                 className={`flex-1 min-w-0 h-[56px] rounded-xl bg-stage border flex items-center justify-center headline text-title1 ${
