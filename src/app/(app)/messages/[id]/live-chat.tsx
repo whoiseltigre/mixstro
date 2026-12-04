@@ -10,6 +10,7 @@ import { createClient } from "@/lib/supabase/client";
 import { useStickToBottom } from "@/lib/use-stick-to-bottom";
 import { playSound } from "@/lib/sounds";
 import { tapHaptic } from "@/lib/native";
+import { askForRatingAfter } from "@/lib/rating";
 import { olderMessages, sendClipReply, sendMessage, sendVoice, type SendResult } from "../../actions";
 import { mergeById, pendingNotIn, settle, type OutboxItem } from "@/lib/outbox";
 import { ChatHeader } from "./chat-header";
@@ -79,6 +80,17 @@ export function LiveChat({
   ].sort((a, b) => a.at.localeCompare(b.at));
   // After a few messages back and forth with no plans yet, nudge toward actually playing.
   const suggestJam = jams.length === 0 && messages.length >= 6;
+
+  // A real back and forth (a few messages each way) and their reply just came in: a good moment
+  // for the "Rate Mixstro" popup. Only while the message box is empty, so it never cuts into
+  // typing; src/lib/rating.ts decides if it's actually time.
+  const last = messages[messages.length - 1];
+  const twoWay = messages.filter((m) => m.mine).length >= 2 && messages.filter((m) => !m.mine).length >= 2;
+  useEffect(() => {
+    if (twoWay && last && !last.mine && !draft) askForRatingAfter("chat-reply");
+    // Once per new message from them, not on every keystroke.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [last?.id, twoWay]);
 
   // Confirmed sends whose stored copy has arrived drop out of the outbox.
   useEffect(() => setOutbox((o) => pendingNotIn(o, messages)), [messages]);
