@@ -1,6 +1,5 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { ArtistAvatar } from "@/components/artist-avatar";
 import { SharePage } from "@/components/share-page";
@@ -23,7 +22,6 @@ function countGeneratorSignup() {
 }
 
 export default function Done() {
-  const router = useRouter();
   const { draft, ready } = useDraft();
   const [state, setState] = useState<"saving" | "saved" | "error">("saving");
   const [error, setError] = useState<string>();
@@ -58,8 +56,10 @@ export default function Done() {
           setBandPage(savedBandPageId());
           setState("saved");
           countGeneratorSignup();
-          // Drop any app pages the router kept from before the save (they'd still redirect to signup).
-          router.refresh();
+          // No router.refresh() here: if that background fetch fails, Next falls back to reloading the
+          // whole page, which the iPhone app showed as "This page missed its cue". Every way on from
+          // this screen is a full page load instead, so no copy of an app page from before the save
+          // (which would still redirect to signup) can be reused.
         }
       });
   }
@@ -136,12 +136,12 @@ export default function Done() {
       </div>
       <div className="mt-auto pt-6 pb-safe flex flex-col gap-2.5">
         {draft.band?.name && state === "saved" && (
-          <ButtonLink variant="glass" href={bandPage ? `/b/${bandPage}` : "/me/projects"} className="mb-1">
+          <ButtonLink variant="glass" href={bandPage ? `/b/${bandPage}` : "/me/projects"} reload className="mb-1">
             See {draft.band.name}&apos;s page and invite the band
           </ButtonLink>
         )}
         {joinToken && state === "saved" && (
-          <ButtonLink href={`/join/${joinToken}`} className="mb-1">
+          <ButtonLink href={`/join/${joinToken}`} reload className="mb-1">
             Now confirm your spot in the band
           </ButtonLink>
         )}

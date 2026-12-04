@@ -39,7 +39,7 @@ export default function Error({ error, reset }: { error: Error & { digest?: stri
     mixstroNative()?.updateChrome({ visible: false }).catch(() => {});
     // Sent to the server's logs, so a crash on someone's phone can be found and fixed.
     const retry = shouldRetry();
-    const report = JSON.stringify({ message: error.message, name: error.name, digest: error.digest, stack: error.stack, path: location.pathname, retried: retry });
+    const report = JSON.stringify({ source: "oops", message: error.message, name: error.name, digest: error.digest, stack: error.stack, path: location.pathname, retried: retry });
     fetch("/api/client-error", { method: "POST", headers: { "content-type": "application/json" }, body: report, keepalive: true }).catch(() => {});
     // Right after a release, a screen from the previous one can ask for files that are gone:
     // one fresh load fixes it, so do that instead of showing this page (once, never in a loop).
