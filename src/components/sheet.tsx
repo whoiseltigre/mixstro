@@ -1,6 +1,7 @@
 "use client";
 
-import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 import { cx } from "./ui";
 import { haptic } from "@/lib/haptics";
 
@@ -67,6 +68,7 @@ export function Sheet({ onClose, children, className, scrimClassName = "bg-ink/6
   onCloseRef.current = onClose;
   const key = useRef(`${Date.now()}-${Math.random()}`).current;
   const pushed = useRef(false);
+  const onClient = useSyncExternalStore(noSubscribe, () => true, () => false);
 
   // Count open sheets, so the iPhone app's native tab bar (drawn above the page) steps aside.
   useEffect(() => {
@@ -250,7 +252,7 @@ export function Sheet({ onClose, children, className, scrimClassName = "bg-ink/6
     };
   }, [close]);
 
-  return (
+  const sheet = (
     <CloseContext.Provider value={close}>
       <div className={cx("fixed inset-0 flex items-end justify-center", center && "md:items-center", z)} role="dialog" aria-modal="true" aria-labelledby={labelledBy} aria-label={labelledBy ? undefined : label}>
         <div ref={scrim} data-open={open} aria-hidden="true" onClick={close} className={cx("sheet-backdrop absolute inset-0", scrimClassName)} />
@@ -261,7 +263,13 @@ export function Sheet({ onClose, children, className, scrimClassName = "bg-ink/6
       </div>
     </CloseContext.Provider>
   );
+  // Drawn at the end of <body>, so it always sits above the page. Rendered in place, a sheet
+  // opened from inside a layer (the profile photo's controls) showed the buttons below that
+  // layer, like Connect, through itself. In place only while the page is still hydrating.
+  return onClient ? createPortal(sheet, document.body) : sheet;
 }
+
+const noSubscribe = () => () => {};
 
 /** Inline access to the sheet's animated close, for markup written in the parent. */
 export function SheetCloser({ children }: { children: (close: () => void) => ReactNode }) {
