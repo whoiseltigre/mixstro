@@ -1,3 +1,4 @@
+import { catalogSearch, songOrAlbum } from "./apple-catalog";
 import { parseClip, type ClipProvider } from "./clips";
 
 /**
@@ -5,8 +6,8 @@ import { parseClip, type ClipProvider } from "./clips";
  * title, artist, artwork, a 30-second preview to play in the app, and the same song on
  * every other service so a listener can open it in the app they use.
  *
- * Each platform's public oEmbed or page tags give the title and artist. Apple's free iTunes
- * catalog and Deezer then find the same song by name, which gives us a 30-second preview and
+ * Each platform's public oEmbed or page tags give the title and artist. Apple's catalog
+ * (apple-catalog.ts) and Deezer then find the same song by name, which gives us a 30-second preview and
  * exact links on those services. (Songlink's free API closed in 2026, so we match ourselves.)
  * Every step is optional: whatever fails just leaves that field out, and the player falls
  * back to the platform's own embed.
@@ -67,8 +68,7 @@ const yearOf = (d?: string) => (d && /^\d{4}/.test(d) ? Number(d.slice(0, 4)) : 
 
 /** An Apple song or album id → preview, title and year. Albums preview their first song. */
 async function itunes(id: string): Promise<Partial<TrackDetails> | null> {
-  const body = await getJson<{ results: ItunesItem[] }>(`https://itunes.apple.com/lookup?id=${id}&entity=song&limit=1`);
-  const items = body?.results ?? [];
+  const items: ItunesItem[] = await songOrAlbum(id);
   const head = items[0];
   const song = items.find((r) => r.kind === "song" && r.previewUrl);
   if (!head && !song) return null;
@@ -173,8 +173,8 @@ async function basics(provider: ClipProvider, url: string): Promise<Basics | nul
 async function appleByName(b: Basics) {
   if (!b.title || !b.artist) return null;
   const entity = b.kind === "album" ? "album" : "song";
-  const body = await getJson<{ results: ItunesItem[] }>(`https://itunes.apple.com/search?term=${encodeURIComponent(`${b.artist} ${b.title}`)}&entity=${entity}&limit=8`);
-  const hit = (body?.results ?? []).find((r) => same(r.artistName, b.artist) && same(entity === "album" ? r.collectionName : r.trackName, b.title));
+  const results: ItunesItem[] = await catalogSearch(`${b.artist} ${b.title}`, entity, 8);
+  const hit = results.find((r) => same(r.artistName, b.artist) && same(entity === "album" ? r.collectionName : r.trackName, b.title));
   if (!hit) return null;
   const link = (entity === "album" ? hit.collectionViewUrl : hit.trackViewUrl)?.replace(/[?&]uo=\d+/, "");
   return { link, id: link ? appleId(link) : undefined, year: yearOf(hit.releaseDate), artwork: bigArtwork(hit.artworkUrl100), preview: hit.previewUrl };

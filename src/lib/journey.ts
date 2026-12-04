@@ -1,3 +1,4 @@
+import { artistAlbums, catalogSearch } from "./apple-catalog";
 import { bigArtwork } from "./music-track";
 import { norm, yearOf } from "./musicbrainz";
 import type { JourneyAct, JourneyArtist, JourneyRelease } from "./journey-types";
@@ -22,17 +23,13 @@ async function json<T>(url: string): Promise<T | null> {
   }
 }
 
-type ItunesArtist = { artistId: number; artistName: string; primaryGenreName?: string };
-type ItunesAlbum = { wrapperType: string; artistName?: string; collectionName?: string; collectionViewUrl?: string; artworkUrl100?: string; releaseDate?: string };
-
 async function appleArtist(name: string) {
-  const body = await json<{ results: ItunesArtist[] }>(`https://itunes.apple.com/search?term=${encodeURIComponent(name)}&entity=musicArtist&limit=5`);
-  return body?.results.find((a) => norm(a.artistName) === norm(name));
+  const found = (await catalogSearch(name, "musicArtist", 5)).find((a) => a.artistId && a.artistName && norm(a.artistName) === norm(name));
+  return found ? { ...found, artistId: found.artistId!, artistName: found.artistName! } : undefined;
 }
 
 async function appleAlbums(artistId: number) {
-  const body = await json<{ results: ItunesAlbum[] }>(`https://itunes.apple.com/lookup?id=${artistId}&entity=album&limit=200`);
-  return (body?.results ?? []).filter((r) => r.wrapperType === "collection" && r.collectionName && r.collectionViewUrl);
+  return (await artistAlbums(artistId)).filter((r) => r.collectionName && r.collectionViewUrl);
 }
 
 async function deezerPhoto(name: string) {
@@ -47,7 +44,8 @@ const cleanUrl = (u: string) => u.replace(/[?&]uo=\d+/, "");
 export async function appleCandidate(name: string): Promise<{ apple?: JourneyArtist; image?: string }> {
   const term = name.trim();
   if (term.length < 2) return {};
-  const [a, image] = await Promise.all([appleArtist(term), deezerPhoto(term)]);
+  const [a, deezer] = await Promise.all([appleArtist(term), deezerPhoto(term)]);
+  const image = a?.artistImage ?? deezer;
   return { image, apple: a ? { id: `apple:${a.artistId}`, name: a.artistName, kind: "person", hint: a.primaryGenreName, image } : undefined };
 }
 

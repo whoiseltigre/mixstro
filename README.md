@@ -50,7 +50,9 @@ To switch to Apple Music (needs the paid Apple Developer Program):
 
 1. Certificates, Identifiers & Profiles → Identifiers → + → Media IDs, register e.g. `media.com.mixstro`.
 2. Keys → + → tick Media Services (MusicKit), link the Media ID, download the `.p8` file (one download only).
-3. Add `APPLE_TEAM_ID`, `APPLE_MUSIC_KEY_ID` and `APPLE_MUSIC_PRIVATE_KEY` (the .p8 text) to `.env.local` and to the hosting provider's environment variables, then redeploy.
+3. `APPLE_TEAM_ID` and `APPLE_MUSIC_KEY_ID` (key "Mixstro MusicKit", Media ID `media.com.mixstro`) are already in `wrangler.jsonc`. Add `APPLE_MUSIC_PRIVATE_KEY` (the .p8 text) as a **Secret** on both Cloudflare Workers (`mixstro` and `mixstro-staging`, Settings → Variables and Secrets), and to `.env.local` for local work. Plain dashboard variables are wiped on deploy; secrets are kept.
+
+Every Apple catalog lookup (the "Find it by your artist name" step, song search, journey import, the player) goes through `src/lib/apple-catalog.ts`. Without the key it uses the free iTunes Search API, which works locally but refuses Cloudflare's servers, so production needs the key.
 
 ## Not wired up yet
 
