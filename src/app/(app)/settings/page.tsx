@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { BackButton, Button, ChevronRight, GoogleIcon, VerifiedMark } from "@/components/ui";
 import { deleteAccount, signOut } from "@/lib/safety";
@@ -10,7 +9,6 @@ import { useVerification } from "@/lib/verification";
 import { PublicPageToggle, VerifiedOnlyToggle } from "./public-page";
 
 export default function Settings() {
-  const router = useRouter();
   const [confirming, setConfirming] = useState(false);
   const [typed, setTyped] = useState("");
   const [busy, setBusy] = useState(false);
@@ -39,7 +37,9 @@ export default function Settings() {
     const { error } = await deleteAccount();
     setBusy(false);
     if (error) return setError(error);
-    router.replace("/");
+    // A full load, like signing out: the app's screens must not keep running for an account
+    // that no longer exists (that showed the error screen in the iPhone app).
+    window.location.replace("/");
   }
 
   return (
