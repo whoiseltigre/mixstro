@@ -17,6 +17,7 @@ export type ClaimQueueData = {
     role: string | null;
     code: string;
     proof_url: string | null;
+    revision?: number;
     created_at: string;
     username: string;
     first_name: string;
@@ -85,10 +86,10 @@ export function ClaimQueue({ q }: { q: ClaimQueueData }) {
               {c.website_url && <a href={c.website_url} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2">Band website</a>}
             </span>
             <span className="flex gap-2 pt-1">
-              <button type="button" disabled={pending || !c.proof_url} className={`${chip} bg-paper text-ink`} onClick={() => act(`c${c.id}`, () => decideClaim(String(c.id), true), `${c.first_name} is in ${c.band}`)}>
+              <button type="button" disabled={pending || !c.proof_url} className={`${chip} bg-paper text-ink`} onClick={() => act(`c${c.id}`, () => decideClaim(String(c.id), true, c.revision ?? 0), `${c.first_name} is in ${c.band}`)}>
                 Approve
               </button>
-              <button type="button" disabled={pending} className={`${chip} border border-paper/20`} onClick={() => act(`c${c.id}`, () => decideClaim(String(c.id), false), "Rejected")}>
+              <button type="button" disabled={pending} className={`${chip} border border-paper/20`} onClick={() => act(`c${c.id}`, () => decideClaim(String(c.id), false, c.revision ?? 0), "Rejected")}>
                 Reject
               </button>
             </span>
