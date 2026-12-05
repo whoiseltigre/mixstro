@@ -1,6 +1,7 @@
 import UIKit
 import WebKit
 import Capacitor
+import StoreKit
 
 /// Native chrome around the web app, driven from src/lib/native.ts:
 /// - A real iOS tab bar (Liquid Glass on iOS 26+) with four destinations. The site says which tab
@@ -13,6 +14,7 @@ import Capacitor
 /// - `openSettings`: Mixstro's page in the Settings app (turning notifications back on).
 /// - Pull to refresh on the page (`refresh` event, the site calls `endRefresh` when done).
 /// - Native action-sheet menus for long presses (`showMenu`).
+/// - Apple's own "Rate Mixstro" popup (`requestReview`); the site decides when (src/lib/rating.ts).
 @objc(MixstroNativePlugin)
 public class MixstroNativePlugin: CAPPlugin, CAPBridgedPlugin, UITabBarDelegate {
     public let identifier = "MixstroNativePlugin"
@@ -22,6 +24,7 @@ public class MixstroNativePlugin: CAPPlugin, CAPBridgedPlugin, UITabBarDelegate 
         CAPPluginMethod(name: "endRefresh", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "showMenu", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "openSettings", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "requestReview", returnType: CAPPluginReturnPromise),
     ]
     /// What the site can count on from this build. 2: no Create tab, `back`, `openSettings`.
     private let chromeVersion = 2
@@ -253,6 +256,22 @@ public class MixstroNativePlugin: CAPPlugin, CAPBridgedPlugin, UITabBarDelegate 
             if #available(iOS 16.0, *) { link = UIApplication.openNotificationSettingsURLString }
             guard let url = URL(string: link) else { return call.resolve(["opened": false]) }
             UIApplication.shared.open(url) { ok in call.resolve(["opened": ok]) }
+        }
+    }
+
+    // MARK: Rating
+
+    /// Apple's star-rating popup. Apple decides whether it really shows (at most 3 times a year,
+    /// never in TestFlight builds), so this resolves either way.
+    @objc func requestReview(_ call: CAPPluginCall) {
+        DispatchQueue.main.async {
+            guard let scene = self.bridge?.viewController?.view.window?.windowScene else { return call.resolve(["asked": false]) }
+            if #available(iOS 16.0, *) {
+                AppStore.requestReview(in: scene)
+            } else {
+                SKStoreReviewController.requestReview(in: scene)
+            }
+            call.resolve(["asked": true])
         }
     }
 

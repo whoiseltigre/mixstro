@@ -4,6 +4,7 @@ import { useState, useTransition } from "react";
 import { Sheet, useSheetClose } from "@/components/sheet";
 import { Button, Field } from "@/components/ui";
 import { CHECKIN_AFTER_MS, type Jam } from "@/lib/jams";
+import { askForRatingAfter } from "@/lib/rating";
 import { answerJam, checkInJam, proposeJam } from "../../actions";
 
 const CAL = (
@@ -99,7 +100,14 @@ export function JamCard({ jam, first, onAnotherTime }: { jam: Jam; first: string
               <button
                 type="button"
                 disabled={pending}
-                onClick={() => run(() => answerJam(jam.id, "accepted"))}
+                onClick={() =>
+                  run(async () => {
+                    const res = await answerJam(jam.id, "accepted");
+                    // A jam is on: a good moment for the "Rate Mixstro" popup (src/lib/rating.ts).
+                    if (!res.error) askForRatingAfter("jam-on");
+                    return res;
+                  })
+                }
                 className="flex-1 h-11 rounded-full bg-paper text-ink text-subhead font-semibold disabled:opacity-50"
               >
                 I&apos;m in
