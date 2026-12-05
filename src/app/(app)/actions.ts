@@ -6,7 +6,7 @@ import { after } from "next/server";
 import { notifyConnect, notifyConnectBack, notifyJamAccepted, notifyJamInvite, notifyMessage } from "@/lib/notify";
 import { boundClipAt, messagePreview } from "@/lib/clip-reply";
 import { dispatchMessageNotification } from "@/lib/notification-intents";
-import { getOlderMessages, getViewer, withMusic } from "@/lib/people";
+import { getNewerMessages, getOlderMessages, getViewer, withMusic } from "@/lib/people";
 
 /**
  * Connect, pass and send. Each action re-checks who you are, and the database enforces the
@@ -167,6 +167,12 @@ export async function sendVoice(connectionId: number, path: string, seconds: num
 export async function olderMessages(username: string, before: { id: number; createdAt: string }) {
   if (!Number.isSafeInteger(before.id) || Number.isNaN(Date.parse(before.createdAt))) return { messages: [], more: false };
   return getOlderMessages(username, before);
+}
+
+/** Messages after the newest one on screen (a new message, a confirmed send, or catching up after being away). */
+export async function newerMessages(connectionId: number, after: { id: number; createdAt: string }) {
+  if (!Number.isSafeInteger(connectionId) || !Number.isSafeInteger(after.id) || Number.isNaN(Date.parse(after.createdAt))) return { messages: [], gap: true };
+  return getNewerMessages(connectionId, after);
 }
 
 /** #7 Propose a jam. With `replacesId`, this is "Another time" on an invite they sent you. */
