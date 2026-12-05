@@ -72,6 +72,20 @@ export async function getMyBands(): Promise<MyBand[]> {
   }));
 }
 
+/**
+ * Unread band chat messages across your bands, for the Messages badge. Same numbers as the
+ * inbox (my_bands), but throws when the read fails so the badge keeps its last count. A
+ * database without band chats yet counts zero.
+ */
+export async function bandUnread(): Promise<number> {
+  const viewer = await getViewer();
+  if (!viewer) return SHOW_SAMPLES ? DEMO_MINE.unread : 0;
+  const { data, error } = await viewer.supabase.rpc("my_bands");
+  if (error?.code === "PGRST202" || error?.code === "42883") return 0;
+  if (error) throw error;
+  return ((data ?? []) as MyBandRow[]).reduce((n, r) => n + (r.unread || 0), 0);
+}
+
 export type BillToConfirm = { showId: string; fromBand: string; fromName: string; date: string; venue: string };
 
 /** A planned rehearsal and who's in. `mine`: your answer, if you gave one. */

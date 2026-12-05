@@ -771,3 +771,35 @@ export const getStage = cache(async (): Promise<Stage | null> => {
     hasProject: Boolean(projects),
   };
 });
+
+/**
+ * The Messages badge's 1:1 half: chats where it's your turn (the other person wrote last, or a
+ * jam check-in is waiting on you), counted the same way as the inbox but without loading
+ * profiles, photos or previews. Sample chats never count for a signed-in musician; signed out
+ * (the demo) the unread samples do. Throws if a read fails, so the badge keeps its last number
+ * instead of dropping to zero.
+ */
+export async function yourTurnChats(): Promise<number> {
+  const viewer = await getViewer();
+  if (!viewer) return SAMPLE_THREADS().filter((t) => t.yourTurn).length;
+  const { data: conns, error } = await viewer.supabase
+    .from("connections")
+    .select("id, from_id, to_id, status")
+    .eq("status", "accepted")
+    .or(`from_id.eq.${viewer.id},to_id.eq.${viewer.id}`);
+  if (error) throw error;
+  const accepted = (conns ?? []) as Pick<ConnectionRow, "id" | "from_id" | "to_id">[];
+  if (!accepted.length) return 0;
+  const other = (c: (typeof accepted)[number]) => (c.from_id === viewer.id ? c.to_id : c.from_id);
+  const ids = accepted.map((c) => c.id);
+  const [visible, messages, checkins] = await Promise.all([
+    // The inbox only lists chats whose person you can still see; the badge matches it.
+    viewer.supabase.from("profiles").select("id").in("id", accepted.map(other)),
+    latestPerThread(viewer, ids),
+    pendingCheckins(viewer.supabase, ids, viewer.id),
+  ]);
+  if (visible.error) throw visible.error;
+  const seen = new Set(((visible.data ?? []) as { id: string }[]).map((r) => r.id));
+  const lastSender = new Map(messages.map((m) => [m.connection_id, m.sender_id]));
+  return accepted.filter((c) => seen.has(other(c)) && (checkins.has(c.id) || (lastSender.has(c.id) && lastSender.get(c.id) !== viewer.id))).length;
+}
