@@ -639,7 +639,11 @@ async function chatPage(
   if (before) q = q.or(`created_at.lt."${before.createdAt}",and(created_at.eq."${before.createdAt}",id.lt.${before.id})`);
   const { data } = await q.order("created_at", { ascending: false }).order("id", { ascending: false }).limit(CHAT_PAGE + 1);
   const all = (data ?? []) as ChatRow[];
-  const rows = all.slice(0, CHAT_PAGE).reverse();
+  return { more: all.length > CHAT_PAGE, messages: await toChatMessages(supabase, all.slice(0, CHAT_PAGE).reverse(), viewerId) };
+}
+
+/** Signs voice links and looks up clips for just these messages (oldest first). */
+async function toChatMessages(supabase: Viewer["supabase"], rows: ChatRow[], viewerId: string): Promise<ChatMessage[]> {
   const paths = rows.flatMap((m) => (m.voice_url ? [m.voice_url] : []));
   const signed = new Map<string, string>();
   const clipIds = [...new Set(rows.flatMap((m) => (m.clip_id ? [m.clip_id] : [])))];
@@ -656,19 +660,16 @@ async function chatPage(
     clipIds.length ? supabase.from("clips").select("*").in("id", clipIds).eq("kind", "clip").then(({ data: c }) => (c ?? []) as ClipRow[]) : ([] as ClipRow[]),
   ]);
   const clipsById = new Map(clipRows.map((c) => [c.id, c]));
-  return {
-    more: all.length > CHAT_PAGE,
-    messages: rows.map((m) => ({
-      id: m.id,
-      mine: m.sender_id === viewerId,
-      body: m.body,
-      voiceUrl: m.voice_url ? (signed.get(m.voice_url) ?? null) : null,
-      voiceSeconds: m.voice_seconds ?? null,
-      createdAt: m.created_at,
-      clientId: m.client_id ?? null,
-      clip: m.clip_id ? toChatClip(m.clip_id, m.clip_at ?? null, clipsById.get(m.clip_id), viewerId) : null,
-    })),
-  };
+  return rows.map((m) => ({
+    id: m.id,
+    mine: m.sender_id === viewerId,
+    body: m.body,
+    voiceUrl: m.voice_url ? (signed.get(m.voice_url) ?? null) : null,
+    voiceSeconds: m.voice_seconds ?? null,
+    createdAt: m.created_at,
+    clientId: m.client_id ?? null,
+    clip: m.clip_id ? toChatClip(m.clip_id, m.clip_at ?? null, clipsById.get(m.clip_id), viewerId) : null,
+  }));
 }
 
 function toChatClip(id: number, at: number | null, row: ClipRow | undefined, viewerId: string): ChatClip {
@@ -682,6 +683,29 @@ export async function getOlderMessages(username: string, before: { id: number; c
   if (!view?.viewerId || view.connection?.status !== "accepted") return { messages: [] as ChatMessage[], more: false };
   const supabase = (await createClient())!;
   return chatPage(supabase, view.connection.id, view.viewerId, before);
+}
+
+/**
+ * Messages after the newest one on screen, oldest first: what a chat fetches when a message
+ * arrives, a send is confirmed, or the app comes back, instead of reloading the whole screen.
+ * Read by connection id; row-level security only returns messages from an accepted connection
+ * you're part of. `gap` means more arrived than one page; the chat then reloads in full.
+ */
+export async function getNewerMessages(connectionId: number, after: { id: number; createdAt: string }): Promise<{ messages: ChatMessage[]; gap: boolean }> {
+  const viewer = await getViewer();
+  if (!viewer) return { messages: [], gap: false };
+  const { data, error } = await viewer.supabase
+    .from("messages")
+    .select("*")
+    .eq("connection_id", connectionId)
+    // Equal timestamps are told apart by id, the same order the chat uses everywhere.
+    .or(`created_at.gt."${after.createdAt}",and(created_at.eq."${after.createdAt}",id.gt.${after.id})`)
+    .order("created_at", { ascending: true })
+    .order("id", { ascending: true })
+    .limit(CHAT_PAGE + 1);
+  if (error) throw error;
+  const rows = (data ?? []) as ChatRow[];
+  return { gap: rows.length > CHAT_PAGE, messages: await toChatMessages(viewer.supabase, rows.slice(0, CHAT_PAGE), viewer.id) };
 }
 
 /** Starting or rebuilding a band? Drummers and bassists are the classic hard finds. */

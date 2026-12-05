@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { TimeAgo } from "@/components/time-ago";
 import type { Musician } from "@/lib/mock";
 import type { Jam } from "@/lib/jams";
@@ -12,7 +12,7 @@ import { playSound } from "@/lib/sounds";
 import { tapHaptic } from "@/lib/native";
 import { askForRatingAfter } from "@/lib/rating";
 import { isBackAndForth } from "@/lib/rating-rules";
-import { olderMessages, sendClipReply, sendMessage, sendVoice, type SendResult } from "../../actions";
+import { newerMessages, olderMessages, sendClipReply, sendMessage, sendVoice, type SendResult } from "../../actions";
 import { mergeById, pendingNotIn, settle, type OutboxItem } from "@/lib/outbox";
 import { ChatHeader } from "./chat-header";
 import { AttachmentChip, ClipBubble, ClipPickerSheet, type Attachment } from "./clip-reply";
@@ -25,6 +25,10 @@ import { VoiceBubble, clock, uploadVoice, useVoiceRecorder, type Recording } fro
  * and the copy is swapped in by that id. A send that fails stays on screen with Retry, without
  * touching any other send in flight. Reconnecting or coming back to the app fetches anything
  * missed while away.
+ *
+ * New messages (theirs arriving, yours confirmed, or ones missed while away) are fetched on
+ * their own, just the ones after the newest on screen, and slotted in by id. The rest of the
+ * screen never reloads for them. Only jam changes, or a gap longer than a page, reload it.
  */
 export function LiveChat({
   person,
@@ -48,6 +52,7 @@ export function LiveChat({
   const [error, setError] = useState<string>();
   const [outbox, setOutbox] = useState<OutboxItem[]>([]);
   const [older, setOlder] = useState<ChatMessage[]>([]);
+  const [newer, setNewer] = useState<ChatMessage[]>([]);
   const [hasOlder, setHasOlder] = useState(more);
   const [loadingOlder, setLoadingOlder] = useState(false);
   const voice = useVoiceRecorder(sendRecording);
@@ -57,7 +62,8 @@ export function LiveChat({
   const attachedOption = attached ? clips.find((c) => c.id === attached.id) : undefined;
   const canSend = Boolean(draft.trim() || attached);
 
-  const stored = mergeById(older, messages);
+  // One copy per message id, whichever way it arrived (first load, Load earlier, or a new one).
+  const stored = useMemo(() => mergeById(older, messages, newer), [older, messages, newer]);
   const pending = pendingNotIn(outbox, stored);
   const shown: (ChatMessage & { pending?: OutboxItem })[] = [
     ...stored,
@@ -80,13 +86,13 @@ export function LiveChat({
     ...jams.map((j) => ({ at: j.createdAt, key: `j${j.id}`, jam: j })),
   ].sort((a, b) => a.at.localeCompare(b.at));
   // After a few messages back and forth with no plans yet, nudge toward actually playing.
-  const suggestJam = jams.length === 0 && messages.length >= 6;
+  const suggestJam = jams.length === 0 && stored.length >= 6;
 
   // A real back and forth and their reply just came in: a good moment for the "Rate Mixstro"
   // popup. Only while the message box is empty, so it never cuts into typing; src/lib/rating.ts
   // decides if it's actually time.
-  const last = messages[messages.length - 1];
-  const twoWay = isBackAndForth(messages);
+  const last = stored[stored.length - 1];
+  const twoWay = isBackAndForth(stored);
   useEffect(() => {
     if (twoWay && !draft) askForRatingAfter("chat-reply");
     // Once per new message from them, not on every keystroke.
@@ -94,7 +100,70 @@ export function LiveChat({
   }, [last?.id, twoWay]);
 
   // Confirmed sends whose stored copy has arrived drop out of the outbox.
-  useEffect(() => setOutbox((o) => pendingNotIn(o, messages)), [messages]);
+  useEffect(() => setOutbox((o) => pendingNotIn(o, stored)), [stored]);
+
+  // The newest message on screen, read by catchUp without re-subscribing on every message.
+  const newest = useRef<ChatMessage | undefined>(undefined);
+  newest.current = stored[stored.length - 1];
+  const fetching = useRef<Promise<void> | null>(null);
+  const again = useRef(false);
+
+  /**
+   * The inbox (its previews, "your turn") is drawn by the server. Beside the chat on wider
+   * screens, it's brought up to date a moment after new messages, once per burst. On a phone
+   * it isn't on screen, so it's refreshed once on the way out of the chat instead.
+   */
+  const inboxStale = useRef(false);
+  const inboxTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const markInboxStale = useCallback(() => {
+    inboxStale.current = true;
+    if (!window.matchMedia("(min-width: 768px)").matches) return;
+    clearTimeout(inboxTimer.current);
+    inboxTimer.current = setTimeout(() => {
+      inboxStale.current = false;
+      router.refresh();
+    }, 1500);
+  }, [router]);
+  useEffect(
+    () => () => {
+      clearTimeout(inboxTimer.current);
+      if (inboxStale.current) router.refresh();
+    },
+    [router],
+  );
+
+  /**
+   * Fetches messages after the newest one on screen and adds them. Calls that come in while one
+   * is running (a burst of messages, a send landing with its realtime echo) are folded into one
+   * more fetch afterwards, so nothing is missed and nothing is fetched twice at once.
+   */
+  const catchUp = useCallback((): Promise<void> => {
+    if (fetching.current) {
+      again.current = true;
+      return fetching.current;
+    }
+    const run = async () => {
+      do {
+        again.current = false;
+        const after = newest.current;
+        // An empty chat has nothing to count from: load it in full.
+        if (!after) return router.refresh();
+        const page = await newerMessages(connectionId, { id: after.id, createdAt: after.createdAt }).catch(() => null);
+        // Couldn't reach the server: the next arrival, reconnect or return to the app tries again.
+        if (!page) return;
+        if (page.gap) return router.refresh();
+        if (page.messages.length) {
+          setNewer((n) => mergeById(n, page.messages));
+          newest.current = page.messages[page.messages.length - 1];
+          markInboxStale();
+        }
+      } while (again.current);
+    };
+    fetching.current = run().finally(() => {
+      fetching.current = null;
+    });
+    return fetching.current;
+  }, [connectionId, router, markInboxStale]);
 
   useEffect(() => {
     const supabase = createClient();
@@ -102,14 +171,20 @@ export function LiveChat({
     let joined = false;
     const channel = supabase
       .channel(`messages:${connectionId}`)
-      .on("postgres_changes", { event: "INSERT", schema: "public", table: "messages", filter: `connection_id=eq.${connectionId}` }, () => router.refresh())
+      .on("postgres_changes", { event: "INSERT", schema: "public", table: "messages", filter: `connection_id=eq.${connectionId}` }, () => void catchUp())
       .on("postgres_changes", { event: "*", schema: "public", table: "jams", filter: `connection_id=eq.${connectionId}` }, () => router.refresh())
       .subscribe((status) => {
         // After a dropped connection, catch up on anything sent while we were away.
-        if (status === "SUBSCRIBED" && joined) router.refresh();
+        if (status === "SUBSCRIBED" && joined) void catchUp();
         if (status === "SUBSCRIBED") joined = true;
       });
-    const onVisible = () => document.visibilityState === "visible" && router.refresh();
+    // Back after a long time away (voice links expire, jams may have changed): reload in full.
+    let hiddenAt = 0;
+    const onVisible = () => {
+      if (document.visibilityState === "hidden") hiddenAt = Date.now();
+      else if (hiddenAt && Date.now() - hiddenAt > 10 * 60_000) router.refresh();
+      else void catchUp();
+    };
     document.addEventListener("visibilitychange", onVisible);
     window.addEventListener("online", onVisible);
     return () => {
@@ -117,10 +192,10 @@ export function LiveChat({
       document.removeEventListener("visibilitychange", onVisible);
       window.removeEventListener("online", onVisible);
     };
-  }, [connectionId, router]);
+  }, [connectionId, router, catchUp]);
 
   const scroller = useRef<HTMLDivElement>(null);
-  useStickToBottom(scroller, messages.length + outbox.length);
+  useStickToBottom(scroller, stored.length + outbox.length);
 
   /** Sends one queued text or clip reply (first try or Retry) and settles just that send. */
   async function deliver(item: OutboxItem) {
@@ -128,7 +203,7 @@ export function LiveChat({
       () => ({ error: "That didn't send. Check your connection and try again." }) as SendResult,
     );
     setOutbox((o) => settle(o, item.clientId, res.error ? { error: res.error } : { storedId: res.message!.id }));
-    if (!res.error) router.refresh();
+    if (!res.error) void catchUp();
   }
 
   function submit(e: React.FormEvent) {
@@ -165,7 +240,7 @@ export function LiveChat({
         ? await sendVoice(connectionId, up.path, seconds, item.clientId).catch(() => ({ error: "That didn't send. Try again." }) as SendResult)
         : { error: up.error ?? "That didn't send. Try again." };
       setOutbox((o) => settle(o, item.clientId, res.error ? { error: res.error } : { storedId: res.message!.id }));
-      if (!res.error) router.refresh();
+      if (!res.error) void catchUp();
     })();
   }
 
