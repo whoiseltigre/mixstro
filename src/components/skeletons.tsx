@@ -30,6 +30,35 @@ export function PageSkeleton() {
   );
 }
 
+/** Home: the greeting, a row of musician cards, then the Board's cards. The app opens onto this. */
+export function HomeSkeleton() {
+  return (
+    <main aria-busy="true" aria-label="Loading Home" className="pt-safe md:pt-6 pb-36 md:pb-16 flex flex-col gap-7 md:gap-9 overflow-hidden">
+      <div className="mt-3 md:mt-0 px-5 md:px-0 flex items-center justify-between gap-4">
+        <Bone className="h-10 w-52 rounded-control" />
+        <Bone className="md:hidden size-12 shrink-0" />
+      </div>
+      <section className="flex flex-col gap-3">
+        <Bone className="mx-5 md:mx-0 h-5 w-44" />
+        <div className="flex gap-2.5 md:gap-3.5 px-5 md:px-0">
+          {[0, 1, 2, 3].map((i) => (
+            <div key={i} className="shrink-0 w-[200px] md:w-[230px] h-[272px] md:h-[310px] rounded-card-lg bg-stage skeleton-shimmer" />
+          ))}
+        </div>
+      </section>
+      <Bone className="mx-5 md:mx-0 md:max-w-[560px] h-[76px] rounded-card-lg" />
+      <section className="flex flex-col gap-3">
+        <Bone className="mx-5 md:mx-0 h-5 w-36" />
+        <div className="flex gap-3 md:gap-3.5 px-5 md:px-0">
+          {[0, 1, 2].map((i) => (
+            <div key={i} className="shrink-0 w-[250px] md:w-[300px] h-[150px] rounded-card-lg bg-stage skeleton-shimmer" />
+          ))}
+        </div>
+      </section>
+    </main>
+  );
+}
+
 /** Today: one big photo card with the name and buttons at the bottom. */
 export function TodaySkeleton() {
   return (

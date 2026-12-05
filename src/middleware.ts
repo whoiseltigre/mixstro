@@ -2,7 +2,7 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { RETURN_COOKIE, isReturnPath } from "@/lib/return-path";
 import { publicOrigin } from "@/lib/redirect";
-import { SUPABASE_ANON_KEY, SUPABASE_URL, isSupabaseConfigured } from "@/lib/supabase/config";
+import { SUPABASE_ANON_KEY, SUPABASE_URL, demoAllowed, isSupabaseConfigured } from "@/lib/supabase/config";
 
 const APP_ROUTES = ["/discover", "/board", "/messages", "/me", "/onboarding", "/connected", "/search", "/settings"];
 
@@ -51,6 +51,13 @@ export async function middleware(request: NextRequest) {
   const path = request.nextUrl.pathname;
   const vanity = path.match(VANITY)?.[1];
 
+  if (!isSupabaseConfigured && !demoAllowed) {
+    console.error("[config] Supabase settings missing in production; refusing to serve the demo");
+    return new NextResponse("Mixstro is temporarily unavailable. Please try again in a few minutes.", {
+      status: 503,
+      headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store", "Retry-After": "120" },
+    });
+  }
   if (!isSupabaseConfigured) {
     return rememberBand(request, vanity ? NextResponse.rewrite(new URL(`/m/${vanity.toLowerCase()}`, request.url)) : NextResponse.next());
   }

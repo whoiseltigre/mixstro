@@ -89,7 +89,7 @@ export async function sendFcm(token: string, msg: AppPushMessage): Promise<"ok" 
           token,
           notification: { title: msg.title, body: msg.body },
           data: { url: msg.url },
-          android: { ttl: "86400s", notification: { tag, sound: "default", color: "#FFB245" } },
+          android: { ttl: "86400s", notification: { tag, sound: "default", color: "#F5F1EC" } },
           apns: {
             headers: { "apns-expiration": String(Math.floor(Date.now() / 1000) + 86400), ...(tag ? { "apns-collapse-id": tag } : {}) },
             payload: { aps: { sound: "mixstro-notify.caf", ...(tag ? { "thread-id": tag } : {}) } },

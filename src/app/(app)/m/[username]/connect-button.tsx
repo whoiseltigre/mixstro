@@ -5,6 +5,7 @@ import { ConnectSheet, type ConnectPerson } from "@/components/connect-sheet";
 import { announceConnect } from "@/components/push-prompt";
 import { toast } from "@/components/toast";
 import { successHaptic } from "@/lib/native";
+import { askForRatingAfter } from "@/lib/rating";
 import { playSound } from "@/lib/sounds";
 import { Button } from "@/components/ui";
 import { connect } from "../../actions";
@@ -46,7 +47,12 @@ export function ConnectButton({
           toast(res.error);
         }
       } catch (e) {
-        if (isRedirect(e)) throw e; // they'd already asked you: off to the new conversation
+        if (isRedirect(e)) {
+          // They'd already asked you: you're connected, off to the new conversation. A good
+          // moment for the "Rate Mixstro" popup (only if its waiting rules allow).
+          askForRatingAfter("connected");
+          throw e;
+        }
         setSent(false);
         toast("That didn't send. Check your connection and try again.");
       }

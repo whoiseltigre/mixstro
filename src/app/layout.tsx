@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import { NativeShell } from "@/components/native-shell";
+import { LaunchSplash } from "@/components/launch-splash";
 import "./globals.css";
 import { PlayerProvider } from "@/components/player";
 
@@ -38,8 +39,10 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en">
+    // suppressHydrationWarning: the launch script (components/launch-splash.tsx) marks <html data-launch> before React loads.
+    <html lang="en" suppressHydrationWarning>
       <body className={`${geist.variable} ${interTight.variable} ${outfit.variable} ${roboto.variable}`}>
+        <LaunchSplash />
         <PlayerProvider>{children}</PlayerProvider>
         <NativeShell />
       </body>

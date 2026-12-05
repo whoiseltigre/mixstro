@@ -3,6 +3,7 @@
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { Sheet, SheetCloser } from "./sheet";
+import { testRatingFromUrl } from "@/lib/rating";
 import { APP_SCHEME, closeSafari, isNativeApp, isTabbedScreen, mixstroNative, nativeMenu, nativePlatform, nativePush, openInSafari, plugin, shareLink, tapHaptic } from "@/lib/native";
 
 type Listener = { remove: () => Promise<void> };
@@ -16,7 +17,8 @@ const MENU_LINK = /^\/(m|b|p)\/[^/]+\/?$|^\/@[^/]+\/?$/;
 
 /** Only paths inside Mixstro, never another site. */
 function safePath(u: string | undefined) {
-  return u && u.startsWith("/") && !u.startsWith("//") ? u : null;
+  // No "//", backslashes or control characters: browsers read "/\\x.com" and "/\t/x.com" as other sites.
+  return u && u.startsWith("/") && !u.startsWith("//") && !/[\\\u0000-\u001f\u007f]/.test(u) ? u : null;
 }
 
 /**
@@ -72,6 +74,8 @@ export function NativeShell() {
     if (vp && !/maximum-scale/.test(vp.content)) vp.content += ", maximum-scale=1, user-scalable=no";
     // The service worker caches static files so the app opens fast; never pages (public/sw.js).
     navigator.serviceWorker?.register("/sw.js?app=1", { scope: "/" }).catch(() => {});
+    // ?rate=now shows the "Rate Mixstro" popup, for testing (src/lib/rating.ts).
+    testRatingFromUrl();
 
     const subs: Promise<Listener>[] = [];
 

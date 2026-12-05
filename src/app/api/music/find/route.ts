@@ -7,7 +7,7 @@ const lookups = memoLookup<Awaited<ReturnType<typeof findMusic>>>(6 * 3600_000, 
 /** GET /api/music/find?name=The+Low+Tides → { artists: [{ name, image?, tracks: [{ title, url, thumb?, source }] }] } */
 export async function GET(req: Request) {
   const name = new URL(req.url).searchParams.get("name")?.slice(0, 80).trim() ?? "";
-  if (!(await withinBudget([{ key: `music:find:ip:${await callerIp()}`, limit: 120, windowSeconds: 3600 }]))) {
+  if (!(await withinBudget([{ key: `music:find:ip:${await callerIp()}`, limit: 120, windowSeconds: 3600 }, { key: "music:find:all", limit: 5000, windowSeconds: 3600 }]))) {
     return NextResponse.json({ artists: [] }, { status: 429, headers: { "Retry-After": "60" } });
   }
   // Errors aren't cached, so a provider hiccup recovers on the next try.

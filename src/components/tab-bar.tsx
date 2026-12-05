@@ -7,6 +7,7 @@ import { isNativeApp, mixstroNative, setTabbedScreen } from "@/lib/native";
 import { useUnread } from "@/lib/use-unread";
 import { CreateSheet } from "./create-sheet";
 import { useAnySheetOpen } from "./sheet";
+import { launchRunning } from "./launch-splash";
 import { cx } from "./ui";
 
 export const TABS = [
@@ -179,10 +180,18 @@ function useNativeTabBar(path: string, creating: boolean, unread: number, onCrea
   const [native, setNative] = useState(false);
   const [bar, setBar] = useState({ height: 0, version: 1 });
   const sheet = useAnySheetOpen();
+  // The native bar waits for the launch animation, so it never sits on top of the logo.
+  const [launching, setLaunching] = useState(true);
   useEffect(() => setNative(isNativeApp() && Boolean(mixstroNative())), []);
+  useEffect(() => {
+    if (!launchRunning()) return setLaunching(false);
+    const end = () => setLaunching(false);
+    window.addEventListener("mx:launch-done", end);
+    return () => window.removeEventListener("mx:launch-done", end);
+  }, []);
 
   useEffect(() => {
-    if (!native) return;
+    if (!native || launching) return;
     const active = tabFor(path)?.href ?? null;
     const chat = /^\/messages\/.+/.test(path);
     // The Create sheet sits where the bar is, so the bar steps aside while it's open; closing
@@ -193,7 +202,7 @@ function useNativeTabBar(path: string, creating: boolean, unread: number, onCrea
       ?.updateChrome({ visible: !FULL_SCREEN.test(path) && !creating && !sheet, active, badge: unread, refresh: !chat, back: !root })
       .then((r) => setBar((b) => (r && (r.height !== b.height || (r.version ?? 1) !== b.version) ? { height: r.height, version: r.version ?? 1 } : b)))
       .catch(() => {});
-  }, [native, path, creating, unread, sheet]);
+  }, [native, launching, path, creating, unread, sheet]);
 
   useEffect(() => {
     const n = native ? mixstroNative() : null;
