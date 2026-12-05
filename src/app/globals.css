@@ -402,7 +402,7 @@ html[data-native] body::after {
 }
 /* A screen with its own sticky top bar (Home) frosts the status bar itself, only once content
    scrolls under it, so the top of the screen is open like Apple's own apps. */
-html[data-native]:has(header[data-own-bar]) body::after {
+html[data-native]:has([data-own-bar]) body::after {
   display: none;
 }
 

@@ -9,62 +9,75 @@ import { useDraft } from "@/lib/onboarding";
 import { profileComplete } from "@/lib/rating";
 
 /**
- * The top of Home on phones, the way LinkedIn, Airbnb and Spotify open: your photo and a search
- * field, no big title. It turns to frosted glass once the page scrolls under it.
+ * The top of Home on phones, laid out like Apple Music: a large "Home" title with your photo
+ * beside it. Once the title scrolls away, a frosted bar takes over with a small centered "Home"
+ * and your photo, the way an iPhone large-title screen collapses.
  */
 export function HomeHeader() {
   const { draft } = useDraft();
-  const [scrolled, setScrolled] = useState(false);
+  const [collapsed, setCollapsed] = useState(false);
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 6);
+    const onScroll = () => setCollapsed(window.scrollY > 44);
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
+  const fade = cx("transition-opacity duration-(--duration-quick) ease-standard", collapsed ? "opacity-100" : "opacity-0");
   return (
     <>
-      <header
+      <div
         data-own-bar=""
+        aria-hidden={!collapsed}
         className={cx(
-          "md:hidden sticky top-0 z-30 -mb-3 pt-safe-bar transition-[background-color,border-color] duration-(--duration-base) ease-standard border-b",
-          scrolled ? "bar-glass border-paper/8" : "border-transparent",
+          "md:hidden sticky top-0 z-30 -mb-11 pt-safe-bar border-b transition-[background-color,border-color] duration-(--duration-base) ease-standard",
+          collapsed ? "bar-glass border-paper/8" : "border-transparent pointer-events-none",
         )}
       >
-        <h1 className="sr-only">Home</h1>
-        <div className="h-15 px-5 flex items-center gap-3">
-          <Link
-            href="/me"
-            aria-label="Your profile"
-            className="hit-slop relative size-10 shrink-0 rounded-full overflow-hidden bg-riser border border-paper/12 flex items-center justify-center text-callout font-semibold"
-          >
-            {draft.avatarUrl ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img src={draft.avatarUrl} alt="" referrerPolicy="no-referrer" className="size-full object-cover" />
-            ) : draft.firstName ? (
-              draft.firstName[0].toUpperCase()
-            ) : (
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
-                <circle cx="12" cy="9.5" r="3.5" />
-                <path d="M5.5 19c1.3-2.8 3.7-4.2 6.5-4.2s5.2 1.4 6.5 4.2" />
-              </svg>
-            )}
-          </Link>
-          <Link
-            href="/search"
-            className="press flex-1 h-11 px-4 rounded-full glass flex items-center gap-2.5 text-callout text-smoke"
-          >
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" aria-hidden="true" className="text-paper shrink-0">
-              <circle cx="11" cy="11" r="6.5" />
-              <path d="M16 16l4.5 4.5" />
-            </svg>
-            <span className="truncate">Search musicians, bands, gigs</span>
-          </Link>
+        <div className="relative h-11 px-5 flex items-center justify-end">
+          <span className={cx("absolute inset-x-0 text-center text-body-lg font-semibold", fade)}>Home</span>
+          <span className={fade}>
+            <ProfileButton draft={draft} size="sm" tabIndex={collapsed ? 0 : -1} />
+          </span>
         </div>
-      </header>
+      </div>
+      <div className="md:hidden mt-1 px-5 -mb-2">
+        <div className="h-13 flex items-center justify-between gap-4">
+          <h1 className={cx("headline text-display truncate transition-opacity duration-(--duration-quick) ease-standard", collapsed && "opacity-0")}>Home</h1>
+          <span className={cx("transition-opacity duration-(--duration-quick) ease-standard", collapsed && "opacity-0")}>
+            <ProfileButton draft={draft} size="md" tabIndex={collapsed ? -1 : 0} />
+          </span>
+        </div>
+      </div>
       <div className="hidden md:block">
         <HomeGreeting />
       </div>
     </>
+  );
+}
+
+function ProfileButton({ draft, size, tabIndex }: { draft: { avatarUrl?: string; firstName: string }; size: "sm" | "md"; tabIndex?: number }) {
+  return (
+    <Link
+      href="/me"
+      aria-label="Your profile"
+      tabIndex={tabIndex}
+      className={cx(
+        "hit-slop relative shrink-0 rounded-full overflow-hidden bg-riser border border-paper/12 flex items-center justify-center font-semibold",
+        size === "md" ? "size-10 text-callout" : "size-8 text-footnote",
+      )}
+    >
+      {draft.avatarUrl ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={draft.avatarUrl} alt="" referrerPolicy="no-referrer" className="size-full object-cover" />
+      ) : draft.firstName ? (
+        draft.firstName[0].toUpperCase()
+      ) : (
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
+          <circle cx="12" cy="9.5" r="3.5" />
+          <path d="M5.5 19c1.3-2.8 3.7-4.2 6.5-4.2s5.2 1.4 6.5 4.2" />
+        </svg>
+      )}
+    </Link>
   );
 }
 
