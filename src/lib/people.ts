@@ -1,4 +1,5 @@
 import { cache } from "react";
+import { after } from "next/server";
 import { expandRoles, fillsRole } from "./instruments";
 import { MUSICIANS, THREADS, findMusician, type Musician } from "./mock";
 import { COMMITMENT, type Artist } from "./onboarding";
@@ -230,9 +231,19 @@ export async function getMusicians(viewer: Viewer, ids: string[]): Promise<Music
   return ids.flatMap((id) => people.find((m) => m.id === id) ?? []);
 }
 
-/** Fills in your own point first (once per neighborhood) so distances to everyone else work. */
-export async function locate(viewer: Viewer) {
-  if (viewer.profile) await ensureLocation(viewer.supabase, viewer.id, viewer.profile.neighborhood).catch(() => {});
+/**
+ * Your point is saved when you save your neighborhood (onboarding and Edit profile). Browsing
+ * never waits on it: for anyone whose point is missing or stale (older accounts, or a lookup
+ * that failed at save time), it's checked after the page has been sent, so the next visit has
+ * distances. The map lookup can take seconds; no screen waits for it.
+ */
+export function locate(viewer: Viewer) {
+  if (!viewer.profile?.neighborhood) return;
+  try {
+    after(() => ensureLocation(viewer.supabase, viewer.id, viewer.profile!.neighborhood).catch(() => {}));
+  } catch {
+    // Outside a request (tests, scripts): nothing to fill in.
+  }
 }
 
 /**
@@ -387,7 +398,8 @@ export const getTodayDeck = cache(async (): Promise<TodayDeck> => {
   const viewer = await getViewer();
   if (!viewer) return { people: MUSICIANS, incoming: [], demo: true, yourTurn: 0 };
 
-  const [{ connections, incoming, exclude }] = await Promise.all([knownPeople(viewer), locate(viewer)]);
+  locate(viewer);
+  const { connections, incoming, exclude } = await knownPeople(viewer);
 
   // Only needs the connections, so it runs alongside the rest instead of after it.
   const yourTurn = yourTurnCount(viewer, connections);
@@ -458,11 +470,8 @@ async function remoteCandidates(viewer: Viewer, exclude: Set<string>): Promise<P
 export async function getSearchable(): Promise<Musician[]> {
   const viewer = await getViewer();
   if (!viewer) return MUSICIANS;
-  // Saving your location and fetching the list don't depend on each other; distances need both.
-  const [{ data }] = await Promise.all([
-    viewer.supabase.from("discoverable_profiles").select(PROFILE_COLUMNS).neq("id", viewer.id).order("last_active_at", { ascending: false }).limit(200),
-    locate(viewer),
-  ]);
+  locate(viewer);
+  const { data } = await viewer.supabase.from("discoverable_profiles").select(PROFILE_COLUMNS).neq("id", viewer.id).order("last_active_at", { ascending: false }).limit(200);
   const rows = (data ?? []) as ProfileRow[];
   const [real, music] = await Promise.all([hydrate(viewer, rows), withMusic(viewer.supabase, rows.map((r) => r.id))]);
   // Stable sort keeps "most recently active" within each tier; people who rarely reply go last in theirs.

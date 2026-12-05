@@ -175,18 +175,15 @@ export async function getBoard(): Promise<BoardView> {
   const viewer = await getViewer();
   if (!viewer) return { posts: samples(), area: "Los Angeles · within 25 mi", demo: true };
   const today = new Date().toISOString().slice(0, 10);
-  // Saving your location and fetching posts don't depend on each other; distances need both.
-  const [{ data }] = await Promise.all([
-    viewer.supabase
-      .from("board_posts")
-      // "*" so opening fields come along once that migration is in, without breaking before.
-      .select("*")
-      .is("closed_at", null)
-      .or(`closes_on.is.null,closes_on.gte.${today}`)
-      .order("created_at", { ascending: false })
-      .limit(150),
-    locate(viewer),
-  ]);
+  locate(viewer);
+  const { data } = await viewer.supabase
+    .from("board_posts")
+    // "*" so opening fields come along once that migration is in, without breaking before.
+    .select("*")
+    .is("closed_at", null)
+    .or(`closes_on.is.null,closes_on.gte.${today}`)
+    .order("created_at", { ascending: false })
+    .limit(150);
   const radius = viewer.profile?.radius_mi ?? 25;
   const now = new Date().toISOString();
   const posts = (await decorate(viewer, (data ?? []) as PostRow[]))
