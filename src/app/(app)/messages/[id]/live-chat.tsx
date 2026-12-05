@@ -109,6 +109,30 @@ export function LiveChat({
   const again = useRef(false);
 
   /**
+   * The inbox (its previews, "your turn") is drawn by the server. Beside the chat on wider
+   * screens, it's brought up to date a moment after new messages, once per burst. On a phone
+   * it isn't on screen, so it's refreshed once on the way out of the chat instead.
+   */
+  const inboxStale = useRef(false);
+  const inboxTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const markInboxStale = useCallback(() => {
+    inboxStale.current = true;
+    if (!window.matchMedia("(min-width: 768px)").matches) return;
+    clearTimeout(inboxTimer.current);
+    inboxTimer.current = setTimeout(() => {
+      inboxStale.current = false;
+      router.refresh();
+    }, 1500);
+  }, [router]);
+  useEffect(
+    () => () => {
+      clearTimeout(inboxTimer.current);
+      if (inboxStale.current) router.refresh();
+    },
+    [router],
+  );
+
+  /**
    * Fetches messages after the newest one on screen and adds them. Calls that come in while one
    * is running (a burst of messages, a send landing with its realtime echo) are folded into one
    * more fetch afterwards, so nothing is missed and nothing is fetched twice at once.
@@ -131,6 +155,7 @@ export function LiveChat({
         if (page.messages.length) {
           setNewer((n) => mergeById(n, page.messages));
           newest.current = page.messages[page.messages.length - 1];
+          markInboxStale();
         }
       } while (again.current);
     };
@@ -138,7 +163,7 @@ export function LiveChat({
       fetching.current = null;
     });
     return fetching.current;
-  }, [connectionId, router]);
+  }, [connectionId, router, markInboxStale]);
 
   useEffect(() => {
     const supabase = createClient();
