@@ -1,13 +1,13 @@
 import Link from "next/link";
 import { RoleAlertCard } from "@/components/role-alert";
-import { EARLY_AREA, YOUR_TURN_LIMIT, getRoleAlert, getStage, getToday } from "@/lib/people";
+import { EARLY_AREA, YOUR_TURN_LIMIT, getRoleAlert, getStage, getTodayDeck } from "@/lib/people";
 import { TodayDeck } from "./today-deck";
 
 export const metadata = { title: "Today's musicians · Mixstro" };
 export const dynamic = "force-dynamic";
 
 export default async function Discover() {
-  const [{ people, incoming, notes, yourTurn, area }, alert, stage] = await Promise.all([getToday(), getRoleAlert().catch(() => null), getStage().catch(() => null)]);
+  const [{ people, incoming, notes, yourTurn, area }, alert, stage] = await Promise.all([getTodayDeck(), getRoleAlert().catch(() => null), getStage().catch(() => null)]);
   if (yourTurn >= YOUR_TURN_LIMIT) return <YourTurnPause count={yourTurn} />;
   return (
     <>
