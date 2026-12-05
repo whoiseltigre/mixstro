@@ -1,35 +1,33 @@
+import { Suspense } from "react";
 import Link from "next/link";
 import { PersonPhoto } from "@/components/person-photo";
 import { HeroLink } from "@/components/hero";
 import { artistTint } from "@/lib/artists";
 import { PostCard } from "@/components/post-card";
 import { SectionTitle, buttonClass } from "@/components/ui";
+import { Bone } from "@/components/skeletons";
 import { EarlyArea } from "@/components/early-area";
 import { RoleAlertCard } from "@/components/role-alert";
 import { RemoteLane } from "@/components/remote-lane";
-import { getBoard } from "@/lib/board";
-import { EARLY_AREA, getRoleAlert, getStage, getToday } from "@/lib/people";
+import { getBoardPreview } from "@/lib/board";
+import { EARLY_AREA, getRemoteLane, getRoleAlert, getStage, getTodayDeck } from "@/lib/people";
 import { HomeHeader, YourStage } from "./your-stage";
 
 export const metadata = { title: "Home · Mixstro" };
 export const dynamic = "force-dynamic";
 
+/** How long the musicians wait for the "a drummer just joined" card before showing without it. */
+const ALERT_GRACE_MS = 300;
+
 /**
  * Home leads with people: who's waiting on you, the musicians near you, then one slim row for
  * your own page and what's on the Board. Never a dead end: every section has somewhere to go.
+ *
+ * Each section loads on its own (Suspense), so the musicians near you show up as soon as they're
+ * ready, even while the remote row or the Board are still on their way. Every read starts at
+ * once; the shared ones (who you are, your Connects, the deck) are read once per request.
  */
-export default async function Home() {
-  const [{ people, incoming, yourTurn, area, remote, youRemote, demo }, board, alert, stage] = await Promise.all([
-    getToday(),
-    getBoard(),
-    getRoleAlert().catch(() => null),
-    getStage().catch(() => null),
-  ]);
-  const asked = people.filter((p) => incoming.includes(p.id));
-  const posts = board.posts.filter((p) => !p.mine).slice(0, 6);
-  const early = area && area.nearby < EARLY_AREA ? area : null;
-  const onlySamples = people.length > 0 && people.every((p) => p.sample);
-
+export default function Home() {
   return (
     <main className="relative overflow-x-clip md:pt-6 pb-tabbar md:pb-16 flex flex-col gap-7 md:gap-9">
       <div
@@ -39,6 +37,40 @@ export default async function Home() {
       />
       <HomeHeader />
 
+      <Suspense fallback={<DeckSkeleton />}>
+        <NearYou />
+      </Suspense>
+
+      <Suspense fallback={<Bone className="mx-5 md:mx-0 md:max-w-[560px] h-[76px] rounded-card-lg" />}>
+        <StageRow />
+      </Suspense>
+
+      <Suspense fallback={null}>
+        <Remote />
+      </Suspense>
+
+      <Suspense fallback={<BoardRowSkeleton />}>
+        <OnTheBoard />
+      </Suspense>
+
+      <Suspense fallback={null}>
+        <Early />
+      </Suspense>
+    </main>
+  );
+}
+
+/** "Waiting on your reply", the role alert and the musicians near you: the top of Home, drawn together so nothing jumps above the cards once they're tappable. */
+async function NearYou() {
+  const alertP = getRoleAlert().catch(() => null);
+  const { people, incoming, yourTurn } = await getTodayDeck();
+  // The alert is read alongside the deck and is nearly always ready with it; if it isn't, the musicians don't wait.
+  const alert = await Promise.race([alertP, new Promise<null>((r) => setTimeout(() => r(null), ALERT_GRACE_MS))]);
+  const asked = people.filter((p) => incoming.includes(p.id));
+  const onlySamples = people.length > 0 && people.every((p) => p.sample);
+
+  return (
+    <>
       {alert && <RoleAlertCard alert={alert} />}
 
       {yourTurn > 0 && (
@@ -82,34 +114,77 @@ export default async function Home() {
           <EmptyCard title="You're early here" body="Share your page so the musicians you know join first." />
         )}
       </section>
+    </>
+  );
+}
 
-      {stage && (
-        <div className="md:max-w-[560px]">
-          <YourStage stage={stage} />
-        </div>
+async function StageRow() {
+  const stage = await getStage().catch(() => null);
+  return stage ? (
+    <div className="md:max-w-[560px]">
+      <YourStage stage={stage} />
+    </div>
+  ) : null;
+}
+
+async function Remote() {
+  const lane = await getRemoteLane().catch(() => null);
+  if (!lane || lane.youRemote === null) return null;
+  return <RemoteLane people={lane.remote} youRemote={lane.youRemote} />;
+}
+
+async function OnTheBoard() {
+  const posts = await getBoardPreview().catch(() => []);
+  return (
+    <section aria-labelledby="on-board" className="relative flex flex-col gap-3">
+      <SectionTitle id="on-board" href="/board">
+        On the Board
+      </SectionTitle>
+      {posts.length ? (
+        <ul className="stagger hscroll flex gap-3 md:gap-3.5 px-5 md:px-0 snap-x snap-mandatory scroll-px-5 md:scroll-px-0">
+          {posts.map((p) => (
+            <li key={p.id} className="snap-start shrink-0 w-[250px] md:w-[300px]">
+              <PostCard post={p} />
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <EmptyCard title="Nothing posted near you yet" body="Need a drummer, a sub for Saturday, or someone to write with? Post it first." href="/board/new" cta="Post on the Board" />
       )}
+    </section>
+  );
+}
 
-      {!demo && youRemote !== null && youRemote !== undefined && <RemoteLane people={remote ?? []} youRemote={youRemote} />}
+async function Early() {
+  const [{ area }, stage] = await Promise.all([getTodayDeck(), getStage().catch(() => null)]);
+  const early = area && area.nearby < EARLY_AREA ? area : null;
+  return early ? <EarlyArea area={early} username={stage?.username} firstName={stage?.firstName} /> : null;
+}
 
-      <section aria-labelledby="on-board" className="relative flex flex-col gap-3">
-        <SectionTitle id="on-board" href="/board">
-          On the Board
-        </SectionTitle>
-        {posts.length ? (
-          <ul className="stagger hscroll flex gap-3 md:gap-3.5 px-5 md:px-0 snap-x snap-mandatory scroll-px-5 md:scroll-px-0">
-            {posts.map((p) => (
-              <li key={p.id} className="snap-start shrink-0 w-[250px] md:w-[300px]">
-                <PostCard post={p} />
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <EmptyCard title="Nothing posted near you yet" body="Need a drummer, a sub for Saturday, or someone to write with? Post it first." href="/board/new" cta="Post on the Board" />
-        )}
-      </section>
+/** The musicians row while it loads: same size as the cards, so nothing moves when they arrive. */
+function DeckSkeleton() {
+  return (
+    <section aria-busy="true" aria-label="Loading musicians near you" className="flex flex-col gap-3">
+      <Bone className="mx-5 md:mx-0 h-5 w-44" />
+      <div className="flex gap-2.5 md:gap-3.5 px-5 md:px-0 overflow-hidden">
+        {[0, 1, 2, 3].map((i) => (
+          <div key={i} className="shrink-0 w-[200px] md:w-[230px] h-[272px] md:h-[310px] rounded-card-lg bg-stage skeleton-shimmer" />
+        ))}
+      </div>
+    </section>
+  );
+}
 
-      {early && <EarlyArea area={early} username={stage?.username} firstName={stage?.firstName} />}
-    </main>
+function BoardRowSkeleton() {
+  return (
+    <section aria-busy="true" aria-label="Loading the Board" className="flex flex-col gap-3">
+      <Bone className="mx-5 md:mx-0 h-5 w-36" />
+      <div className="flex gap-3 md:gap-3.5 px-5 md:px-0 overflow-hidden">
+        {[0, 1, 2].map((i) => (
+          <div key={i} className="shrink-0 w-[250px] md:w-[300px] h-[150px] rounded-card-lg bg-stage skeleton-shimmer" />
+        ))}
+      </div>
+    </section>
   );
 }
 
