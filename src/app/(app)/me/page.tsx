@@ -12,6 +12,8 @@ import { parseClip } from "@/lib/clips";
 import { useMyProjects } from "@/lib/projects-store";
 import { useEffect, useRef, useState } from "react";
 import { SharePage } from "@/components/share-page";
+import { HeaderButton, TabHeader } from "@/components/tab-header";
+import { PageGlow } from "@/components/page-glow";
 import { BandInvites } from "@/components/band-invites";
 import { MyBands } from "@/components/my-bands";
 import { COMMITMENT, savePhoto, useDraft } from "@/lib/onboarding";
@@ -43,13 +45,29 @@ export default function Me() {
   const hasClips = draft.clips.some((c) => c.kind === "clip");
 
   return (
-    <main className="md:pt-6 px-5 md:px-0 pb-32 md:pb-16 flex flex-col gap-6 md:grid md:grid-cols-[minmax(280px,360px)_1fr] md:gap-x-10 lg:gap-x-14 md:items-start">
+    <>
+    <TabHeader
+      title="Profile"
+      profile={false}
+      actions={
+        <>
+          <HeaderButton label="Edit profile" href="/onboarding/basics">
+            <PencilIcon size={17} />
+          </HeaderButton>
+          <HeaderButton label="Settings" href="/settings">
+            <GearIcon size={20} />
+          </HeaderButton>
+        </>
+      }
+    />
+    <PageGlow photo={draft.avatarUrl} />
+    <main className="pt-5 md:pt-6 px-5 md:px-0 pb-tabbar md:pb-16 flex flex-col gap-6 md:grid md:grid-cols-[minmax(280px,360px)_1fr] md:gap-x-10 lg:gap-x-14 md:items-start">
       {/* Your profile the way other musicians see it. Every part you can change has a pencil on it;
           Settings is the gear. From 768px the photo and basics stay pinned on the left. */}
       <div className="flex flex-col gap-5 md:sticky md:top-[96px]">
-        <div className="relative -mx-5 md:mx-0">
+        <div className="relative">
           <PhotoPicker url={draft.avatarUrl} name={draft.firstName} onSaved={(avatarUrl) => update({ avatarUrl })} />
-          <div className="absolute right-4 top-[max(env(safe-area-inset-top),16px)] md:top-3 md:right-3 flex gap-2">
+          <div className="hidden md:flex absolute top-3 right-3 gap-2">
             <Link href="/onboarding/basics" aria-label="Edit profile" className="glass-thick size-11 rounded-full flex items-center justify-center">
               <PencilIcon size={17} />
             </Link>
@@ -149,6 +167,7 @@ export default function Me() {
         </Link>
       </div>
     </main>
+    </>
   );
 }
 
@@ -197,7 +216,6 @@ function OpenToPicker({ selected, onToggle }: { selected: string[]; onToggle: (i
     <section className="flex flex-col gap-2.5">
       <div className="flex flex-col gap-0.5">
         <h2 className="text-title3 font-semibold tracking-[-0.01em]">Open to</h2>
-        <p className="text-footnote text-smoke">Shows on your profile, so the right people reach out.</p>
       </div>
       <div className="flex flex-wrap gap-2">
         {OPEN_TO.map((o) => {
@@ -247,7 +265,7 @@ function PhotoPicker({ url, name, onSaved }: { url?: string; name: string; onSav
   }
 
   return (
-    <div className="relative h-[430px] md:h-auto md:aspect-[9/10] md:rounded-sheet overflow-hidden bg-riser">
+    <div className="relative h-[380px] md:h-auto md:aspect-[9/10] rounded-card-lg md:rounded-sheet overflow-hidden bg-riser">
       {url ? (
         // eslint-disable-next-line @next/next/no-img-element
         <img src={url} alt="" referrerPolicy="no-referrer" className={`absolute inset-0 size-full object-cover object-[50%_28%] transition ${busy ? "opacity-40" : ""}`} />
@@ -261,12 +279,12 @@ function PhotoPicker({ url, name, onSaved }: { url?: string; name: string; onSav
         type="button"
         onClick={() => input.current?.click()}
         disabled={busy}
-        className="press absolute left-5 md:left-3 top-[max(env(safe-area-inset-top),16px)] md:top-3 glass-thick h-11 px-4 rounded-full flex items-center gap-2 text-subhead font-semibold"
+        className="press absolute left-3 top-3 glass-thick h-11 px-4 rounded-full flex items-center gap-2 text-subhead font-semibold"
       >
         <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z" /><circle cx="12" cy="13" r="3.5" /></svg>
         {busy ? "Saving…" : url ? "Change photo" : "Add a photo"}
       </button>
-      {error && <span role="alert" className="absolute left-5 top-[calc(max(env(safe-area-inset-top),16px)+52px)] glass-thick px-3 py-1.5 rounded-full text-footnote">{error}</span>}
+      {error && <span role="alert" className="absolute left-3 top-[60px] glass-thick px-3 py-1.5 rounded-full text-footnote">{error}</span>}
       <input ref={input} type="file" accept="image/*" className="hidden" onChange={(e) => { pick(e.target.files?.[0]); e.target.value = ""; }} />
     </div>
   );

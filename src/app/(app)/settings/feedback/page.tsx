@@ -23,9 +23,9 @@ export default function Feedback() {
 
   return (
     <main className="pt-safe md:pt-6 px-5 md:px-0 pb-32 md:pb-16 flex flex-col gap-5 md:max-w-[680px] md:mx-auto">
-      <header className="mt-3 flex items-center gap-3">
+      <header className="mt-2 flex flex-col items-start gap-4">
         <BackButton href="/settings" />
-        <h1 className="headline text-title-lg">Send feedback</h1>
+        <h1 className="headline text-display">Send feedback</h1>
       </header>
       {sent ? (
         <section className="flex flex-col gap-3 p-5 rounded-card bg-stage">

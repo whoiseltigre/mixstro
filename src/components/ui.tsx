@@ -287,6 +287,28 @@ export function SectionLabel({ children }: { children: ReactNode }) {
   return <h2 className="text-footnote font-semibold text-smoke">{children}</h2>;
 }
 
+/**
+ * A section's title, like Apple Music's "Recently Played ›": the title itself is the link to the
+ * full list, with a small chevron, instead of a separate "See all" on the right.
+ */
+export function SectionTitle({ id, href, children }: { id?: string; href?: string; children: ReactNode }) {
+  const text = "text-title3 md:text-title2 font-semibold tracking-[-0.01em]";
+  return (
+    <h2 id={id} className="px-5 md:px-0">
+      {href ? (
+        <Link href={href} className={cx("press -my-2 py-2 inline-flex items-center gap-1", text)}>
+          {children}
+          <span className="text-smoke translate-y-px">
+            <ChevronRight size={20} />
+          </span>
+        </Link>
+      ) : (
+        <span className={text}>{children}</span>
+      )}
+    </h2>
+  );
+}
+
 export function BackButton({ href, onClick }: { href?: string; onClick?: () => void }) {
   const icon = <ChevronLeft />;
   const cls = "hit-slop relative glass size-10 rounded-full flex items-center justify-center shrink-0";

@@ -5,6 +5,7 @@ import { useState, useTransition } from "react";
 import { PersonPhoto } from "@/components/person-photo";
 import { HeroLink } from "@/components/hero";
 import { artistTint } from "@/lib/artists";
+import { SectionTitle } from "@/components/ui";
 import type { Musician } from "@/lib/mock";
 import { setOpenToRemote } from "@/app/(app)/remote-actions";
 
@@ -28,10 +29,7 @@ export function RemoteLane({ people, youRemote }: { people: Musician[]; youRemot
 
   return (
     <section aria-labelledby="remote" className="relative flex flex-col gap-3 min-w-0">
-      <div className="px-5 md:px-0 flex flex-col gap-1">
-        <h2 id="remote" className="text-title3 md:text-title2 font-semibold tracking-[-0.01em]">Open to remote</h2>
-        <p className="text-subhead text-smoke text-pretty">Co-writing, sessions and parts tracked from home. Distance doesn&apos;t matter here.</p>
-      </div>
+      <SectionTitle id="remote">Open to remote</SectionTitle>
       {people.length > 0 && (
         <ul className="stagger hscroll flex gap-2.5 md:gap-3.5 px-5 md:px-0 snap-x snap-mandatory scroll-px-5 md:scroll-px-0">
           {people.map((m) => (

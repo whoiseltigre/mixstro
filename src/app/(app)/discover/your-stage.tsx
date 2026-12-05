@@ -3,13 +3,29 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { SharePage, hasSharedPage } from "@/components/share-page";
+import { CreateButton, NativeOnly, TabHeader } from "@/components/tab-header";
 import { ChevronRight, buttonClass } from "@/components/ui";
 import type { Stage } from "@/lib/people";
 import { useDraft } from "@/lib/onboarding";
 import { profileComplete } from "@/lib/rating";
 
-/** "Evening, Sundy" and search, where people look for it. */
+/** The top of Home: the "Home" title and your photo, like Apple Music (components/tab-header.tsx). */
 export function HomeHeader() {
+  return (
+    <TabHeader
+      title="Home"
+      actions={
+        <NativeOnly>
+          <CreateButton />
+        </NativeOnly>
+      }
+      desktop={<HomeGreeting />}
+    />
+  );
+}
+
+/** Tablet and desktop keep "Evening, Sundy" (the top bar there already carries the logo and search). */
+function HomeGreeting() {
   const { draft } = useDraft();
   const [part, setPart] = useState("Hey");
   useEffect(() => {
@@ -17,22 +33,10 @@ export function HomeHeader() {
     setPart(h < 5 ? "Hey" : h < 12 ? "Morning" : h < 17 ? "Afternoon" : "Evening");
   }, []);
   return (
-    <div className="relative mt-3 md:mt-0 px-5 md:px-0 flex items-center justify-between gap-4">
-      <h1 className="headline text-display-sm md:text-display-lg truncate">
-        {part}
-        {draft.firstName ? `, ${draft.firstName}` : ""}
-      </h1>
-      <Link
-        href="/search"
-        aria-label="Search musicians"
-        className="md:hidden glass size-12 rounded-full flex items-center justify-center shrink-0"
-      >
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
-          <circle cx="11" cy="11" r="6.5" />
-          <path d="M16 16l4.5 4.5" />
-        </svg>
-      </Link>
-    </div>
+    <h1 className="headline text-display-lg truncate">
+      {part}
+      {draft.firstName ? `, ${draft.firstName}` : ""}
+    </h1>
   );
 }
 

@@ -3,7 +3,7 @@ import { PersonPhoto } from "@/components/person-photo";
 import { HeroLink } from "@/components/hero";
 import { artistTint } from "@/lib/artists";
 import { PostCard } from "@/components/post-card";
-import { buttonClass } from "@/components/ui";
+import { SectionTitle, buttonClass } from "@/components/ui";
 import { EarlyArea } from "@/components/early-area";
 import { RoleAlertCard } from "@/components/role-alert";
 import { RemoteLane } from "@/components/remote-lane";
@@ -31,15 +31,15 @@ export default async function Home() {
   const onlySamples = people.length > 0 && people.every((p) => p.sample);
 
   return (
-    <main className="relative overflow-x-clip pt-safe md:pt-6 pb-36 md:pb-16 flex flex-col gap-7 md:gap-9">
+    <main className="relative overflow-x-clip md:pt-6 pb-tabbar md:pb-16 flex flex-col gap-7 md:gap-9">
       <div
         aria-hidden="true"
         className="md:hidden absolute right-[-140px] top-[-160px] w-[480px] h-[360px] rounded-full opacity-30 blur-[80px] pointer-events-none"
         style={{ background: "radial-gradient(#B5C5FF, transparent 70%)" }}
       />
-      {alert && <RoleAlertCard alert={alert} />}
-
       <HomeHeader />
+
+      {alert && <RoleAlertCard alert={alert} />}
 
       {yourTurn > 0 && (
         <Link href="/messages" className="relative mx-5 md:mx-0 p-4 rounded-card-lg bg-stage border border-gel-teal/40 flex items-center gap-3 transition hover:border-gel-teal">
@@ -52,14 +52,9 @@ export default async function Home() {
       )}
 
       <section aria-labelledby="near-you" className="relative flex flex-col gap-3 min-w-0">
-        <div className="px-5 md:px-0 flex items-baseline justify-between gap-3">
-          <h2 id="near-you" className="text-title3 md:text-title2 font-semibold tracking-[-0.01em]">
-            {asked.length ? "Want to play with you" : onlySamples ? "Example musicians" : "Musicians near you"}
-          </h2>
-          <Link href="/discover/today" className="-my-3 h-11 flex items-center text-subhead font-semibold text-paper">
-            See all
-          </Link>
-        </div>
+        <SectionTitle id="near-you" href="/discover/today">
+          {asked.length ? "Want to play with you" : onlySamples ? "Example musicians" : "Musicians near you"}
+        </SectionTitle>
         {people.length ? (
           <ul className="stagger hscroll flex gap-2.5 md:gap-3.5 px-5 md:px-0 snap-x snap-mandatory scroll-px-5 md:scroll-px-0">
             {[...asked, ...people.filter((p) => !incoming.includes(p.id))].map((m, i) => (
@@ -84,7 +79,7 @@ export default async function Home() {
             ))}
           </ul>
         ) : (
-          <EmptyCard title="You're early here" body="Musicians near you show up as they join. Share your page so the ones you know come first." />
+          <EmptyCard title="You're early here" body="Share your page so the musicians you know join first." />
         )}
       </section>
 
@@ -97,12 +92,9 @@ export default async function Home() {
       {!demo && youRemote !== null && youRemote !== undefined && <RemoteLane people={remote ?? []} youRemote={youRemote} />}
 
       <section aria-labelledby="on-board" className="relative flex flex-col gap-3">
-        <div className="px-5 md:px-0 flex items-baseline justify-between gap-3">
-          <h2 id="on-board" className="text-title3 md:text-title2 font-semibold tracking-[-0.01em]">On the Board</h2>
-          <Link href="/board" className="-my-3 h-11 flex items-center text-subhead font-semibold text-paper">
-            Open
-          </Link>
-        </div>
+        <SectionTitle id="on-board" href="/board">
+          On the Board
+        </SectionTitle>
         {posts.length ? (
           <ul className="stagger hscroll flex gap-3 md:gap-3.5 px-5 md:px-0 snap-x snap-mandatory scroll-px-5 md:scroll-px-0">
             {posts.map((p) => (
