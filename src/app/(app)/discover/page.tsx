@@ -31,15 +31,15 @@ export default async function Home() {
   const onlySamples = people.length > 0 && people.every((p) => p.sample);
 
   return (
-    <main className="relative overflow-x-clip pt-safe md:pt-6 pb-36 md:pb-16 flex flex-col gap-7 md:gap-9">
+    <main className="relative overflow-x-clip md:pt-6 pb-tabbar md:pb-16 flex flex-col gap-7 md:gap-9">
       <div
         aria-hidden="true"
         className="md:hidden absolute right-[-140px] top-[-160px] w-[480px] h-[360px] rounded-full opacity-30 blur-[80px] pointer-events-none"
         style={{ background: "radial-gradient(#B5C5FF, transparent 70%)" }}
       />
-      {alert && <RoleAlertCard alert={alert} />}
-
       <HomeHeader />
+
+      {alert && <RoleAlertCard alert={alert} />}
 
       {yourTurn > 0 && (
         <Link href="/messages" className="relative mx-5 md:mx-0 p-4 rounded-card-lg bg-stage border border-gel-teal/40 flex items-center gap-3 transition hover:border-gel-teal">

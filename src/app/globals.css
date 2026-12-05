@@ -139,6 +139,25 @@ body {
   padding-top: max(env(safe-area-inset-top), 16px);
 }
 
+/* Room under a tab screen's content so the last card clears the tab bar (and, in the app, the
+   floating +). The native tab bar reports its height; src/components/tab-bar.tsx sets the var. */
+@utility pb-tabbar {
+  padding-bottom: var(--tabbar-clear, 9rem);
+}
+
+/* A sticky top bar's own room for the status bar (Home's header). */
+@utility pt-safe-bar {
+  padding-top: env(safe-area-inset-top, 0px);
+}
+
+/* Frosted bar behind a sticky header once content scrolls under it; the same tint as the
+   iPhone app's status bar strip, so the two read as one piece of glass. */
+@utility bar-glass {
+  background: rgb(15 13 11 / 0.82);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  backdrop-filter: blur(18px) saturate(160%);
+}
+
 @utility pb-safe {
   padding-bottom: max(env(safe-area-inset-bottom), 20px);
 }
@@ -380,6 +399,11 @@ html[data-native] body::after {
   backdrop-filter: blur(18px);
   z-index: 60;
   pointer-events: none;
+}
+/* A screen with its own sticky top bar (Home) frosts the status bar itself, only once content
+   scrolls under it, so the top of the screen is open like Apple's own apps. */
+html[data-native]:has(header[data-own-bar]) body::after {
+  display: none;
 }
 
 /* iPhone app only: touch behaves like an app, not a web page. No gray flash on tap, no

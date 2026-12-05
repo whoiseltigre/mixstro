@@ -82,7 +82,7 @@ export function TodayDeck({
           }}
         />
       )}
-      <main className="pt-safe md:pt-6 pb-36 md:pb-16 flex flex-col gap-5 md:gap-7">
+      <main className="pt-safe md:pt-6 pb-tabbar md:pb-16 flex flex-col gap-5 md:gap-7">
         <header className="mt-3 md:mt-0 px-5 md:px-0 flex flex-col gap-1.5">
           <span className="eyebrow text-gel-peach">
             {lineup.length} {lineup.length === 1 ? "musician" : "musicians"} today

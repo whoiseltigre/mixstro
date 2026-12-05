@@ -67,6 +67,9 @@ export function tabFor(path: string) {
   return TABS.find((t) => p === t.href || p.startsWith(t.href + "/"));
 }
 
+const PLUS_SIZE = 56; // size-14
+const PLUS_GAP = 14;
+
 // Full-screen moments (profiles, a conversation, a new connection, search, making something) hide the tab bar.
 const FULL_SCREEN = /^\/(m|connected)\/|^\/messages\/.+|^\/search|^\/board\/new|^\/me\/(projects|highlights)/;
 
@@ -76,10 +79,18 @@ export function TabBar() {
   const [creating, setCreating] = useState(false);
   const unread = useUnread(path);
   const native = useNativeTabBar(path, creating, unread, () => setCreating(true));
+  // App build 2+: Create isn't a tab (it's an action), so a glass + floats above the bar on
+  // the tab screens that don't already have their own (the Board has "+ Post").
+  const plus = native.on && native.version >= 2 && native.barHeight > 0 && !creating && TABS.some((t) => t.href === path) && path !== "/board";
+  // Scroll room under the page (pb-tabbar): the native bar, the floating + when it's there, and a
+  // breath, so the last card and its button always clear both.
+  const clear = native.on && native.barHeight > 0 ? native.barHeight + (plus ? PLUS_GAP + PLUS_SIZE : 0) + 24 : 0;
+  useEffect(() => {
+    const root = document.documentElement.style;
+    if (clear) root.setProperty("--tabbar-clear", `${clear}px`);
+    else root.removeProperty("--tabbar-clear");
+  }, [clear]);
   if (native.on) {
-    // App build 2+: Create isn't a tab (it's an action), so a glass + floats above the bar on
-    // the tab screens that don't already have their own (the Board has "+ Post").
-    const plus = native.version >= 2 && native.barHeight > 0 && !creating && TABS.some((t) => t.href === path) && path !== "/board";
     return (
       <>
         {plus && (
@@ -89,7 +100,7 @@ export function TabBar() {
             aria-haspopup="dialog"
             data-haptic="tap"
             onClick={() => setCreating(true)}
-            style={{ bottom: native.barHeight + 14 }}
+            style={{ bottom: native.barHeight + PLUS_GAP }}
             className="fixed z-20 right-4 size-14 rounded-full bg-tungsten text-ink flex items-center justify-center shadow-spotlight transition active:scale-90"
           >
             <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true">

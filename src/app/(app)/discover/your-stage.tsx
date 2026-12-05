@@ -3,36 +3,83 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { SharePage, hasSharedPage } from "@/components/share-page";
-import { ChevronRight, buttonClass } from "@/components/ui";
+import { ChevronRight, Wordmark, buttonClass, cx } from "@/components/ui";
 import type { Stage } from "@/lib/people";
 import { useDraft } from "@/lib/onboarding";
 import { profileComplete } from "@/lib/rating";
 
-/** "Evening, Sundy" and search, where people look for it. */
+/**
+ * The top of Home, laid out the way the best iPhone apps do it: a slim bar with the Mixstro
+ * wordmark, search and your photo (it turns to frosted glass once the page scrolls under it),
+ * then today's date over a greeting, like the App Store's Today tab.
+ */
 export function HomeHeader() {
   const { draft } = useDraft();
   const [part, setPart] = useState("Hey");
+  const [date, setDate] = useState("");
+  const [scrolled, setScrolled] = useState(false);
   useEffect(() => {
-    const h = new Date().getHours();
+    const now = new Date();
+    const h = now.getHours();
     setPart(h < 5 ? "Hey" : h < 12 ? "Morning" : h < 17 ? "Afternoon" : "Evening");
+    setDate(now.toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" }));
+    const onScroll = () => setScrolled(window.scrollY > 6);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
   }, []);
   return (
-    <div className="relative mt-3 md:mt-0 px-5 md:px-0 flex items-center justify-between gap-4">
-      <h1 className="headline text-display-sm md:text-display-lg truncate">
-        {part}
-        {draft.firstName ? `, ${draft.firstName}` : ""}
-      </h1>
-      <Link
-        href="/search"
-        aria-label="Search musicians"
-        className="md:hidden glass size-12 rounded-full flex items-center justify-center shrink-0"
+    <>
+      <header
+        data-own-bar=""
+        className={cx(
+          "md:hidden sticky top-0 z-30 pt-safe-bar transition-[background-color,border-color,backdrop-filter] duration-(--duration-base) ease-standard border-b",
+          scrolled ? "bar-glass border-paper/8" : "border-transparent",
+        )}
       >
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
-          <circle cx="11" cy="11" r="6.5" />
-          <path d="M16 16l4.5 4.5" />
-        </svg>
-      </Link>
-    </div>
+        <div className="h-13 px-5 flex items-center justify-between gap-3">
+          <Link href="/discover" aria-label="Mixstro, Home" className="text-paper">
+            <Wordmark size={22} />
+          </Link>
+          <div className="flex items-center gap-2.5">
+            <Link
+              href="/search"
+              aria-label="Search musicians"
+              className="hit-slop relative glass size-10 rounded-full flex items-center justify-center"
+            >
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" aria-hidden="true">
+                <circle cx="11" cy="11" r="6.5" />
+                <path d="M16 16l4.5 4.5" />
+              </svg>
+            </Link>
+            <Link
+              href="/me"
+              aria-label="Your profile"
+              className="hit-slop relative size-10 rounded-full overflow-hidden bg-riser border border-paper/12 flex items-center justify-center text-callout font-semibold"
+            >
+              {draft.avatarUrl ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={draft.avatarUrl} alt="" referrerPolicy="no-referrer" className="size-full object-cover" />
+              ) : draft.firstName ? (
+                draft.firstName[0].toUpperCase()
+              ) : (
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
+                  <circle cx="12" cy="9.5" r="3.5" />
+                  <path d="M5.5 19c1.3-2.8 3.7-4.2 6.5-4.2s5.2 1.4 6.5 4.2" />
+                </svg>
+              )}
+            </Link>
+          </div>
+        </div>
+      </header>
+      <div className="relative -mt-5 md:mt-0 px-5 md:px-0 flex flex-col gap-1">
+        <span className="md:hidden h-4 text-caption font-semibold tracking-[0.08em] uppercase text-smoke">{date}</span>
+        <h1 className="headline text-title-lg md:text-display-lg truncate">
+          {part}
+          {draft.firstName ? `, ${draft.firstName}` : ""}
+        </h1>
+      </div>
+    </>
   );
 }
 

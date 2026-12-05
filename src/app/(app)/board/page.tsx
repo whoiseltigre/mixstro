@@ -25,7 +25,7 @@ export default async function Board() {
   const shelves = SHELVES.map((s, i) => ({ ...s, posts: sorted.filter((p) => shelfOf(p) === i) })).filter((s) => s.posts.length);
 
   return (
-    <main className="pt-safe md:pt-6 pb-32 md:pb-16 flex flex-col gap-7 md:gap-9">
+    <main className="pt-safe md:pt-6 pb-tabbar md:pb-16 flex flex-col gap-7 md:gap-9">
       <div className="mt-3 md:mt-0 px-5 md:px-0 flex items-end justify-between gap-4">
         <div className="flex flex-col gap-1">
           <span className="text-footnote md:text-callout font-medium text-smoke">{area}</span>
