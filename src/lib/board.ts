@@ -133,12 +133,13 @@ function toPost(row: PostRow, author: Musician | undefined, viewer: Viewer, extr
   };
 }
 
-async function decorate(viewer: Viewer, rows: PostRow[]): Promise<BoardPost[]> {
+/** `ownCounts: false` skips counting answers to your own posts (Home's preview never shows yours). */
+async function decorate(viewer: Viewer, rows: PostRow[], { ownCounts = true } = {}): Promise<BoardPost[]> {
   if (!rows.length) return [];
   const others = [...new Set(rows.map((r) => r.author_id).filter((id) => id !== viewer.id))];
   const [authors, counts, mineAnswered] = await Promise.all([
     getMusicians(viewer, others),
-    viewer.supabase.rpc("my_board_reply_counts"),
+    ownCounts ? viewer.supabase.rpc("my_board_reply_counts") : Promise.resolve({ data: [] }),
     viewer.supabase.from("board_replies").select("post_id").eq("from_id", viewer.id).in("post_id", rows.map((r) => r.id)),
   ]);
   const self = viewer.profile
@@ -174,18 +175,15 @@ export async function getBoard(): Promise<BoardView> {
   const viewer = await getViewer();
   if (!viewer) return { posts: samples(), area: "Los Angeles · within 25 mi", demo: true };
   const today = new Date().toISOString().slice(0, 10);
-  // Saving your location and fetching posts don't depend on each other; distances need both.
-  const [{ data }] = await Promise.all([
-    viewer.supabase
-      .from("board_posts")
-      // "*" so opening fields come along once that migration is in, without breaking before.
-      .select("*")
-      .is("closed_at", null)
-      .or(`closes_on.is.null,closes_on.gte.${today}`)
-      .order("created_at", { ascending: false })
-      .limit(150),
-    locate(viewer),
-  ]);
+  locate(viewer);
+  const { data } = await viewer.supabase
+    .from("board_posts")
+    // "*" so opening fields come along once that migration is in, without breaking before.
+    .select("*")
+    .is("closed_at", null)
+    .or(`closes_on.is.null,closes_on.gte.${today}`)
+    .order("created_at", { ascending: false })
+    .limit(150);
   const radius = viewer.profile?.radius_mi ?? 25;
   const now = new Date().toISOString();
   const posts = (await decorate(viewer, (data ?? []) as PostRow[]))
@@ -195,6 +193,45 @@ export async function getBoard(): Promise<BoardView> {
     .filter((p) => p.mine || p.opening?.remote || p.distanceMi === undefined || p.distanceMi <= radius);
   const hood = viewer.profile?.neighborhood?.split(",")[0]?.trim();
   return { posts: [...posts, ...samples(viewer)], area: hood ? `${hood} · within ${radius} mi` : `Within ${radius} mi`, demo: false };
+}
+
+/** How many posts Home shows in "On the Board". */
+export const PREVIEW_SIZE = 6;
+const PREVIEW_BATCH = 24;
+
+/**
+ * Home's "On the Board" row: the newest open posts near you that aren't yours, at most six.
+ * The full Board reads 150 posts and works out reply counts for your own; Home only needs six
+ * of someone else's, so this reads a small batch at a time (your own posts left out up front)
+ * and stops as soon as six are in. A run of far-away posts can't push a nearby one out: it
+ * just reads the next batch. Samples come last, the same as on the Board.
+ */
+export async function getBoardPreview(): Promise<BoardPost[]> {
+  const viewer = await getViewer();
+  if (!viewer) return samples().slice(0, PREVIEW_SIZE);
+  const today = new Date().toISOString().slice(0, 10);
+  const radius = viewer.profile?.radius_mi ?? 25;
+  const out: BoardPost[] = [];
+  for (let from = 0; out.length < PREVIEW_SIZE && from < 150; from += PREVIEW_BATCH) {
+    const { data } = await viewer.supabase
+      .from("board_posts")
+      .select("*")
+      .is("closed_at", null)
+      .neq("author_id", viewer.id)
+      .or(`closes_on.is.null,closes_on.gte.${today}`)
+      .order("created_at", { ascending: false })
+      .order("id", { ascending: false })
+      .range(from, from + PREVIEW_BATCH - 1);
+    const rows = (data ?? []) as PostRow[];
+    if (!rows.length) break;
+    const now = new Date().toISOString();
+    const posts = (await decorate(viewer, rows, { ownCounts: false }))
+      .filter((p) => !p.opening?.expiresAt || p.opening.expiresAt > now)
+      .filter((p) => p.opening?.remote || p.distanceMi === undefined || p.distanceMi <= radius);
+    out.push(...posts);
+    if (rows.length < PREVIEW_BATCH) break;
+  }
+  return [...out, ...samples(viewer)].slice(0, PREVIEW_SIZE);
 }
 
 export type Reply = { id: number; person: Musician; note: string | null; createdAt: string };

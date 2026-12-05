@@ -1,4 +1,5 @@
 import { cache } from "react";
+import { after } from "next/server";
 import { expandRoles, fillsRole } from "./instruments";
 import { MUSICIANS, THREADS, findMusician, type Musician } from "./mock";
 import { COMMITMENT, type Artist } from "./onboarding";
@@ -230,9 +231,19 @@ export async function getMusicians(viewer: Viewer, ids: string[]): Promise<Music
   return ids.flatMap((id) => people.find((m) => m.id === id) ?? []);
 }
 
-/** Fills in your own point first (once per neighborhood) so distances to everyone else work. */
-export async function locate(viewer: Viewer) {
-  if (viewer.profile) await ensureLocation(viewer.supabase, viewer.id, viewer.profile.neighborhood).catch(() => {});
+/**
+ * Your point is saved when you save your neighborhood (onboarding and Edit profile). Browsing
+ * never waits on it: for anyone whose point is missing or stale (older accounts, or a lookup
+ * that failed at save time), it's checked after the page has been sent, so the next visit has
+ * distances. The map lookup can take seconds; no screen waits for it.
+ */
+export function locate(viewer: Viewer) {
+  if (!viewer.profile?.neighborhood) return;
+  try {
+    after(() => ensureLocation(viewer.supabase, viewer.id, viewer.profile!.neighborhood).catch(() => {}));
+  } catch {
+    // Outside a request (tests, scripts): nothing to fill in.
+  }
 }
 
 /**
@@ -255,13 +266,14 @@ export const profileTier = (m: Musician, music: Set<string>) => (m.photo ? 0 : 1
 const withinRadius = (viewer: Viewer) => (m: Musician) => m.distanceMi === undefined || m.distanceMi <= (viewer.profile?.radius_mi ?? 25);
 
 /** Every connection row you're part of, in either direction. */
-export async function myConnections(viewer: Viewer): Promise<ConnectionRow[]> {
+// cache(): Home's deck, role alert and remote row all need it; one read per request.
+export const myConnections = cache(async (viewer: Viewer): Promise<ConnectionRow[]> => {
   const { data } = await viewer.supabase
     .from("connections")
     .select("id, from_id, to_id, status, created_at, note")
     .or(`from_id.eq.${viewer.id},to_id.eq.${viewer.id}`);
   return (data ?? []) as ConnectionRow[];
-}
+});
 
 /** Past this many chats waiting on you, Today pauses until you answer some (#4). */
 export const YOUR_TURN_LIMIT = 8;
@@ -364,24 +376,34 @@ async function todayCandidates(viewer: Viewer, exclude: Set<string>, incoming: s
   return [...((asked ?? []) as ProfileRow[]), ...organic].filter((r) => r.id !== viewer.id && !seen.has(r.id) && Boolean(seen.add(r.id)));
 }
 
-/**
- * Today: up to five musicians you haven't connected with or passed on. People who
- * already reached out to you come first, then the most shared influences.
- */
-export async function getToday(): Promise<Today> {
-  const viewer = await getViewer();
-  if (!viewer) return { people: MUSICIANS, incoming: [], demo: true, yourTurn: 0 };
-
-  const [connections] = await Promise.all([myConnections(viewer), locate(viewer)]);
+/** Who you already know (or turned down) and who asked to play with you. Shared by the deck and the remote row. */
+const knownPeople = cache(async (viewer: Viewer) => {
+  const connections = await myConnections(viewer);
   const incoming = connections.filter((c) => c.to_id === viewer.id && c.status === "pending" && !isExpired(c.created_at)).map((c) => c.from_id);
   const exclude = new Set(connections.flatMap((c) => [c.from_id, c.to_id]).filter((id) => !incoming.includes(id)));
   exclude.add(viewer.id);
+  return { connections, incoming, exclude };
+});
+
+const score = (m: Musician) => m.shared.length + (m.sameCommitment ? 1 : 0);
+
+export type TodayDeck = Omit<Today, "remote" | "youRemote">;
+
+/**
+ * Today's five musicians near you, and nothing else: the remote row and the Board load on
+ * their own, so a slow one never holds up the first card (Home streams each section).
+ * Cached per request, so Home's deck and its remote row share one read.
+ */
+export const getTodayDeck = cache(async (): Promise<TodayDeck> => {
+  const viewer = await getViewer();
+  if (!viewer) return { people: MUSICIANS, incoming: [], demo: true, yourTurn: 0 };
+
+  locate(viewer);
+  const { connections, incoming, exclude } = await knownPeople(viewer);
 
   // Only needs the connections, so it runs alongside the rest instead of after it.
   const yourTurn = yourTurnCount(viewer, connections);
   const alertRoles = getAlertRoles(viewer).catch(() => ({ roles: [] as string[], picked: false }));
-  const youRemote = viewerIsRemote(viewer).catch(() => null);
-  const remoteRows = remoteCandidates(viewer, exclude);
   const candidates = await todayCandidates(viewer, exclude, incoming);
   const [nearby, music] = await Promise.all([
     hydrate(viewer, candidates),
@@ -389,7 +411,6 @@ export async function getToday(): Promise<Today> {
   ]);
   // Someone who already asked to play with you shows up even if they're a bit further out.
   const people = nearby.filter((m) => incoming.includes(m.id) || withinRadius(viewer)(m));
-  const score = (m: Musician) => m.shared.length + (m.sameCommitment ? 1 : 0);
   // Ties go to whoever is closer.
   const near = (m: Musician) => m.distanceMi ?? Infinity;
   // Music first: people with a photo and something to hear lead, empty profiles go last.
@@ -415,12 +436,25 @@ export async function getToday(): Promise<Today> {
     alertRoles: (await alertRoles).roles,
   };
   const deck = withSamples(people, TODAY_SIZE, viewer);
-  const inDeck = new Set(deck.map((m) => m.id));
-  const remote = await hydrate(viewer, (await remoteRows).filter((r) => !inDeck.has(r.id)));
-  const remoteMusic = await withMusic(viewer.supabase, remote.map((m) => m.id));
-  remote.sort((a, b) => profileTier(a, remoteMusic) - profileTier(b, remoteMusic) || Number(Boolean(a.slowToReply)) - Number(Boolean(b.slowToReply)) || score(b) - score(a));
-  return { people: deck, incoming, notes, demo: false, yourTurn: await yourTurn, area, remote: remote.slice(0, 6), youRemote: await youRemote };
-}
+  return { people: deck, incoming, notes, demo: false, yourTurn: await yourTurn, area };
+});
+
+/**
+ * Musicians open to remote collabs, at any distance, minus anyone already in the deck.
+ * Fetched alongside the deck; only the final "not already shown" step waits for it.
+ */
+export const getRemoteLane = cache(async (): Promise<{ remote: Musician[]; youRemote: boolean | null } | null> => {
+  const viewer = await getViewer();
+  if (!viewer) return null;
+  const youRemote = viewerIsRemote(viewer).catch(() => null);
+  const { exclude } = await knownPeople(viewer);
+  const rows = await remoteCandidates(viewer, exclude);
+  const [people, music] = await Promise.all([hydrate(viewer, rows), withMusic(viewer.supabase, rows.map((r) => r.id))]);
+  const inDeck = new Set((await getTodayDeck()).people.map((m) => m.id));
+  const remote = people.filter((m) => !inDeck.has(m.id));
+  remote.sort((a, b) => profileTier(a, music) - profileTier(b, music) || Number(Boolean(a.slowToReply)) - Number(Boolean(b.slowToReply)) || score(b) - score(a));
+  return { remote: remote.slice(0, 6), youRemote: await youRemote };
+});
 
 /** People open to remote collabs, anywhere (public.remote_candidates). Empty before it exists. */
 async function remoteCandidates(viewer: Viewer, exclude: Set<string>): Promise<ProfileRow[]> {
@@ -436,11 +470,8 @@ async function remoteCandidates(viewer: Viewer, exclude: Set<string>): Promise<P
 export async function getSearchable(): Promise<Musician[]> {
   const viewer = await getViewer();
   if (!viewer) return MUSICIANS;
-  // Saving your location and fetching the list don't depend on each other; distances need both.
-  const [{ data }] = await Promise.all([
-    viewer.supabase.from("discoverable_profiles").select(PROFILE_COLUMNS).neq("id", viewer.id).order("last_active_at", { ascending: false }).limit(200),
-    locate(viewer),
-  ]);
+  locate(viewer);
+  const { data } = await viewer.supabase.from("discoverable_profiles").select(PROFILE_COLUMNS).neq("id", viewer.id).order("last_active_at", { ascending: false }).limit(200);
   const rows = (data ?? []) as ProfileRow[];
   const [real, music] = await Promise.all([hydrate(viewer, rows), withMusic(viewer.supabase, rows.map((r) => r.id))]);
   // Stable sort keeps "most recently active" within each tier; people who rarely reply go last in theirs.
@@ -608,7 +639,11 @@ async function chatPage(
   if (before) q = q.or(`created_at.lt."${before.createdAt}",and(created_at.eq."${before.createdAt}",id.lt.${before.id})`);
   const { data } = await q.order("created_at", { ascending: false }).order("id", { ascending: false }).limit(CHAT_PAGE + 1);
   const all = (data ?? []) as ChatRow[];
-  const rows = all.slice(0, CHAT_PAGE).reverse();
+  return { more: all.length > CHAT_PAGE, messages: await toChatMessages(supabase, all.slice(0, CHAT_PAGE).reverse(), viewerId) };
+}
+
+/** Signs voice links and looks up clips for just these messages (oldest first). */
+async function toChatMessages(supabase: Viewer["supabase"], rows: ChatRow[], viewerId: string): Promise<ChatMessage[]> {
   const paths = rows.flatMap((m) => (m.voice_url ? [m.voice_url] : []));
   const signed = new Map<string, string>();
   const clipIds = [...new Set(rows.flatMap((m) => (m.clip_id ? [m.clip_id] : [])))];
@@ -625,19 +660,16 @@ async function chatPage(
     clipIds.length ? supabase.from("clips").select("*").in("id", clipIds).eq("kind", "clip").then(({ data: c }) => (c ?? []) as ClipRow[]) : ([] as ClipRow[]),
   ]);
   const clipsById = new Map(clipRows.map((c) => [c.id, c]));
-  return {
-    more: all.length > CHAT_PAGE,
-    messages: rows.map((m) => ({
-      id: m.id,
-      mine: m.sender_id === viewerId,
-      body: m.body,
-      voiceUrl: m.voice_url ? (signed.get(m.voice_url) ?? null) : null,
-      voiceSeconds: m.voice_seconds ?? null,
-      createdAt: m.created_at,
-      clientId: m.client_id ?? null,
-      clip: m.clip_id ? toChatClip(m.clip_id, m.clip_at ?? null, clipsById.get(m.clip_id), viewerId) : null,
-    })),
-  };
+  return rows.map((m) => ({
+    id: m.id,
+    mine: m.sender_id === viewerId,
+    body: m.body,
+    voiceUrl: m.voice_url ? (signed.get(m.voice_url) ?? null) : null,
+    voiceSeconds: m.voice_seconds ?? null,
+    createdAt: m.created_at,
+    clientId: m.client_id ?? null,
+    clip: m.clip_id ? toChatClip(m.clip_id, m.clip_at ?? null, clipsById.get(m.clip_id), viewerId) : null,
+  }));
 }
 
 function toChatClip(id: number, at: number | null, row: ClipRow | undefined, viewerId: string): ChatClip {
@@ -651,6 +683,29 @@ export async function getOlderMessages(username: string, before: { id: number; c
   if (!view?.viewerId || view.connection?.status !== "accepted") return { messages: [] as ChatMessage[], more: false };
   const supabase = (await createClient())!;
   return chatPage(supabase, view.connection.id, view.viewerId, before);
+}
+
+/**
+ * Messages after the newest one on screen, oldest first: what a chat fetches when a message
+ * arrives, a send is confirmed, or the app comes back, instead of reloading the whole screen.
+ * Read by connection id; row-level security only returns messages from an accepted connection
+ * you're part of. `gap` means more arrived than one page; the chat then reloads in full.
+ */
+export async function getNewerMessages(connectionId: number, after: { id: number; createdAt: string }): Promise<{ messages: ChatMessage[]; gap: boolean }> {
+  const viewer = await getViewer();
+  if (!viewer) return { messages: [], gap: false };
+  const { data, error } = await viewer.supabase
+    .from("messages")
+    .select("*")
+    .eq("connection_id", connectionId)
+    // Equal timestamps are told apart by id, the same order the chat uses everywhere.
+    .or(`created_at.gt."${after.createdAt}",and(created_at.eq."${after.createdAt}",id.gt.${after.id})`)
+    .order("created_at", { ascending: true })
+    .order("id", { ascending: true })
+    .limit(CHAT_PAGE + 1);
+  if (error) throw error;
+  const rows = (data ?? []) as ChatRow[];
+  return { gap: rows.length > CHAT_PAGE, messages: await toChatMessages(viewer.supabase, rows.slice(0, CHAT_PAGE), viewer.id) };
 }
 
 /** Starting or rebuilding a band? Drummers and bassists are the classic hard finds. */
@@ -715,7 +770,8 @@ export type Stage = {
 };
 
 /** What's on your page so far, for Your stage on Home. Null in demo mode or without a profile. */
-export async function getStage(): Promise<Stage | null> {
+// cache(): Home's Your stage row and early-area card both use it.
+export const getStage = cache(async (): Promise<Stage | null> => {
   const viewer = await getViewer();
   const p = viewer?.profile;
   // Demo mode (no database): a sample page, so Home shows Your stage as a new musician sees it.
@@ -738,4 +794,36 @@ export async function getStage(): Promise<Stage | null> {
     hasSong: Boolean(clips || tracks),
     hasProject: Boolean(projects),
   };
+});
+
+/**
+ * The Messages badge's 1:1 half: chats where it's your turn (the other person wrote last, or a
+ * jam check-in is waiting on you), counted the same way as the inbox but without loading
+ * profiles, photos or previews. Sample chats never count for a signed-in musician; signed out
+ * (the demo) the unread samples do. Throws if a read fails, so the badge keeps its last number
+ * instead of dropping to zero.
+ */
+export async function yourTurnChats(): Promise<number> {
+  const viewer = await getViewer();
+  if (!viewer) return SAMPLE_THREADS().filter((t) => t.yourTurn).length;
+  const { data: conns, error } = await viewer.supabase
+    .from("connections")
+    .select("id, from_id, to_id, status")
+    .eq("status", "accepted")
+    .or(`from_id.eq.${viewer.id},to_id.eq.${viewer.id}`);
+  if (error) throw error;
+  const accepted = (conns ?? []) as Pick<ConnectionRow, "id" | "from_id" | "to_id">[];
+  if (!accepted.length) return 0;
+  const other = (c: (typeof accepted)[number]) => (c.from_id === viewer.id ? c.to_id : c.from_id);
+  const ids = accepted.map((c) => c.id);
+  const [visible, messages, checkins] = await Promise.all([
+    // The inbox only lists chats whose person you can still see; the badge matches it.
+    viewer.supabase.from("profiles").select("id").in("id", accepted.map(other)),
+    latestPerThread(viewer, ids),
+    pendingCheckins(viewer.supabase, ids, viewer.id),
+  ]);
+  if (visible.error) throw visible.error;
+  const seen = new Set(((visible.data ?? []) as { id: string }[]).map((r) => r.id));
+  const lastSender = new Map(messages.map((m) => [m.connection_id, m.sender_id]));
+  return accepted.filter((c) => seen.has(other(c)) && (checkins.has(c.id) || (lastSender.has(c.id) && lastSender.get(c.id) !== viewer.id))).length;
 }
