@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { PersonPhoto } from "@/components/person-photo";
 import { TimeAgo } from "@/components/time-ago";
 import { cx } from "@/components/ui";
+import { TabHeader } from "@/components/tab-header";
 import type { getThreads } from "@/lib/people";
 import type { MyBand } from "@/lib/band-hub";
 import { FadeImg } from "@/components/fade-image";
@@ -16,8 +17,10 @@ type Thread = Awaited<ReturnType<typeof getThreads>>["threads"][number];
 export function ThreadList({ threads, bands = [] }: { threads: Thread[]; bands?: MyBand[] }) {
   const path = usePathname();
   return (
-    <div className="pt-safe md:pt-5 px-5 md:px-3 pb-32 md:pb-4 flex flex-col gap-5 md:gap-3 md:h-full md:overflow-y-auto">
-      <h1 className="mt-3 md:mt-0 md:px-2 headline text-display md:text-title-lg">Messages</h1>
+    <>
+    <TabHeader title="Messages" />
+    <div className="pt-5 md:pt-5 px-5 md:px-3 pb-tabbar md:pb-4 flex flex-col gap-5 md:gap-3 md:h-full md:overflow-y-auto">
+      <h1 className="hidden md:block md:px-2 headline text-title-lg">Messages</h1>
       {bands.length > 0 && <BandThreads bands={bands} path={path} />}
       {threads.length === 0 ? (
         <div className="pt-16 md:pt-8 flex flex-col items-center gap-2 text-center">
@@ -69,6 +72,7 @@ export function ThreadList({ threads, bands = [] }: { threads: Thread[]; bands?:
         </>
       )}
     </div>
+    </>
   );
 }
 

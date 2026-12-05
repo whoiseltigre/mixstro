@@ -8,6 +8,7 @@ import { PersonPhoto } from "@/components/person-photo";
 import { SafetyMenu } from "@/components/safety-menu";
 import { Button, ButtonLink, VerifiedMark } from "@/components/ui";
 import { HeroBackButton, HeroUnderlay } from "@/components/hero";
+import { PageGlow } from "@/components/page-glow";
 import { getProjects } from "@/lib/projects-server";
 import { getProfileExtras } from "@/lib/profile-extras";
 import { HighlightList, OpenToChips } from "@/components/profile-extras";
@@ -57,6 +58,7 @@ export default async function Profile({ params }: { params: Promise<{ username: 
   return (
     <main className="pb-16 md:pt-6 md:max-w-[760px] md:mx-auto lg:max-w-none lg:mx-0 lg:grid lg:grid-cols-[minmax(340px,440px)_minmax(0,1fr)] lg:gap-x-12 lg:items-start">
       {/* Wide screens: the photo, who they are and Connect stay pinned on the left; their music scrolls on the right. */}
+      <PageGlow photo={m.photo} />
       <div className="lg:sticky lg:top-[96px]">
       <div className="relative h-[330px] md:h-[420px] lg:h-[460px] md:rounded-sheet md:overflow-hidden">
         <div data-hero={m.username} className="absolute inset-0 overflow-hidden md:rounded-sheet">

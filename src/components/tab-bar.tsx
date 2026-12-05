@@ -76,31 +76,22 @@ export function TabBar() {
   const [creating, setCreating] = useState(false);
   const unread = useUnread(path);
   const native = useNativeTabBar(path, creating, unread, () => setCreating(true));
-  if (native.on) {
-    // App build 2+: Create isn't a tab (it's an action), so a glass + floats above the bar on
-    // the tab screens that don't already have their own (the Board has "+ Post").
-    const plus = native.version >= 2 && native.barHeight > 0 && !creating && TABS.some((t) => t.href === path) && path !== "/board";
-    return (
-      <>
-        {plus && (
-          <button
-            type="button"
-            aria-label="Create"
-            aria-haspopup="dialog"
-            data-haptic="tap"
-            onClick={() => setCreating(true)}
-            style={{ bottom: native.barHeight + 14 }}
-            className="fixed z-20 right-4 size-14 rounded-full bg-tungsten text-ink flex items-center justify-center shadow-spotlight transition active:scale-90"
-          >
-            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true">
-              <path d="M12 5v14M5 12h14" />
-            </svg>
-          </button>
-        )}
-        <CreateSheet open={creating} onClose={() => setCreating(false)} />
-      </>
-    );
-  }
+  // Create opens from the glass + in each tab's top bar (components/tab-header.tsx), the way
+  // Apple Music keeps actions up top instead of a floating button over the content.
+  useEffect(() => {
+    const open = () => setCreating(true);
+    window.addEventListener("mx:create", open);
+    return () => window.removeEventListener("mx:create", open);
+  }, []);
+  // Scroll room under the page (pb-tabbar): the native bar plus a breath, so the last card and
+  // its button always clear it.
+  const clear = native.on && native.barHeight > 0 ? native.barHeight + 24 : 0;
+  useEffect(() => {
+    const root = document.documentElement.style;
+    if (clear) root.setProperty("--tabbar-clear", `${clear}px`);
+    else root.removeProperty("--tabbar-clear");
+  }, [clear]);
+  if (native.on) return <CreateSheet open={creating} onClose={() => setCreating(false)} />;
   if (FULL_SCREEN.test(path)) return null;
 
   // The pill moves the moment a tab is tapped, not when the next screen has loaded.

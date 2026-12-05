@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { PostCard } from "@/components/post-card";
+import { HeaderButton, PlusIcon, TabHeader } from "@/components/tab-header";
 import { getBoard, type BoardPost } from "@/lib/board";
 import { COLOR, GEL } from "@/lib/tokens";
 
@@ -25,20 +26,27 @@ export default async function Board() {
   const shelves = SHELVES.map((s, i) => ({ ...s, posts: sorted.filter((p) => shelfOf(p) === i) })).filter((s) => s.posts.length);
 
   return (
-    <main className="pt-safe md:pt-6 pb-32 md:pb-16 flex flex-col gap-7 md:gap-9">
-      <div className="mt-3 md:mt-0 px-5 md:px-0 flex items-end justify-between gap-4">
-        <div className="flex flex-col gap-1">
-          <span className="text-footnote md:text-callout font-medium text-smoke">{area}</span>
-          <h1 className="headline text-display md:text-display-lg">The Board</h1>
-        </div>
-        <Link
-          href="/board/new"
-          className="h-11 md:h-11 px-3.5 md:px-5 rounded-full bg-paper text-ink text-callout font-semibold flex items-center gap-1.5 hover:bg-paper/90 transition"
-        >
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
-          Post
-        </Link>
-      </div>
+    <main className="md:pt-6 pb-tabbar md:pb-16 flex flex-col gap-7 md:gap-9">
+      <TabHeader
+        title="Board"
+        actions={
+          <HeaderButton label="Post on the Board" href="/board/new">
+            <PlusIcon />
+          </HeaderButton>
+        }
+        desktop={
+          <div className="flex items-end justify-between gap-4">
+            <div className="flex flex-col gap-1">
+              <span className="text-callout font-medium text-smoke">{area}</span>
+              <h1 className="headline text-display-lg">The Board</h1>
+            </div>
+            <Link href="/board/new" className="h-11 px-5 rounded-full bg-paper text-ink text-callout font-semibold flex items-center gap-1.5 hover:bg-paper/90 transition">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+              Post
+            </Link>
+          </div>
+        }
+      />
 
       {shelves.length === 0 && (
         <section className="mx-5 md:mx-0 rounded-panel bg-stage p-6 md:p-8 flex flex-col gap-3 items-start" style={{ background: "radial-gradient(120% 140% at 0% 0%, rgb(255 178 69 / 0.18), transparent 60%), var(--color-stage)" }}>
