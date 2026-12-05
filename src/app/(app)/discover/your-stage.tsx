@@ -3,26 +3,19 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { SharePage, hasSharedPage } from "@/components/share-page";
-import { ChevronRight, Wordmark, buttonClass, cx } from "@/components/ui";
+import { ChevronRight, buttonClass, cx } from "@/components/ui";
 import type { Stage } from "@/lib/people";
 import { useDraft } from "@/lib/onboarding";
 import { profileComplete } from "@/lib/rating";
 
 /**
- * The top of Home, laid out the way the best iPhone apps do it: a slim bar with the Mixstro
- * wordmark, search and your photo (it turns to frosted glass once the page scrolls under it),
- * then today's date over a greeting, like the App Store's Today tab.
+ * The top of Home on phones, the way LinkedIn, Airbnb and Spotify open: your photo and a search
+ * field, no big title. It turns to frosted glass once the page scrolls under it.
  */
 export function HomeHeader() {
   const { draft } = useDraft();
-  const [part, setPart] = useState("Hey");
-  const [date, setDate] = useState("");
   const [scrolled, setScrolled] = useState(false);
   useEffect(() => {
-    const now = new Date();
-    const h = now.getHours();
-    setPart(h < 5 ? "Hey" : h < 12 ? "Morning" : h < 17 ? "Afternoon" : "Evening");
-    setDate(now.toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" }));
     const onScroll = () => setScrolled(window.scrollY > 6);
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
@@ -33,53 +26,61 @@ export function HomeHeader() {
       <header
         data-own-bar=""
         className={cx(
-          "md:hidden sticky top-0 z-30 pt-safe-bar transition-[background-color,border-color,backdrop-filter] duration-(--duration-base) ease-standard border-b",
+          "md:hidden sticky top-0 z-30 -mb-3 pt-safe-bar transition-[background-color,border-color] duration-(--duration-base) ease-standard border-b",
           scrolled ? "bar-glass border-paper/8" : "border-transparent",
         )}
       >
-        <div className="h-13 px-5 flex items-center justify-between gap-3">
-          <Link href="/discover" aria-label="Mixstro, Home" className="text-paper">
-            <Wordmark size={22} />
-          </Link>
-          <div className="flex items-center gap-2.5">
-            <Link
-              href="/search"
-              aria-label="Search musicians"
-              className="hit-slop relative glass size-10 rounded-full flex items-center justify-center"
-            >
-              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" aria-hidden="true">
-                <circle cx="11" cy="11" r="6.5" />
-                <path d="M16 16l4.5 4.5" />
+        <h1 className="sr-only">Home</h1>
+        <div className="h-15 px-5 flex items-center gap-3">
+          <Link
+            href="/me"
+            aria-label="Your profile"
+            className="hit-slop relative size-10 shrink-0 rounded-full overflow-hidden bg-riser border border-paper/12 flex items-center justify-center text-callout font-semibold"
+          >
+            {draft.avatarUrl ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={draft.avatarUrl} alt="" referrerPolicy="no-referrer" className="size-full object-cover" />
+            ) : draft.firstName ? (
+              draft.firstName[0].toUpperCase()
+            ) : (
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
+                <circle cx="12" cy="9.5" r="3.5" />
+                <path d="M5.5 19c1.3-2.8 3.7-4.2 6.5-4.2s5.2 1.4 6.5 4.2" />
               </svg>
-            </Link>
-            <Link
-              href="/me"
-              aria-label="Your profile"
-              className="hit-slop relative size-10 rounded-full overflow-hidden bg-riser border border-paper/12 flex items-center justify-center text-callout font-semibold"
-            >
-              {draft.avatarUrl ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src={draft.avatarUrl} alt="" referrerPolicy="no-referrer" className="size-full object-cover" />
-              ) : draft.firstName ? (
-                draft.firstName[0].toUpperCase()
-              ) : (
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
-                  <circle cx="12" cy="9.5" r="3.5" />
-                  <path d="M5.5 19c1.3-2.8 3.7-4.2 6.5-4.2s5.2 1.4 6.5 4.2" />
-                </svg>
-              )}
-            </Link>
-          </div>
+            )}
+          </Link>
+          <Link
+            href="/search"
+            className="press flex-1 h-11 px-4 rounded-full glass flex items-center gap-2.5 text-callout text-smoke"
+          >
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" aria-hidden="true" className="text-paper shrink-0">
+              <circle cx="11" cy="11" r="6.5" />
+              <path d="M16 16l4.5 4.5" />
+            </svg>
+            <span className="truncate">Search musicians, bands, gigs</span>
+          </Link>
         </div>
       </header>
-      <div className="relative -mt-5 md:mt-0 px-5 md:px-0 flex flex-col gap-1">
-        <span className="md:hidden h-4 text-caption font-semibold tracking-[0.08em] uppercase text-smoke">{date}</span>
-        <h1 className="headline text-title-lg md:text-display-lg truncate">
-          {part}
-          {draft.firstName ? `, ${draft.firstName}` : ""}
-        </h1>
+      <div className="hidden md:block">
+        <HomeGreeting />
       </div>
     </>
+  );
+}
+
+/** Tablet and desktop keep "Evening, Sundy" (the top bar there already carries the logo and search). */
+function HomeGreeting() {
+  const { draft } = useDraft();
+  const [part, setPart] = useState("Hey");
+  useEffect(() => {
+    const h = new Date().getHours();
+    setPart(h < 5 ? "Hey" : h < 12 ? "Morning" : h < 17 ? "Afternoon" : "Evening");
+  }, []);
+  return (
+    <h1 className="headline text-display-lg truncate">
+      {part}
+      {draft.firstName ? `, ${draft.firstName}` : ""}
+    </h1>
   );
 }
 
