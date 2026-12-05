@@ -168,15 +168,14 @@ export function LiveChat({
   useEffect(() => {
     const supabase = createClient();
     if (!supabase) return;
-    let joined = false;
     const channel = supabase
       .channel(`messages:${connectionId}`)
       .on("postgres_changes", { event: "INSERT", schema: "public", table: "messages", filter: `connection_id=eq.${connectionId}` }, () => void catchUp())
       .on("postgres_changes", { event: "*", schema: "public", table: "jams", filter: `connection_id=eq.${connectionId}` }, () => router.refresh())
       .subscribe((status) => {
-        // After a dropped connection, catch up on anything sent while we were away.
-        if (status === "SUBSCRIBED" && joined) void catchUp();
-        if (status === "SUBSCRIBED") joined = true;
+        // Once listening (first time or after a dropped connection), fetch anything sent since the
+        // page was drawn: a message can land between the server render and the subscription.
+        if (status === "SUBSCRIBED") void catchUp();
       });
     // Back after a long time away (voice links expire, jams may have changed): reload in full.
     let hiddenAt = 0;
