@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { PersonPhoto } from "@/components/person-photo";
 import { TimeAgo } from "@/components/time-ago";
 import { BackButton } from "@/components/ui";
+import { PageGlow } from "@/components/page-glow";
 import { SafetyMenu } from "@/components/safety-menu";
 import { getPost, type BoardPost } from "@/lib/board";
 import type { Musician } from "@/lib/mock";
@@ -27,9 +28,10 @@ export default async function PostPage({ params, searchParams }: { params: Promi
 
   return (
     <main className="pt-safe md:pt-6 px-5 md:px-0 pb-32 md:pb-16 flex flex-col gap-6 md:max-w-[680px] md:mx-auto">
+      <PageGlow color={KIND_COLOR[post.kind] ?? COLOR.tungsten} />
       <div className="mt-2 flex items-center gap-2.5">
         <BackButton href="/board" />
-        <span className="flex-1 text-callout text-smoke">The Board</span>
+        <span className="flex-1" />
         {view.kind === "theirs" && <SafetyMenu username={post.author.username} name={post.author.name} about={{ label: "this post", ref: `board post ${post.id}` }} />}
       </div>
 

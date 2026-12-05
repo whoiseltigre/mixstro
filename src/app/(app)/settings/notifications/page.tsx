@@ -13,9 +13,9 @@ export default function NotificationSettings() {
 
   return (
     <main className="pt-safe md:pt-6 px-5 md:px-0 pb-32 md:pb-16 flex flex-col gap-6 md:max-w-[680px] md:mx-auto">
-      <header className="mt-3 flex items-center gap-3">
+      <header className="mt-2 flex flex-col items-start gap-4">
         <BackButton href="/settings" />
-        <h1 className="headline text-title-lg">Notifications</h1>
+        <h1 className="headline text-display">Notifications</h1>
       </header>
       <p className="text-callout text-smoke text-pretty -mt-2">Pick what reaches you and how. You can change this any time.</p>
       <ThisDevice />

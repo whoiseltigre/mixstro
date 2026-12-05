@@ -45,9 +45,9 @@ export default function HighlightsEditor() {
 
   return (
     <main className="pt-safe md:pt-6 px-5 md:px-0 pb-32 md:pb-16 flex flex-col gap-6 md:max-w-[680px] md:mx-auto">
-      <header className="mt-3 flex items-center gap-3">
+      <header className="mt-2 flex flex-col items-start gap-4">
         <BackButton href="/me" />
-        <h1 className="headline text-title-lg">Highlights</h1>
+        <h1 className="headline text-display">Highlights</h1>
       </header>
       <p className="text-callout text-smoke text-pretty -mt-2">
         The moments you&apos;d want someone to know first: a release, a show you&apos;re proud of, press, an award. Up to {HIGHLIGHTS_MAX}.

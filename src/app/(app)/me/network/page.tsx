@@ -12,9 +12,9 @@ export default async function NetworkPage() {
   const { connections, suggestions } = await getNetwork();
   return (
     <main className="pt-safe md:pt-6 px-5 md:px-0 pb-32 md:pb-16 flex flex-col gap-7 md:max-w-[760px] md:mx-auto">
-      <header className="mt-3 flex items-center gap-3">
+      <header className="mt-2 flex flex-col items-start gap-4">
         <BackButton href="/me" />
-        <h1 className="headline text-title-lg">Your network</h1>
+        <h1 className="headline text-display">Your network</h1>
       </header>
 
       {suggestions.length > 0 && (

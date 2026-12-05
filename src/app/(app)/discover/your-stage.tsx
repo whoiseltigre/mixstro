@@ -3,81 +3,24 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { SharePage, hasSharedPage } from "@/components/share-page";
-import { ChevronRight, buttonClass, cx } from "@/components/ui";
+import { CreateButton, NativeOnly, TabHeader } from "@/components/tab-header";
+import { ChevronRight, buttonClass } from "@/components/ui";
 import type { Stage } from "@/lib/people";
 import { useDraft } from "@/lib/onboarding";
 import { profileComplete } from "@/lib/rating";
 
-/**
- * The top of Home on phones, laid out like Apple Music: a large "Home" title with your photo
- * beside it. Once the title scrolls away, a frosted bar takes over with a small centered "Home"
- * and your photo, the way an iPhone large-title screen collapses.
- */
+/** The top of Home: the "Home" title and your photo, like Apple Music (components/tab-header.tsx). */
 export function HomeHeader() {
-  const { draft } = useDraft();
-  const [collapsed, setCollapsed] = useState(false);
-  useEffect(() => {
-    const onScroll = () => setCollapsed(window.scrollY > 44);
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
-  const fade = cx("transition-opacity duration-(--duration-quick) ease-standard", collapsed ? "opacity-100" : "opacity-0");
   return (
-    <>
-      <div
-        data-own-bar=""
-        aria-hidden={!collapsed}
-        className={cx(
-          "md:hidden sticky top-0 z-30 -mb-11 pt-safe-bar border-b transition-[background-color,border-color] duration-(--duration-base) ease-standard",
-          collapsed ? "bar-glass border-paper/8" : "border-transparent pointer-events-none",
-        )}
-      >
-        <div className="relative h-11 px-5 flex items-center justify-end">
-          <span className={cx("absolute inset-x-0 text-center text-body-lg font-semibold", fade)}>Home</span>
-          <span className={fade}>
-            <ProfileButton draft={draft} size="sm" tabIndex={collapsed ? 0 : -1} />
-          </span>
-        </div>
-      </div>
-      <div className="md:hidden mt-1 px-5 -mb-2">
-        <div className="h-13 flex items-center justify-between gap-4">
-          <h1 className={cx("headline text-display truncate transition-opacity duration-(--duration-quick) ease-standard", collapsed && "opacity-0")}>Home</h1>
-          <span className={cx("transition-opacity duration-(--duration-quick) ease-standard", collapsed && "opacity-0")}>
-            <ProfileButton draft={draft} size="md" tabIndex={collapsed ? -1 : 0} />
-          </span>
-        </div>
-      </div>
-      <div className="hidden md:block">
-        <HomeGreeting />
-      </div>
-    </>
-  );
-}
-
-function ProfileButton({ draft, size, tabIndex }: { draft: { avatarUrl?: string; firstName: string }; size: "sm" | "md"; tabIndex?: number }) {
-  return (
-    <Link
-      href="/me"
-      aria-label="Your profile"
-      tabIndex={tabIndex}
-      className={cx(
-        "hit-slop relative shrink-0 rounded-full overflow-hidden bg-riser border border-paper/12 flex items-center justify-center font-semibold",
-        size === "md" ? "size-10 text-callout" : "size-8 text-footnote",
-      )}
-    >
-      {draft.avatarUrl ? (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img src={draft.avatarUrl} alt="" referrerPolicy="no-referrer" className="size-full object-cover" />
-      ) : draft.firstName ? (
-        draft.firstName[0].toUpperCase()
-      ) : (
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
-          <circle cx="12" cy="9.5" r="3.5" />
-          <path d="M5.5 19c1.3-2.8 3.7-4.2 6.5-4.2s5.2 1.4 6.5 4.2" />
-        </svg>
-      )}
-    </Link>
+    <TabHeader
+      title="Home"
+      actions={
+        <NativeOnly>
+          <CreateButton />
+        </NativeOnly>
+      }
+      desktop={<HomeGreeting />}
+    />
   );
 }
 

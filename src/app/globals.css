@@ -117,13 +117,18 @@ body {
  * --glow is set per area (components/top-bar.tsx); --gel-strength turns every glow up or down at once.
  */
 .area-glow {
-  background: radial-gradient(120% 80% at 50% 0%, color-mix(in srgb, var(--glow) calc(34% * var(--gel-strength)), transparent), transparent 72%);
+  background: radial-gradient(120% 80% at 50% 0%, color-mix(in srgb, var(--page-glow, var(--glow)) calc(34% * var(--gel-strength)), transparent), transparent 72%);
   transition: background var(--duration-slow) ease-out;
 }
 @media (min-width: 768px) {
   .area-glow {
-    background: radial-gradient(45% 60% at 50% 0%, color-mix(in srgb, var(--glow) calc(26% * var(--gel-strength)), transparent), transparent);
+    background: radial-gradient(45% 60% at 50% 0%, color-mix(in srgb, var(--page-glow, var(--glow)) calc(26% * var(--gel-strength)), transparent), transparent);
   }
+}
+
+/* A page lit by its own content (components/page-glow.tsx): the photo's color pools down from the top. */
+.page-tone {
+  background: radial-gradient(140% 75% at 50% 0%, color-mix(in oklab, var(--page-glow) calc(30% * var(--gel-strength)), transparent), transparent 78%);
 }
 
 @utility hscroll {
@@ -404,6 +409,14 @@ html[data-native] body::after {
    scrolls under it, so the top of the screen is open like Apple's own apps. */
 html[data-native]:has([data-own-bar]) body::after {
   display: none;
+}
+
+/* Bits that only make sense inside the app (components/tab-header.tsx NativeOnly). */
+.native-only {
+  display: none;
+}
+html[data-native] .native-only {
+  display: contents;
 }
 
 /* iPhone app only: touch behaves like an app, not a web page. No gray flash on tap, no
