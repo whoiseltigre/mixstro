@@ -103,6 +103,7 @@ export default function Me() {
 
       <div className="flex flex-col gap-7 md:gap-9 min-w-0">
         <BandInvites />
+        {projects.ready && [hasClips, projects.projects.length > 0, draft.influences.length > 0].filter((x) => !x).length >= 2 && <BuildCard />}
         {projects.ready && <MyBands projects={projects.projects} />}
         {extras.ready && <OpenToPicker selected={extras.openTo} onToggle={extras.toggleOpenTo} />}
 
@@ -185,6 +186,27 @@ function EditDot({ href, label, className = "" }: { href: string; label: string;
   return (
     <Link href={href} aria-label={label} className={`glass size-11 rounded-full flex items-center justify-center shrink-0 ${className}`}>
       <PencilIcon />
+    </Link>
+  );
+}
+
+/** The one-step way to fill several gaps at once (see /me/build). Shown while two or more parts are empty. */
+function BuildCard() {
+  return (
+    <Link href="/me/build" className="press-card relative overflow-hidden flex items-center gap-3.5 p-4 rounded-card-lg bg-stage border border-paper/8 transition hover:border-paper/40">
+      <span aria-hidden="true" className="absolute -left-10 -top-10 size-36 rounded-full bg-gel-pink/15 blur-2xl" />
+      <span className="relative size-12 rounded-field bg-gel-pink/15 text-gel-pink flex items-center justify-center shrink-0">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1" />
+        </svg>
+      </span>
+      <span className="relative flex-1 flex flex-col gap-0.5 min-w-0">
+        <span className="text-callout font-semibold">Fill your profile in one step</span>
+        <span className="text-footnote text-smoke text-pretty">Paste one link, like your YouTube or Linktree, or just talk for a minute. We&apos;ll add your songs, bands and influences.</span>
+      </span>
+      <span className="relative size-8 rounded-full bg-paper text-ink flex items-center justify-center shrink-0" aria-hidden="true">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M9 6l6 6-6 6" /></svg>
+      </span>
     </Link>
   );
 }
