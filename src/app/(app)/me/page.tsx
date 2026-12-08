@@ -202,7 +202,7 @@ function BuildCard() {
       </span>
       <span className="relative flex-1 flex flex-col gap-0.5 min-w-0">
         <span className="text-callout font-semibold">Fill your profile in one step</span>
-        <span className="text-footnote text-smoke text-pretty">Paste one link, like your YouTube or Linktree. We&apos;ll add your songs, bands and influences.</span>
+        <span className="text-footnote text-smoke text-pretty">Paste one link, like your YouTube or Spotify. We&apos;ll add your songs, bands and influences.</span>
       </span>
       <span className="relative size-8 rounded-full bg-paper text-ink flex items-center justify-center shrink-0" aria-hidden="true">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M9 6l6 6-6 6" /></svg>
