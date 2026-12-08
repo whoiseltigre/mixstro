@@ -169,6 +169,11 @@ export default function Done() {
             </Button>
           )
         )}
+        {state === "saved" && !draft.clips.some((c) => c.kind === "clip") && (
+          <ButtonLink variant="glass" href="/me/build" reload>
+            Add your songs and bands in one step
+          </ButtonLink>
+        )}
         {state === "saved" && (
           <Button variant="glass" onClick={goHome}>
             Go to Home

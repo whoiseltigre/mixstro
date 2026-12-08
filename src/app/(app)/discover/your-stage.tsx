@@ -190,6 +190,22 @@ export function YourStage({ stage }: { stage: Stage }) {
 
       {expanded && (
         <ul id="your-stage-steps" className="border-t border-paper/8 flex flex-col">
+          {open.filter((s) => s.href).length >= 2 && (
+            <li className="border-b border-paper/8">
+              <Link href="/me/build" className="w-full flex items-center gap-3 px-3 py-3 transition hover:bg-paper/5">
+                <span className="size-10 rounded-field bg-gel-pink/15 text-gel-pink flex items-center justify-center shrink-0">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1" />
+                  </svg>
+                </span>
+                <span className="flex-1 flex flex-col gap-0.5 text-left min-w-0">
+                  <span className="text-callout font-semibold">Do it all in one step</span>
+                  <span className="text-footnote leading-snug text-smoke text-pretty">Paste one link and we fill in the rest.</span>
+                </span>
+                <ChevronRight />
+              </Link>
+            </li>
+          )}
           {open.map((s) => {
             const inner = (
               <>
