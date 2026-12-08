@@ -507,6 +507,65 @@ export async function notifyBandInvite(fromId: string, toId: string, token: stri
   });
 }
 
+/** Someone opened the band link and asked to join: tell the band's current members. Once per person. */
+export async function notifyBandRequest(askerId: string, token: string) {
+  if (!emailEnabled()) return;
+  const db = adminClient()!;
+  const { data: inv } = await db.from("band_invites").select("band_id, bands(name)").eq("token", token).maybeSingle<{ band_id: number; bands: { name: string } | null }>();
+  const band = inv?.bands?.name;
+  if (!inv || !band) return;
+  const [{ data: members }, map] = await Promise.all([
+    db.from("band_members").select("profile_id, projects(end_year)").eq("band_id", inv.band_id),
+    people([askerId]),
+  ]);
+  const asker = map.get(askerId);
+  if (!asker) return;
+  const current = ((members ?? []) as unknown as { profile_id: string; projects: { end_year: number | null } | null }[]).filter((m) => m.projects?.end_year === null && m.profile_id !== askerId);
+  await Promise.all(
+    current.map((m) =>
+      notify(m.profile_id, {
+        type: "connect",
+        ref: `bandask:${inv.band_id}:${askerId}`,
+        throttleMinutes: 60 * 24 * 30,
+        subject: `${asker.first_name} wants to join ${band}`,
+        preheader: "They opened your band link. Let them in with one tap.",
+        blocks: [
+          who(asker),
+          { kind: "headline", text: `${asker.first_name} wants to join ${band}` },
+          { kind: "text", text: "They opened your band link. Once a bandmate says yes, they're on the page and in the band chat." },
+        ],
+        cta: { label: "Answer", path: `/bands/${inv.band_id}` },
+      }),
+    ),
+  );
+}
+
+/** A bandmate let you in. */
+export async function notifyBandApproved(bandId: number, requestId: number, byId: string) {
+  if (!emailEnabled()) return;
+  const db = adminClient()!;
+  const [{ data: req }, { data: band }, map] = await Promise.all([
+    db.from("band_join_requests").select("profile_id, status").eq("id", requestId).eq("band_id", bandId).maybeSingle<{ profile_id: string; status: string }>(),
+    db.from("bands").select("name").eq("id", bandId).maybeSingle<{ name: string }>(),
+    people([byId]),
+  ]);
+  const by = map.get(byId);
+  if (!req || req.status !== "approved" || !band || !by) return;
+  await notify(req.profile_id, {
+    type: "connect",
+    ref: `bandin:${bandId}`,
+    throttleMinutes: 60 * 24 * 30,
+    subject: `You're in ${band.name}`,
+    preheader: `${by.first_name} confirmed your spot.`,
+    blocks: [
+      { kind: "band", name: band.name, line: "Your band" },
+      { kind: "headline", text: `You're in ${band.name}` },
+      { kind: "text", text: `${by.first_name} confirmed your spot. The band is on your profile now, and you're in the band chat.` },
+    ],
+    cta: { label: "Open the band", path: `/bands/${bandId}` },
+  });
+}
+
 /* ---------- Reminders (sent by the scheduled job, src/lib/reminders.ts) ---------- */
 
 /** #4 Your turn: their message has waited 48 hours for an answer. Once per message. */

@@ -102,7 +102,11 @@ export type BandHub = {
   /** Upcoming rehearsals, soonest first. Undefined before the database has them. */
   rehearsals?: Rehearsal[];
   setlists?: Setlist[];
+  /** People who opened the band link and are waiting for a bandmate's OK. */
+  requests: JoinRequest[];
 };
+
+export type JoinRequest = { id: number; username: string; name: string; photo: string | null; instrument: string; role?: string };
 
 const DEMO_REHEARSALS = (): Rehearsal[] => {
   const next = new Date();
@@ -164,17 +168,21 @@ export async function getBandHub(id: string): Promise<BandHub | null> {
       demo: true,
       rehearsals: DEMO_REHEARSALS(),
       setlists: DEMO_SETLISTS,
+      requests: [{ id: 1, username: "jonah", name: "Jonah", photo: "/photos/acoustic-amber.jpg", instrument: "Guitar", role: "Rhythm guitar" }],
     };
   }
   const band = await getBandPage(id);
   if (!band || !band.isMember) return null;
   const n = Number(id);
-  const [{ data: mine }, { data: bills }, myBands, habit] = await Promise.all([
+  const [{ data: mine }, { data: bills }, myBands, habit, { data: asks }] = await Promise.all([
     viewer.supabase.from("band_members").select("project_id").eq("band_id", n).eq("profile_id", viewer.id).maybeSingle<{ project_id: number }>(),
     viewer.supabase.rpc("band_bills_to_confirm", { p_band: n }),
     getMyBands(),
     bandHabit(viewer, n),
+    // Empty before the database has band links (the call errors and data is null).
+    viewer.supabase.rpc("band_requests", { p_band: n }),
   ]);
+  type Ask = { id: number; username: string; first_name: string; avatar_url: string | null; instrument: string | null; role: string | null };
   type Bill = { show_id: number; from_band: number; from_name: string; show_date: string; venue: string };
   return {
     band,
@@ -182,6 +190,7 @@ export async function getBandHub(id: string): Promise<BandHub | null> {
     bills: ((bills ?? []) as Bill[]).map((b) => ({ showId: String(b.show_id), fromBand: String(b.from_band), fromName: b.from_name, date: b.show_date, venue: b.venue })),
     chat: myBands.find((b) => b.id === id) ?? null,
     demo: false,
+    requests: (Array.isArray(asks) ? (asks as Ask[]) : []).map((r) => ({ id: r.id, username: r.username, name: r.first_name, photo: r.avatar_url, instrument: r.instrument ?? "Musician", role: r.role ?? undefined })),
     ...habit,
   };
 }
