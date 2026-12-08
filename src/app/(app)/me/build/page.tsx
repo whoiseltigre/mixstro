@@ -24,7 +24,7 @@ import { useMyProjects } from "@/lib/projects-store";
 
 const CLIPS_MAX = 6;
 const INFLUENCES_MAX = 10;
-const PLATFORMS = ["YouTube", "SoundCloud", "Bandcamp", "Spotify", "Apple Music", "Linktree"];
+const PLATFORMS = ["YouTube", "SoundCloud", "Bandcamp", "Spotify", "Apple Music"];
 
 type Stage = "find" | "review" | "saving" | "done";
 type Kept = { photo: boolean; songs: Set<string>; acts: Set<string>; influences: Set<string>; highlight: boolean };
@@ -115,7 +115,12 @@ export default function BuildProfile() {
       const res = await fetch(`/api/profile/find?q=${encodeURIComponent(term)}`);
       if (res.status === 429) throw new Error("busy");
       const body = (await res.json()) as { profile: FoundProfile | null };
-      if (!body.profile) setError("We couldn't find you from that. Try another link, like your YouTube channel or Linktree, or type the name you release under.");
+      if (!body.profile)
+        setError(
+          /linktr\.ee/i.test(term)
+            ? "We can't read Linktree pages yet. Paste one of the links on it instead, like your YouTube or Spotify."
+            : "We couldn't find you from that. Try another link, like your YouTube channel or Spotify, or type the name you release under.",
+        );
       else {
         setFound(body.profile);
         setSimilar([]);
@@ -367,7 +372,7 @@ export default function BuildProfile() {
           autoCapitalize="none"
           autoCorrect="off"
           enterKeyHint="search"
-          placeholder="Your YouTube, Linktree or artist name"
+          placeholder="Your YouTube, Spotify or artist name"
           className="field h-[52px] px-4 text-body"
         />
         <div className="flex flex-wrap gap-1.5" aria-label="Links that work">
