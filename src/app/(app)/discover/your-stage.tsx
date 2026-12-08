@@ -200,7 +200,7 @@ export function YourStage({ stage }: { stage: Stage }) {
                 </span>
                 <span className="flex-1 flex flex-col gap-0.5 text-left min-w-0">
                   <span className="text-callout font-semibold">Do it all in one step</span>
-                  <span className="text-footnote leading-snug text-smoke text-pretty">Paste one link or talk for a minute, and we fill in the rest.</span>
+                  <span className="text-footnote leading-snug text-smoke text-pretty">Paste one link and we fill in the rest.</span>
                 </span>
                 <ChevronRight />
               </Link>

@@ -15,10 +15,9 @@ import { parseClip } from "@/lib/clips";
 import type { FoundProfile, FoundSong } from "@/lib/profile-finder";
 import { TRACKS_MAX, thisYear, type Track } from "@/lib/projects";
 import { useMyProjects } from "@/lib/projects-store";
-import { TalkProfile, type Heard } from "./talk";
 
 /**
- * "Build my profile": paste one link (or type your name, or talk for a minute) and the whole
+ * "Build my profile": paste one link (or type your name) and the whole
  * profile comes back filled in: photo, songs, bands with years, influences and a highlight. One
  * review screen to keep or drop each part, then it all saves at once. See lib/profile-finder.ts.
  */
@@ -27,7 +26,7 @@ const CLIPS_MAX = 6;
 const INFLUENCES_MAX = 10;
 const PLATFORMS = ["YouTube", "SoundCloud", "Bandcamp", "Spotify", "Apple Music", "Linktree"];
 
-type Stage = "find" | "talk" | "review" | "saving" | "done";
+type Stage = "find" | "review" | "saving" | "done";
 type Kept = { photo: boolean; songs: Set<string>; acts: Set<string>; influences: Set<string>; highlight: boolean };
 
 export default function BuildProfile() {
@@ -39,7 +38,6 @@ export default function BuildProfile() {
   const [looking, setLooking] = useState(false);
   const [error, setError] = useState<string>();
   const [found, setFound] = useState<FoundProfile | null>(null);
-  const [heard, setHeard] = useState<Heard | null>(null);
   const [acts, setActs] = useState<JourneyAct[]>([]);
   const [actsDone, setActsDone] = useState(false);
   const [similar, setSimilar] = useState<Artist[]>([]);
@@ -50,7 +48,7 @@ export default function BuildProfile() {
   useEffect(() => setOrigin(window.location.origin), []);
   useEffect(() => () => journeyCtrl.current?.abort(), []);
 
-  const name = found?.name ?? heard?.name ?? "";
+  const name = found?.name ?? "";
   const haveClips = draft.clips.filter((c) => c.kind === "clip");
   const haveClipIds = useMemo(() => new Set(haveClips.map((c) => parseClip(c.value)?.id)), [haveClips]);
   const haveProjects = useMemo(() => new Set(projects.projects.map((p) => p.name.trim().toLowerCase())), [projects.projects]);
@@ -137,17 +135,6 @@ export default function BuildProfile() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [found]);
 
-  function fromTalk(h: Heard) {
-    setHeard(h);
-    setFound(null);
-    setSimilar(h.influences);
-    setKept((k) => ({ ...k, photo: false, songs: new Set(), influences: new Set(h.influences.map((a) => a.id)) }));
-    const bands: JourneyAct[] = h.bands.map((b) => ({ name: b.name, relation: "band", role: b.role, startYear: b.startYear, endYear: b.endYear, releases: [] }));
-    // If they named the name they release under, look it up like a pasted link would.
-    lookAround(h.name ?? "", bands);
-    setStage("review");
-  }
-
   const toggle = (key: keyof Omit<Kept, "photo" | "highlight">, id: string) =>
     setKept((k) => {
       const next = new Set(k[key]);
@@ -162,8 +149,7 @@ export default function BuildProfile() {
   const pickedInfluences = influences.filter((a) => kept.influences.has(a.id));
   const keepPhoto = kept.photo && Boolean(found?.photo);
   const keepHighlight = kept.highlight && Boolean(highlight);
-  const keepInstruments = Boolean(heard?.instruments.length) && !draft.instruments.length;
-  const total = (keepPhoto ? 1 : 0) + Math.min(pickedSongs.length, room) + pickedActs.length + pickedInfluences.length + (keepHighlight ? 1 : 0) + (keepInstruments ? 1 : 0);
+  const total = (keepPhoto ? 1 : 0) + Math.min(pickedSongs.length, room) + pickedActs.length + pickedInfluences.length + (keepHighlight ? 1 : 0);
 
   async function publish() {
     setStage("saving");
@@ -189,9 +175,8 @@ export default function BuildProfile() {
 
     const clips = [...draft.clips, ...pickedSongs.slice(0, room).map((s) => ({ kind: "clip" as const, value: parseClip(s.url)?.url ?? s.url }))];
     const nextInfluences = [...draft.influences, ...pickedInfluences].slice(0, INFLUENCES_MAX);
-    const instruments = keepInstruments ? heard!.instruments : draft.instruments;
-    const next = { ...draft, avatarUrl, clips, influences: nextInfluences, instruments, mainInstrument: draft.mainInstrument ?? instruments[0] };
-    const changedProfile = clips.length !== draft.clips.length || nextInfluences.length !== draft.influences.length || keepInstruments;
+    const next = { ...draft, avatarUrl, clips, influences: nextInfluences };
+    const changedProfile = clips.length !== draft.clips.length || nextInfluences.length !== draft.influences.length;
     if (changedProfile) {
       const r = await saveProfile(next);
       if (r.error) {
@@ -199,8 +184,8 @@ export default function BuildProfile() {
         setStage("review");
         return;
       }
-      update({ avatarUrl, clips, influences: nextInfluences, instruments, mainInstrument: next.mainInstrument });
-      saved += clips.length - draft.clips.length + (nextInfluences.length - draft.influences.length) + (keepInstruments ? 1 : 0);
+      update({ avatarUrl, clips, influences: nextInfluences });
+      saved += clips.length - draft.clips.length + (nextInfluences.length - draft.influences.length);
     } else if (avatarUrl !== draft.avatarUrl) update({ avatarUrl });
 
     for (const act of pickedActs) {
@@ -229,7 +214,6 @@ export default function BuildProfile() {
 
   if (!ready) return null;
 
-  if (stage === "talk") return <TalkProfile onBack={() => setStage("find")} onHeard={fromTalk} />;
 
   if (stage === "done") {
     const url = `${origin}/@${draft.username}`;
@@ -261,7 +245,7 @@ export default function BuildProfile() {
     return (
       <main className="pt-safe md:pt-6 px-5 md:px-0 pb-44 md:pb-24 flex flex-col gap-5 md:max-w-[560px] md:mx-auto">
         <div className="mt-2 flex flex-col gap-5">
-          <BackButton onClick={() => setStage(heard && !found ? "talk" : "find")} />
+          <BackButton onClick={() => setStage("find")} />
           <div className="flex flex-col gap-2">
             <h1 className="headline text-display">Here&apos;s your profile. Keep what&apos;s right.</h1>
             <p className="text-callout text-smoke leading-snug">Everything below is filled in for you. Untick anything that isn&apos;t you, then save it all at once.</p>
@@ -273,12 +257,6 @@ export default function BuildProfile() {
             <Cover src={found.photo} size={72} round />
           </Section>
         )}
-
-        {keepInstruments && heard ? (
-          <Section title="What you play" on>
-            <p className="text-callout">{heard.instruments.join(", ")}</p>
-          </Section>
-        ) : null}
 
         {songs.length > 0 && (
           <Section title={`Songs and videos · ${pickedSongs.length}`} note={tooMany ? `Your profile shows up to ${CLIPS_MAX}. We'll add the first ${room}.` : room === 0 ? `Your profile already has ${CLIPS_MAX}. Remove one to add more.` : undefined}>
@@ -316,7 +294,7 @@ export default function BuildProfile() {
         </Section>
 
         {influences.length > 0 && (
-          <Section title={`Influences · ${pickedInfluences.length}`} note={heard ? "From what you said" : `Artists who sound like ${name}`}>
+          <Section title={`Influences · ${pickedInfluences.length}`} note={`Artists who sound like ${name}`}>
             <div className="flex flex-wrap gap-2">
               {influences.map((a) => {
                 const on = kept.influences.has(a.id);
@@ -450,23 +428,6 @@ export default function BuildProfile() {
 
       {!found && !looking && (
         <div className="flex flex-col gap-3 pt-2">
-          <div className="flex items-center gap-3 text-caption text-smoke/70" aria-hidden="true">
-            <span className="flex-1 h-px bg-paper/10" />
-            or
-            <span className="flex-1 h-px bg-paper/10" />
-          </div>
-          <button type="button" onClick={() => setStage("talk")} className="press-card flex items-center gap-3.5 p-4 rounded-card-lg border border-dashed border-paper/25 text-left transition hover:border-paper/50">
-            <span className="size-12 rounded-field flex items-center justify-center shrink-0 bg-gel-pink/15 text-gel-pink">
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                <rect x="9" y="3" width="6" height="11" rx="3" />
-                <path d="M5 11a7 7 0 0014 0M12 18v3" />
-              </svg>
-            </span>
-            <span className="flex-1 flex flex-col gap-0.5">
-              <span className="text-callout font-semibold">Nothing online yet? Talk it instead</span>
-              <span className="text-footnote text-smoke leading-snug">Tell us about your playing for a minute and we&apos;ll write it up.</span>
-            </span>
-          </button>
           <Link href="/me" className="h-11 flex items-center justify-center text-subhead font-medium text-smoke hover:text-paper">
             I&apos;ll fill it in myself
           </Link>
