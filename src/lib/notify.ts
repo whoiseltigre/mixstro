@@ -181,14 +181,14 @@ function block(b: Block): string {
         ? `<img src="${esc(b.photo)}" width="52" height="52" alt="" style="display:block;width:52px;height:52px;border-radius:26px;object-fit:cover;border:0;">`
         : `<div style="width:52px;height:52px;border-radius:26px;background:#3A2E22;color:${C.paper};font-family:${DISPLAY};font-weight:600;font-size:22px;line-height:52px;text-align:center;">${esc(b.name.slice(0, 1).toUpperCase())}</div>`;
       return row(
-        `<table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr><td width="52" style="width:52px;">${pic}</td><td style="padding-left:12px;font-family:${BODY};"><div style="font-size:15px;font-weight:600;color:${C.paper};">${esc(b.name)}</div><div style="font-size:13px;color:${C.smoke};padding-top:2px;">${esc(b.line)}</div></td></tr></table>`,
+        `<table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr><td width="52" style="width:52px;">${pic}</td><td style="padding-left:12px;font-family:${BODY};"><div style="font-size:15px;font-weight:500;color:${C.paper};">${esc(b.name)}</div><div style="font-size:13px;color:${C.smoke};padding-top:2px;">${esc(b.line)}</div></td></tr></table>`,
         "0 28px 18px",
       );
     }
     case "badge":
       return row(`<span style="display:inline-block;font-size:12px;font-weight:600;padding:5px 10px;border-radius:999px;background:#173332;color:#67E2DA;">${esc(b.text)}</span>`, "0 28px 12px");
     case "headline":
-      return row(`<h1 style="margin:0;font-family:${DISPLAY};font-size:24px;line-height:1.2;font-weight:650;letter-spacing:-0.02em;color:${C.paper};">${esc(b.text)}</h1>`, "0 28px 12px");
+      return row(`<h1 style="margin:0;font-family:${DISPLAY};font-size:24px;line-height:1.2;font-weight:500;letter-spacing:-0.02em;color:${C.paper};">${esc(b.text)}</h1>`, "0 28px 12px");
     case "text":
       return row(`<p style="margin:0;font-size:15px;line-height:1.55;color:${C.smoke};">${esc(b.text)}</p>`);
     case "fine":
@@ -213,7 +213,7 @@ function block(b: Block): string {
       const note = b.note ? `<div style="font-size:13px;color:${C.smoke};font-style:italic;padding-top:2px;">&ldquo;${esc(b.note)}&rdquo;</div>` : "";
       return row(
         `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:${C.riser};border-radius:18px;"><tr>
-<td width="58" style="padding:12px 0 12px 12px;width:58px;" valign="middle"><table role="presentation" width="58" cellpadding="0" cellspacing="0" border="0" style="background:${C.ink};border-radius:12px;"><tr><td align="center" style="padding:6px 0;font-family:${BODY};"><div style="font-size:10px;letter-spacing:0.1em;color:${C.tungsten};">${month}</div><div style="font-family:${DISPLAY};font-weight:650;font-size:24px;line-height:1.1;color:${C.paper};">${day}</div><div style="font-size:10px;letter-spacing:0.1em;color:${C.tungsten};">${wd}</div></td></tr></table></td>
+<td width="58" style="padding:12px 0 12px 12px;width:58px;" valign="middle"><table role="presentation" width="58" cellpadding="0" cellspacing="0" border="0" style="background:${C.ink};border-radius:12px;"><tr><td align="center" style="padding:6px 0;font-family:${BODY};"><div style="font-size:10px;letter-spacing:0.1em;color:${C.tungsten};">${month}</div><div style="font-family:${DISPLAY};font-weight:500;font-size:24px;line-height:1.1;color:${C.paper};">${day}</div><div style="font-size:10px;letter-spacing:0.1em;color:${C.tungsten};">${wd}</div></td></tr></table></td>
 <td style="padding:12px 14px;font-family:${BODY};" valign="middle"><div style="font-size:15px;font-weight:600;color:${C.paper};">${clock(b.startsAt)}</div><div style="font-size:13px;color:${C.smoke};padding-top:2px;">${esc(b.place)}</div>${note}</td>
 </tr></table>`,
       );
@@ -224,7 +224,7 @@ function block(b: Block): string {
       );
     case "band":
       return row(
-        `<table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr><td width="76" style="width:76px;"><div style="width:76px;height:76px;border-radius:16px;background:#3A2E22;background-image:linear-gradient(140deg,#6B4A2A,#1A1816);color:${C.paper};font-family:${DISPLAY};font-weight:600;font-size:30px;line-height:76px;text-align:center;">${esc(b.name.slice(0, 1).toUpperCase())}</div></td><td style="padding-left:14px;font-family:${BODY};"><div style="font-size:12px;color:${C.smoke};">${esc(b.line)}</div><div style="font-family:${DISPLAY};font-weight:650;font-size:22px;line-height:1.2;letter-spacing:-0.02em;color:${C.paper};">${esc(b.name)}</div></td></tr></table>`,
+        `<table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr><td width="76" style="width:76px;"><div style="width:76px;height:76px;border-radius:16px;background:#3A2E22;background-image:linear-gradient(140deg,#6B4A2A,#1A1816);color:${C.paper};font-family:${DISPLAY};font-weight:600;font-size:30px;line-height:76px;text-align:center;">${esc(b.name.slice(0, 1).toUpperCase())}</div></td><td style="padding-left:14px;font-family:${BODY};"><div style="font-size:12px;color:${C.smoke};">${esc(b.line)}</div><div style="font-family:${DISPLAY};font-weight:500;font-size:22px;line-height:1.2;letter-spacing:-0.02em;color:${C.paper};">${esc(b.name)}</div></td></tr></table>`,
         "0 28px 18px",
       );
   }
@@ -233,7 +233,7 @@ function block(b: Block): string {
 function render(e: Email) {
   const alt = e.alt ? `<td style="padding-left:18px;font-family:${BODY};"><a href="${APP_URL}${e.alt.path}" style="color:${C.smoke};font-size:14px;text-decoration:underline;">${esc(e.alt.label)}</a></td>` : "";
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="dark"><meta name="supported-color-schemes" content="dark"><title>${esc(e.subject)}</title>
-<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Geist:wght@400;600&display=swap" rel="stylesheet"></head>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600&family=Geist:wght@400;600&display=swap" rel="stylesheet"></head>
 <body style="margin:0;padding:0;background:${C.ink};">
 <div style="display:none;max-height:0;overflow:hidden;opacity:0;">${esc(e.preheader)}&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;</div>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:${C.ink};"><tr><td align="center" style="padding:36px 16px;">
