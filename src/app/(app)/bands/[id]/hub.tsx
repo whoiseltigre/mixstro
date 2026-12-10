@@ -255,7 +255,7 @@ function Section({ title, onAdd, addLabel, empty, children }: { title: string; o
     <section className="flex flex-col gap-2 pt-2">
       <div className="flex items-center justify-between">
         <h2 className="text-title4 font-semibold tracking-[-0.01em]">{title}</h2>
-        <button type="button" onClick={onAdd} aria-label={addLabel} className="hit-slop size-8 rounded-full bg-paper/8 text-paper flex items-center justify-center hover:bg-paper/14">
+        <button type="button" onClick={onAdd} aria-label={addLabel} className="hit-slop relative size-8 rounded-full bg-paper/8 text-paper flex items-center justify-center hover:bg-paper/14">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
             <path d="M12 5v14M5 12h14" />
           </svg>
