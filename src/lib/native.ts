@@ -8,8 +8,14 @@
  */
 
 type Listener = { remove: () => Promise<void> };
+/**
+ * What a plugin's addListener hands back. Plugins reached through window.Capacitor.Plugins
+ * (as this site does) can return the handle itself, not a promise of it, depending on the app
+ * build and platform. So never call .then or .catch on it directly: use listen() below.
+ */
+export type ListenerSub = Promise<Listener> | Listener | undefined | null;
 type Plugin = Record<string, (...args: never[]) => Promise<unknown>> & {
-  addListener?: (event: string, cb: (data: never) => void) => Promise<Listener>;
+  addListener?: (event: string, cb: (data: never) => void) => ListenerSub;
 };
 type Bridge = {
   isNativePlatform?: () => boolean;
@@ -40,6 +46,37 @@ export function nativePlatform(): "ios" | "android" | "web" {
 }
 
 /** A plugin the shell ships, or null in the browser (or an older app build without it). */
+/**
+ * Subscribe to a native plugin event and get back a function that unsubscribes. Never throws,
+ * whatever shape the plugin returns: a throw here (or in a screen's cleanup) used to knock the
+ * whole page over to the Oops screen for a moment while tapping between pages in the apps.
+ */
+export function listen<T>(
+  target: { addListener?: (event: never, cb: (data: T) => void) => ListenerSub } | null | undefined,
+  event: string,
+  cb: (data: T) => void,
+): () => void {
+  let sub: unknown = null;
+  try {
+    sub = target?.addListener?.(event as never, cb);
+    // A rejected promise would otherwise surface as an unhandled error.
+    if (sub && typeof (sub as Promise<unknown>).then === "function") (sub as Promise<unknown>).then(undefined, () => {});
+  } catch {
+    return () => {};
+  }
+  return () => {
+    try {
+      if (!sub) return;
+      const removeHandle = (h: unknown) => {
+        const r = (h as Partial<Listener> | null)?.remove?.();
+        if (r && typeof (r as Promise<void>).then === "function") (r as Promise<void>).then(undefined, () => {});
+      };
+      if (typeof (sub as Promise<unknown>).then === "function") (sub as Promise<unknown>).then(removeHandle, () => {});
+      else removeHandle(sub);
+    } catch {}
+  };
+}
+
 export function plugin<T>(name: string): T | null {
   if (!isNativeApp()) return null;
   return (bridge()?.Plugins?.[name] as T | undefined) ?? null;
@@ -170,7 +207,7 @@ type PushPlugin = {
   requestPermissions: () => Promise<{ receive: PermissionState }>;
   getToken: () => Promise<{ token: string }>;
   deleteToken?: () => Promise<void>;
-  addListener: (event: string, cb: (data: never) => void) => Promise<Listener>;
+  addListener: (event: string, cb: (data: never) => void) => ListenerSub;
 };
 
 /**
@@ -206,7 +243,7 @@ export type MixstroNativePlugin = {
   endRefresh: () => Promise<void>;
   showMenu: (o: { title?: string; actions: { title: string; destructive?: boolean }[] }) => Promise<{ index: number }>;
   openSettings?: () => Promise<{ opened: boolean }>;
-  addListener: (event: "tabSelect" | "create" | "refresh", cb: (d: { href?: string }) => void) => Promise<Listener>;
+  addListener: (event: "tabSelect" | "create" | "refresh", cb: (d: { href?: string }) => void) => ListenerSub;
 };
 
 /** Whether a screen with tabs (the (app) layout's TabBar) is showing; see NativeShell. */
