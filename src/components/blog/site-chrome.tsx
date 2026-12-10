@@ -39,7 +39,9 @@ export function SiteChrome({ current, children }: { current?: "blog" | "tools"; 
             <a href={`${APP}/terms`}>Terms</a>
             <a href={`${APP}/privacy`}>Privacy</a>
           </nav>
-          <span>© 2026 Mixstro</span>
+          <span>
+            © 2026 Mixstro · Made by <a href="https://greighlabs.com">Greigh Labs</a>
+          </span>
         </div>
       </footer>
     </div>
