@@ -1,4 +1,5 @@
-import { artistAlbums, catalogSearch } from "./apple-catalog";
+import { artistAlbums, catalogSearch, type CatalogItem } from "./apple-catalog";
+import { bandcampArtists } from "./bandcamp";
 import { bigArtwork } from "./music-track";
 import { norm, yearOf } from "./musicbrainz";
 import type { JourneyAct, JourneyArtist, JourneyRelease } from "./journey-types";
@@ -23,8 +24,18 @@ async function json<T>(url: string): Promise<T | null> {
   }
 }
 
+/**
+ * The Apple Music artist called exactly `name`. Small acts can sit below namesakes and near
+ * spellings in Apple's ranking ("Greigh" comes after "Jakob Greigh" and "Grey"), so look at a full
+ * page of artists, and failing that, at whose albums come up for the name.
+ */
 async function appleArtist(name: string) {
-  const found = (await catalogSearch(name, "musicArtist", 5)).find((a) => a.artistId && a.artistName && norm(a.artistName) === norm(name));
+  const same = (a: CatalogItem) => Boolean(a.artistId && a.artistName && norm(a.artistName) === norm(name));
+  let found = (await catalogSearch(name, "musicArtist", 25)).find(same);
+  if (!found) {
+    const album = (await catalogSearch(name, "album", 25)).find((a) => a.artistName && norm(a.artistName) === norm(name));
+    if (album) found = (await catalogSearch(album.artistName!, "musicArtist", 25)).find(same);
+  }
   return found ? { ...found, artistId: found.artistId!, artistName: found.artistName! } : undefined;
 }
 
@@ -41,12 +52,17 @@ async function deezerPhoto(name: string) {
 const cleanUrl = (u: string) => u.replace(/[?&]uo=\d+/, "");
 
 /** The Apple Music artist with exactly this name, plus a photo for it. */
-export async function appleCandidate(name: string): Promise<{ apple?: JourneyArtist; image?: string }> {
+export async function appleCandidate(name: string): Promise<{ apple?: JourneyArtist; bandcamp?: JourneyArtist[]; image?: string }> {
   const term = name.trim();
   if (term.length < 2) return {};
-  const [a, deezer] = await Promise.all([appleArtist(term), deezerPhoto(term)]);
-  const image = a?.artistImage ?? deezer;
-  return { image, apple: a ? { id: `apple:${a.artistId}`, name: a.artistName, kind: "person", hint: a.primaryGenreName, image } : undefined };
+  const [a, deezer, bandcamp] = await Promise.all([appleArtist(term), deezerPhoto(term), bandcampArtists(term)]);
+  // Bandcamp's photo is the artist's own upload; Deezer's is a guess by name.
+  const image = a?.artistImage ?? bandcamp[0]?.image ?? deezer;
+  return {
+    image,
+    apple: a ? { id: `apple:${a.artistId}`, name: a.artistName, kind: "person", hint: a.primaryGenreName, image } : undefined,
+    bandcamp: bandcamp.length ? bandcamp : undefined,
+  };
 }
 
 /** Give each release Apple's link and artwork when Apple has it under the same title. */

@@ -7,7 +7,7 @@ import { Cover } from "@/components/player";
 import { toast } from "@/components/toast";
 import { useMyProjects } from "@/lib/projects-store";
 import { TRACKS_MAX, thisYear, type Track } from "@/lib/projects";
-import type { JourneyAct, JourneyArtist } from "@/lib/journey-types";
+import { mergeReleases, SOURCE_LABEL, type JourneyAct, type JourneyArtist, type JourneyRelease } from "@/lib/journey-types";
 import { mbJourney, mbSearch, norm } from "@/lib/musicbrainz";
 
 /**
@@ -16,6 +16,11 @@ import { mbJourney, mbSearch, norm } from "@/lib/musicbrainz";
  * One tap adds them all to your Projects.
  */
 type Load = { acts: JourneyAct[]; done: boolean };
+
+const earliest = (...ys: (number | undefined)[]) => {
+  const known = ys.filter((y): y is number => Boolean(y));
+  return known.length ? Math.min(...known) : undefined;
+};
 
 export default function ImportJourney() {
   const router = useRouter();
@@ -28,6 +33,8 @@ export default function ImportJourney() {
   const [loads, setLoads] = useState<Record<string, Load>>({});
   const started = useRef(new Set<string>());
   const appleByName = useRef(new Map<string, JourneyArtist>());
+  // The Bandcamp artist that shares a card with the Apple one of the same name.
+  const bandcampFor = useRef(new Map<string, JourneyArtist>());
   const [picked, setPicked] = useState<Set<string>>(new Set());
   const seen = useRef(new Set<string>());
   const [busy, setBusy] = useState(false);
@@ -40,20 +47,24 @@ export default function ImportJourney() {
       setLooking(true);
       // Apple answers fast, MusicBrainz can take a while: show Apple's match first, then merge.
       const applePromise = fetch(`/api/music/journey?name=${encodeURIComponent(term)}`, { signal: ctrl.signal })
-        .then((r) => r.json() as Promise<{ apple?: JourneyArtist; image?: string }>)
-        .catch(() => ({}) as { apple?: JourneyArtist; image?: string });
+        .then((r) => r.json() as Promise<{ apple?: JourneyArtist; bandcamp?: JourneyArtist[]; image?: string }>)
+        .catch(() => ({}) as { apple?: JourneyArtist; bandcamp?: JourneyArtist[]; image?: string });
       const mbPromise = mbSearch(term);
       const apple = await applePromise;
       if (ctrl.signal.aborted) return;
-      if (apple.apple) {
-        appleByName.current.set(norm(apple.apple.name), apple.apple);
-        setFound({ q: term, artists: [apple.apple] });
-      }
+      // One card per name: Bandcamp's first match joins Apple's card (and lends it where they're
+      // from); any other Bandcamp act by that name gets a card of its own.
+      const bandcamp = apple.bandcamp ?? [];
+      const lead = apple.apple ?? bandcamp[0];
+      const rest = bandcamp.slice(1);
+      if (apple.apple && bandcamp[0]) bandcampFor.current.set(apple.apple.id, bandcamp[0]);
+      if (apple.apple) appleByName.current.set(norm(apple.apple.name), apple.apple);
+      if (lead) setFound({ q: term, artists: [lead] });
       const mbArtists = await mbPromise;
       if (ctrl.signal.aborted) return;
       // Apple's match stays first, so the card they're already reading never swaps under them.
       // Its photo stays on it too: several acts share a name, and only Apple's is that photo.
-      const artists = apple.apple ? [apple.apple, ...mbArtists] : mbArtists;
+      const artists = lead ? [lead, ...rest, ...mbArtists] : mbArtists;
       setFound({ q: term, artists });
       if (!ctrl.signal.aborted) setLooking(false);
     }, 600);
@@ -69,7 +80,7 @@ export default function ImportJourney() {
       const same = cur.acts.find((x) => x.name === act.name || (x.relation === "self" && act.relation === "self"));
       // Your own act can arrive twice: releases from Apple, years from MusicBrainz. Keep the best of both.
       const merged = same
-        ? { ...same, ...act, name: same.name, startYear: act.startYear ?? same.startYear, endYear: act.endYear ?? same.endYear, releases: act.releases.length ? act.releases : same.releases }
+        ? { ...same, ...act, name: same.name, startYear: earliest(act.startYear, same.startYear), endYear: act.endYear ?? same.endYear, releases: mergeReleases(same.releases, act.releases) }
         : act;
       const acts = [...cur.acts.filter((x) => x !== same), merged].sort((a, b) => (a.relation === "self" ? -1 : b.relation === "self" ? 1 : (b.startYear ?? 0) - (a.startYear ?? 0)));
       return { ...all, [id]: { ...cur, acts } };
@@ -94,8 +105,17 @@ export default function ImportJourney() {
           return act;
         }
       };
-      const peer = a.id.startsWith("apple:") ? a : appleByName.current.get(norm(a.name));
+      const peer = a.id.startsWith("apple:") ? a : a.id.startsWith("bc:") ? undefined : appleByName.current.get(norm(a.name));
+      const bandcamp = a.id.startsWith("bc:") ? a : bandcampFor.current.get(a.id) ?? (peer && bandcampFor.current.get(peer.id));
       const tasks: Promise<unknown>[] = [];
+      if (bandcamp) {
+        tasks.push(
+          fetch(`/api/music/journey?id=${encodeURIComponent(bandcamp.id)}`)
+            .then((r) => r.json() as Promise<{ acts?: JourneyAct[] }>)
+            .then((body) => body.acts?.[0] && upsert(a.id, { ...body.acts[0], name: a.name }))
+            .catch(() => {}),
+        );
+      }
       if (peer) {
         tasks.push(
           fetch(`/api/music/journey?id=${encodeURIComponent(peer.id)}`)
@@ -131,16 +151,15 @@ export default function ImportJourney() {
   useEffect(() => {
     const fresh = acts.filter((act) => !seen.current.has(`${act.name}:${act.releases.length}`));
     if (!fresh.length) return;
-    setPicked((s) => {
-      const next = new Set(s);
-      for (const act of fresh) {
-        if (!seen.current.has(`act:${act.name}`)) next.add(`act:${act.name}`);
-        seen.current.add(`act:${act.name}`);
-        seen.current.add(`${act.name}:${act.releases.length}`);
-        act.releases.filter((r) => r.url).slice(0, TRACKS_MAX).forEach((r) => next.add(r.id));
-      }
-      return next;
-    });
+    // Work out what to tick first, then set it: a state updater can run twice, so it mustn't touch `seen`.
+    const add: string[] = [];
+    for (const act of fresh) {
+      if (!seen.current.has(`act:${act.name}`)) add.push(`act:${act.name}`);
+      seen.current.add(`act:${act.name}`);
+      seen.current.add(`${act.name}:${act.releases.length}`);
+      act.releases.filter((r) => r.url).slice(0, TRACKS_MAX).forEach((r) => add.push(r.id));
+    }
+    setPicked((s) => new Set([...s, ...add]));
   }, [acts]);
 
   const toggle = (key: string) =>
@@ -163,7 +182,7 @@ export default function ImportJourney() {
       if (!picked.has(`act:${act.name}`)) continue;
       const fresh: Track[] = act.releases
         .filter((r) => r.url && picked.has(r.id))
-        .map((r) => ({ id: crypto.randomUUID(), provider: "apple_music", url: r.url, title: r.title, thumb: r.artwork }));
+        .map((r) => ({ id: crypto.randomUUID(), provider: r.source === "bandcamp" ? "bandcamp" : "apple_music", url: r.url, title: r.title, thumb: r.artwork }));
       const existing = projects.find((p) => p.name.trim().toLowerCase() === act.name.toLowerCase());
       const years = act.releases.map((r) => r.year).filter((y): y is number => Boolean(y));
       const start = act.startYear ?? (years.length ? Math.min(...years) : thisYear());
@@ -231,10 +250,11 @@ export default function ImportJourney() {
                   <span className="text-caption font-semibold uppercase tracking-[0.12em] text-gel-pink">Is this you?</span>
                   <span className="text-title4 font-medium leading-tight truncate">{candidate.name}</span>
                   <span className="text-footnote text-smoke truncate">
-                    {[candidate.kind === "group" ? "Band" : "Artist", candidate.hint, candidate.since && `since ${candidate.since}`].filter(Boolean).join(" · ")}
+                    {[candidate.kind === "group" ? "Band" : "Artist", bandcampFor.current.get(candidate.id)?.hint ?? candidate.hint, candidate.since && `since ${candidate.since}`].filter(Boolean).join(" · ")}
                   </span>
                 </span>
               </div>
+              <FoundOn artist={candidate} withBandcamp={Boolean(bandcampFor.current.get(candidate.id))} />
               <div className="relative grid grid-cols-2 gap-2">
                 <button type="button" onClick={() => setSkipped((s) => [...s, candidate.id])} className="h-11 rounded-full border border-paper/20 text-callout hover:border-paper/40 transition">
                   Not me
@@ -251,7 +271,7 @@ export default function ImportJourney() {
               <p className="text-callout text-smoke leading-snug">
                 {passedAll
                   ? `That's everyone we found called "${term}". Try another spelling or a band you were in, or add it yourself and paste a link or two.`
-                  : `We couldn't find "${term}" on Apple Music or MusicBrainz. Try another spelling, or add it yourself and paste a link or two.`}
+                  : `We couldn't find "${term}" on Apple Music, Bandcamp or MusicBrainz. Try another spelling, or add it yourself and paste a link or two.`}
               </p>
               <div className="grid grid-cols-2 gap-2.5">
                 <ButtonLink href={`/me/projects?add=${encodeURIComponent(term)}`} size="md" className="w-full px-0">
@@ -345,7 +365,7 @@ function ActBlock({ act, picked, toggle }: { act: JourneyAct; picked: Set<string
         <span className="flex-1 min-w-0 flex flex-col">
           {act.relation === "band" && <span className="text-caption font-semibold text-gel-pink">Band found</span>}
           <span className="text-body-lg font-semibold truncate">{act.name}</span>
-          <span className="text-footnote text-smoke truncate">{[act.role, years, playable.length ? `${playable.length} on Apple Music` : undefined].filter(Boolean).join(" · ")}</span>
+          <span className="text-footnote text-smoke truncate">{[act.role, years, playable.length ? `${playable.length} ${playable.length === 1 ? "release" : "releases"}` : undefined].filter(Boolean).join(" · ")}</span>
         </span>
         <Check on={on} />
       </button>
@@ -372,7 +392,7 @@ function ActBlock({ act, picked, toggle }: { act: JourneyAct; picked: Set<string
                   <Cover src={r.artwork} size={44} />
                   <span className="flex-1 min-w-0 flex flex-col">
                     <span className={`text-callout font-medium truncate ${r.url ? "" : "text-paper/60"}`}>{r.title}</span>
-                    <span className="text-caption text-smoke truncate">{r.url ? `${r.type} · Apple Music` : `${r.type} · no streaming link found`}</span>
+                    <span className="text-caption text-smoke truncate">{r.url ? `${r.type} · ${sourcesOf([r])}` : `${r.type} · no streaming link found`}</span>
                   </span>
                   {r.url && <Check on={picked.has(r.id)} />}
                 </button>
@@ -386,6 +406,31 @@ function ActBlock({ act, picked, toggle }: { act: JourneyAct; picked: Set<string
         </div>
       )}
     </section>
+  );
+}
+
+/** "Apple Music and Bandcamp": every service these releases are on, Apple first. */
+function sourcesOf(list: JourneyRelease[]) {
+  const set = new Set(list.flatMap((r) => [r.source ?? "apple", ...(r.also ?? [])]));
+  const names = (["apple", "bandcamp"] as const).filter((s) => set.has(s)).map((s) => SOURCE_LABEL[s]);
+  return names.join(" and ");
+}
+
+/** Where we found this act, so a small act can tell its own card from a namesake's. */
+function FoundOn({ artist, withBandcamp }: { artist: JourneyArtist; withBandcamp: boolean }) {
+  const where = [
+    artist.id.startsWith("apple:") && "Apple Music",
+    (artist.id.startsWith("bc:") || withBandcamp) && "Bandcamp",
+    artist.id.startsWith("mb:") && "MusicBrainz",
+  ].filter(Boolean) as string[];
+  if (!where.length) return null;
+  return (
+    <div className="relative flex items-center gap-1.5 flex-wrap">
+      <span className="text-caption text-smoke">Found on</span>
+      {where.map((w) => (
+        <span key={w} className="text-caption font-medium px-2 py-0.5 rounded-full bg-paper/8 border border-paper/12">{w}</span>
+      ))}
+    </div>
   );
 }
 
