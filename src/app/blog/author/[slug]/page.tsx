@@ -23,7 +23,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title: `${name}, ${a.jobTitle} · Mixstro blog`,
     description: a.bio,
     alternates: { canonical: authorPath(a) },
-    openGraph: { type: "profile", url: authorPath(a), title: `${name} on the Mixstro blog`, description: a.bio },
+    openGraph: { type: "profile", url: authorPath(a), title: `${name} on the Mixstro blog`, description: a.bio, images: [{ url: a.image ?? "/site/v1/og-card.jpg", width: 1200, height: 630 }] },
+    twitter: { card: "summary_large_image" },
   };
 }
 

@@ -8,7 +8,7 @@ import { AUTHORS, SITE_URL, authorSchema, category, getAllPosts } from "@/lib/bl
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   alternates: { canonical: "/blog" },
-  title: "Blog · Mixstro",
+  title: "Musician Blog: Starting a Band, Gigs and Gear | Mixstro",
   description: "Guides for musicians on starting a band, finding bandmates, gear, recording and getting gigs, from the team behind Mixstro.",
   openGraph: { type: "website", url: "/blog", title: "The Mixstro blog", images: [{ url: "/site/v1/og-card.jpg", width: 1200, height: 630 }] },
 };
