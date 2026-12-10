@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { BackButton, Button } from "@/components/ui";
+import { BackButton, Button, ButtonLink } from "@/components/ui";
 import { Cover } from "@/components/player";
 import { toast } from "@/components/toast";
 import { useMyProjects } from "@/lib/projects-store";
@@ -51,9 +51,9 @@ export default function ImportJourney() {
       }
       const mbArtists = await mbPromise;
       if (ctrl.signal.aborted) return;
-      // Exact-name matches get the photo; self-released musicians only Apple knows come last.
-      const artists = mbArtists.map((a) => (norm(a.name) === norm(term) ? { ...a, image: apple.image } : a));
-      if (apple.apple && !artists.some((a) => norm(a.name) === norm(apple.apple!.name))) artists.push(apple.apple);
+      // Apple's match stays first, so the card they're already reading never swaps under them.
+      // Its photo stays on it too: several acts share a name, and only Apple's is that photo.
+      const artists = apple.apple ? [apple.apple, ...mbArtists] : mbArtists;
       setFound({ q: term, artists });
       if (!ctrl.signal.aborted) setLooking(false);
     }, 600);
@@ -192,6 +192,8 @@ export default function ImportJourney() {
     if (candidate && !chosen) prefetch(candidate);
   }, [candidate, chosen, prefetch]);
   const exhausted = found.q === term && term.length > 1 && !looking && !candidate;
+  // They said "Not me" to everyone we found, which isn't the same as finding nobody.
+  const passedAll = exhausted && found.artists.length > 0;
 
   return (
     <main className="pt-safe md:pt-6 px-5 md:px-0 pb-40 md:pb-16 flex flex-col gap-6 md:max-w-[560px] md:mx-auto">
@@ -217,13 +219,14 @@ export default function ImportJourney() {
             autoComplete="off"
             enterKeyHint="search"
             placeholder="Your artist or band name"
+            autoFocus
             className="field-search h-[52px] px-5 text-body"
           />
           {candidate ? (
             <div key={candidate.id} className="rise-in glass !bg-[rgb(26_24_22/0.7)] rounded-panel p-4 flex flex-col gap-3.5 relative overflow-hidden">
               <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-28 opacity-30" style={{ background: "radial-gradient(70% 100% at 50% 0%, #FFB245, transparent)" }} />
               <div className="relative flex items-center gap-3">
-                <Cover src={candidate.image} size={56} round />
+                <Cover src={candidate.image} size={56} round initial={candidate.name} />
                 <span className="flex-1 flex flex-col min-w-0">
                   <span className="text-caption font-semibold uppercase tracking-[0.12em] text-gel-pink">Is this you?</span>
                   <span className="text-title4 font-medium leading-tight truncate">{candidate.name}</span>
@@ -242,9 +245,29 @@ export default function ImportJourney() {
               </div>
             </div>
           ) : looking ? (
-            <p className="text-footnote text-smoke px-1">Looking for {term}…</p>
+            <p className="text-callout text-smoke">Looking for {term}…</p>
           ) : exhausted ? (
-            <p className="text-footnote text-smoke px-1">We couldn&apos;t find that name in the music catalogs. You can still add a project yourself and paste links.</p>
+            <div className="rise-in flex flex-col gap-3 pt-1">
+              <p className="text-callout text-smoke leading-snug">
+                {passedAll
+                  ? `That's everyone we found called "${term}". Try another spelling or a band you were in, or add it yourself and paste a link or two.`
+                  : `We couldn't find "${term}" on Apple Music or MusicBrainz. Try another spelling, or add it yourself and paste a link or two.`}
+              </p>
+              <div className="grid grid-cols-2 gap-2.5">
+                <ButtonLink href={`/me/projects?add=${encodeURIComponent(term)}`} size="md" className="w-full px-0">
+                  Add it yourself
+                </ButtonLink>
+                {passedAll ? (
+                  <Button variant="glass" size="md" onClick={() => setSkipped([])} className="w-full px-0">
+                    Show them again
+                  </Button>
+                ) : (
+                  <Button variant="glass" size="md" onClick={() => { setName(""); document.getElementById("journey-name")?.focus(); }} className="w-full px-0">
+                    Clear search
+                  </Button>
+                )}
+              </div>
+            </div>
           ) : null}
         </div>
       )}

@@ -4,13 +4,12 @@ import { useEffect, useState } from "react";
 import { ProjectList } from "@/components/project-list";
 import { Sheet, SheetCloser } from "@/components/sheet";
 import { toast, undoable } from "@/components/toast";
-import { BackButton, Button, Field, Toggle } from "@/components/ui";
+import { BackButton, Button, ButtonLink, Field, Toggle } from "@/components/ui";
 import { PROVIDER_LABEL, parseClip } from "@/lib/clips";
 import { NAME_MAX, ROLE_MAX, TRACKS_MAX, YEARS, thisYear, type Bandmate, type Project, type Track } from "@/lib/projects";
 import { findBandmates, inviteBandmate, type Candidate } from "./band-actions";
 import { useMyProjects } from "@/lib/projects-store";
 import { lookupTrack, resolveLink, searchSongs, type SongHit, type TrackInfo } from "./actions";
-import Link from "next/link";
 import { FadeImg } from "@/components/fade-image";
 
 type Form = { id?: string; name: string; role: string; startYear: number; endYear: number; current: boolean; tracks: Track[]; bandmates: Bandmate[] };
@@ -33,6 +32,13 @@ export default function ProjectsEditor() {
   const [form, setForm] = useState<Form | null>(null);
   const [hidden, setHidden] = useState<string[]>([]);
   const shown = projects.filter((p) => !hidden.includes(p.id));
+  // "Add it yourself" from Find my releases lands here with the name they typed.
+  useEffect(() => {
+    const add = new URLSearchParams(window.location.search).get("add");
+    if (add === null) return;
+    setForm({ ...blank(), name: add.slice(0, NAME_MAX) });
+    window.history.replaceState(window.history.state, "", "/me/projects");
+  }, []);
 
   return (
     <main className="pt-safe md:pt-6 px-5 md:px-0 pb-32 md:pb-16 flex flex-col gap-6 md:max-w-[680px] md:mx-auto">
@@ -43,10 +49,10 @@ export default function ProjectsEditor() {
           <p className="text-callout text-smoke leading-snug">Every band and project, old or new. Add the name, your role and the years, then link a track or two.</p>
         </div>
         <div className="grid grid-cols-2 gap-2.5">
-          <Link href="/me/projects/import" className="press h-12 rounded-full bg-paper text-ink text-body font-semibold flex items-center justify-center">
+          <ButtonLink href="/me/projects/import" size="md" className="w-full px-0">
             Find my releases
-          </Link>
-          <Button variant="glass" onClick={() => setForm(blank())} className="h-12 text-body">
+          </ButtonLink>
+          <Button variant="glass" size="md" onClick={() => setForm(blank())} className="w-full px-0">
             Add a project
           </Button>
         </div>

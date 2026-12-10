@@ -274,10 +274,15 @@ export function ListenOn({ links, className = "" }: { links: TrackDetails["links
   );
 }
 
-export function Cover({ src, size, round, className = "" }: { src?: string; size: number; round?: boolean; className?: string }) {
+export function Cover({ src, size, round, initial, className = "" }: { src?: string; size: number; round?: boolean; /** Shown while there's no picture, so the tile is never an empty hole. */ initial?: string; className?: string }) {
   const [failed, setFailed] = useState(false);
   return (
     <span className={`relative shrink-0 overflow-hidden bg-riser ${round ? "rounded-full" : size > 48 ? "rounded-field" : "rounded-xs"} ${className}`} style={{ width: size, height: size }}>
+      {initial && (
+        <span aria-hidden="true" className="absolute inset-0 flex items-center justify-center text-title3 font-medium text-paper/55 uppercase">
+          {initial.trim().charAt(0)}
+        </span>
+      )}
       {src && !failed && <FadeImg src={src} alt="" onError={() => setFailed(true)} className="absolute inset-0 size-full object-cover" />}
     </span>
   );
