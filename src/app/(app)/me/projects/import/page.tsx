@@ -224,7 +224,7 @@ export default function ImportJourney() {
           <h1 className="headline text-display">{acts.length ? "We found your journey" : "Find your releases"}</h1>
           <p className="text-callout text-smoke leading-snug">
             {acts.length
-              ? "Your releases by year, and the bands you were in. Untick anything that isn't yours."
+              ? "Your releases by year, and the bands you were in. Tap anything that isn't yours to leave it out."
               : "Type the name you release under, or a band you were in. We'll lay out your releases by year."}
           </p>
         </div>
@@ -363,7 +363,7 @@ function ActBlock({ act, picked, toggle }: { act: JourneyAct; picked: Set<string
           <span className="text-body-lg font-semibold truncate">{act.name}</span>
           <span className="text-footnote text-smoke truncate">{[act.role, years, playable.length ? `${playable.length} ${playable.length === 1 ? "release" : "releases"}` : undefined].filter(Boolean).join(" · ")}</span>
         </span>
-        <Check on={on} />
+        <Pick on={on} />
       </button>
 
       {on && playable.length > 0 && (
@@ -383,14 +383,21 @@ function ActBlock({ act, picked, toggle }: { act: JourneyAct; picked: Set<string
                   aria-checked={picked.has(r.id)}
                   disabled={!r.url}
                   onClick={() => toggle(r.id)}
-                  className="flex items-center gap-3 py-1.5 text-left disabled:cursor-default"
+                  className={`flex items-center gap-3 py-1.5 text-left disabled:cursor-default transition-opacity ${PICK_STYLE !== "pill" && r.url && !picked.has(r.id) ? "opacity-40" : ""}`}
                 >
-                  <Cover src={r.artwork} size={44} />
+                  <span className={`relative flex shrink-0 transition ${PICK_STYLE !== "pill" && r.url && !picked.has(r.id) ? "grayscale" : ""}`}>
+                    <Cover src={r.artwork} size={44} />
+                    {PICK_STYLE === "badge" && r.url && picked.has(r.id) && (
+                      <span aria-hidden="true" className="absolute -right-1.5 -bottom-1.5 size-[18px] rounded-full bg-tungsten text-ink flex items-center justify-center ring-2 ring-ink">
+                        <svg width="9" height="9" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M2 6.5l2.5 2.5L10 3" /></svg>
+                      </span>
+                    )}
+                  </span>
                   <span className="flex-1 min-w-0 flex flex-col">
                     <span className={`text-callout font-medium truncate ${r.url ? "" : "text-paper/60"}`}>{r.title}</span>
                     <span className="text-caption text-smoke truncate">{r.url ? `${r.type} · ${sourcesOf([r])}` : `${r.type} · no streaming link found`}</span>
                   </span>
-                  {r.url && <Check on={picked.has(r.id)} />}
+                  {r.url && PICK_STYLE === "pill" && <Pick on={picked.has(r.id)} />}
                 </button>
               ))}
             </div>
@@ -454,12 +461,14 @@ function FoundOn({ artist, withBandcamp }: { artist: JourneyArtist; withBandcamp
   );
 }
 
-function Check({ on }: { on: boolean }) {
+/** "fade": picked rows in full colour, the rest dimmed. "pill": Added / Add. "badge": a small mark on the artwork. */
+const PICK_STYLE: "fade" | "pill" | "badge" = "fade";
+
+/** Whether an act is in: a quiet "Added" / "Add" pill, not a checkbox. */
+function Pick({ on }: { on: boolean }) {
   return (
-    <span aria-hidden="true" className={`size-[24px] rounded-full flex items-center justify-center shrink-0 transition ${on ? "bg-paper text-ink" : "border-[1.5px] border-paper/30"}`}>
-      {on && (
-        <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M2 6.5l2.5 2.5L10 3" /></svg>
-      )}
+    <span aria-hidden="true" className={`shrink-0 h-7 px-3 rounded-full text-footnote font-semibold flex items-center transition ${on ? "bg-tungsten/15 text-tungsten" : "border border-paper/25 text-paper/80"}`}>
+      {on ? "Added" : "Add"}
     </span>
   );
 }
