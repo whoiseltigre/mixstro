@@ -411,8 +411,12 @@ export async function saveProfile(draft: Draft): Promise<{ error?: string }> {
       }
     }
     // Make it a band right away, so its page and Your band work before anyone else joins. Best effort.
-    if (projectId) await supabase.rpc("start_band", { p_project: projectId }).then(() => {}, () => {});
-    if (projectId) rememberBand(projectId);
+    // start_band returns the BAND id. Remember that, never the project id: the two count separately,
+    // so /b/<project id> is some other band's page (Dec 2026: it opened an unclaimed MusicBrainz band).
+    if (projectId) {
+      const { data: band } = await supabase.rpc("start_band", { p_project: projectId }).then((r) => r, () => ({ data: null }));
+      rememberBand(band == null ? undefined : Number(band));
+    }
   }
 
   return {};
@@ -460,9 +464,9 @@ export function stepNav(step: Step, draft: Pick<Draft, "signupAs"> = {}) {
 }
 
 /** The band page made at signup, so "done" can link to it. */
-function rememberBand(id: number) {
+function rememberBand(id: number | undefined) {
   try {
-    localStorage.setItem(KEY, JSON.stringify({ ...read(), bandPageId: id }));
+    localStorage.setItem(KEY, JSON.stringify({ ...read(), bandPageId: id && Number.isSafeInteger(id) ? id : undefined }));
   } catch {}
 }
 
