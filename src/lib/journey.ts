@@ -1,4 +1,5 @@
-import { artistAlbums, catalogSearch } from "./apple-catalog";
+import { albumArtist, artistAlbums, catalogSearchArtistsAndAlbums, type CatalogItem } from "./apple-catalog";
+import { bandcampArtists } from "./bandcamp";
 import { bigArtwork } from "./music-track";
 import { norm, yearOf } from "./musicbrainz";
 import type { JourneyAct, JourneyArtist, JourneyRelease } from "./journey-types";
@@ -14,18 +15,30 @@ export type { JourneyAct, JourneyArtist, JourneyRelease } from "./journey-types"
 
 const DAY = 86400;
 
-async function json<T>(url: string): Promise<T | null> {
+async function json<T>(url: string, timeout = 8000): Promise<T | null> {
   try {
-    const res = await fetch(url, { headers: { Accept: "application/json" }, signal: AbortSignal.timeout(8000), next: { revalidate: DAY } });
+    const res = await fetch(url, { headers: { Accept: "application/json" }, signal: AbortSignal.timeout(timeout), next: { revalidate: DAY } });
     return res.ok ? ((await res.json()) as T) : null;
   } catch {
     return null;
   }
 }
 
+/**
+ * The Apple Music artist called exactly `name`. Small acts can sit below namesakes and near
+ * spellings in Apple's ranking ("Greigh" comes after "Jakob Greigh" and "Grey"), so look at a full
+ * page of artists and albums, in one request; only if the act shows up just by its albums does it
+ * take a second, small request to get the artist.
+ */
 async function appleArtist(name: string) {
-  const found = (await catalogSearch(name, "musicArtist", 5)).find((a) => a.artistId && a.artistName && norm(a.artistName) === norm(name));
-  return found ? { ...found, artistId: found.artistId!, artistName: found.artistName! } : undefined;
+  const same = (n?: string) => Boolean(n && norm(n) === norm(name));
+  const { artists, albums } = await catalogSearchArtistsAndAlbums(name, 25);
+  let found: CatalogItem | undefined = artists.find((a) => a.artistId && same(a.artistName));
+  if (!found) {
+    const album = albums.find((a) => a.collectionId && same(a.artistName));
+    if (album) found = await albumArtist(album.collectionId!);
+  }
+  return found?.artistId && found.artistName ? { ...found, artistId: found.artistId, artistName: found.artistName } : undefined;
 }
 
 async function appleAlbums(artistId: number) {
@@ -33,7 +46,7 @@ async function appleAlbums(artistId: number) {
 }
 
 async function deezerPhoto(name: string) {
-  const body = await json<{ data?: { name: string; picture_big?: string; nb_fan?: number }[] }>(`https://api.deezer.com/search/artist?q=${encodeURIComponent(name)}&limit=5`);
+  const body = await json<{ data?: { name: string; picture_big?: string; nb_fan?: number }[] }>(`https://api.deezer.com/search/artist?q=${encodeURIComponent(name)}&limit=5`, 2500);
   const best = (body?.data ?? []).filter((a) => norm(a.name) === norm(name)).sort((a, b) => (b.nb_fan ?? 0) - (a.nb_fan ?? 0))[0];
   return best?.picture_big?.includes("/artist//") ? undefined : best?.picture_big;
 }
@@ -41,12 +54,17 @@ async function deezerPhoto(name: string) {
 const cleanUrl = (u: string) => u.replace(/[?&]uo=\d+/, "");
 
 /** The Apple Music artist with exactly this name, plus a photo for it. */
-export async function appleCandidate(name: string): Promise<{ apple?: JourneyArtist; image?: string }> {
+export async function appleCandidate(name: string): Promise<{ apple?: JourneyArtist; bandcamp?: JourneyArtist[]; image?: string }> {
   const term = name.trim();
   if (term.length < 2) return {};
-  const [a, deezer] = await Promise.all([appleArtist(term), deezerPhoto(term)]);
-  const image = a?.artistImage ?? deezer;
-  return { image, apple: a ? { id: `apple:${a.artistId}`, name: a.artistName, kind: "person", hint: a.primaryGenreName, image } : undefined };
+  const [a, deezer, bandcamp] = await Promise.all([appleArtist(term), deezerPhoto(term), bandcampArtists(term)]);
+  // Bandcamp's photo is the artist's own upload; Deezer's is a guess by name.
+  const image = a?.artistImage ?? bandcamp[0]?.image ?? deezer;
+  return {
+    image,
+    apple: a ? { id: `apple:${a.artistId}`, name: a.artistName, kind: "person", hint: a.primaryGenreName, image } : undefined,
+    bandcamp: bandcamp.length ? bandcamp : undefined,
+  };
 }
 
 /** Give each release Apple's link and artwork when Apple has it under the same title. */
