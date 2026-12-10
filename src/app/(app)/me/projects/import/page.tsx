@@ -12,7 +12,7 @@ import { mergeReleases, SOURCE_LABEL, type JourneyAct, type JourneyArtist, type 
 import { mbJourney, mbSearch } from "@/lib/musicbrainz";
 
 /**
- * "We found your journey": type the name you release under, confirm it's you, and your
+ * "We found your music": type the name you release under, confirm it's you, and your
  * releases land on a timeline by year with the bands you were in suggested as projects.
  * One tap adds them all to your Projects.
  */
@@ -203,7 +203,7 @@ export default function ImportJourney() {
     }
     setBusy(false);
     if (added) {
-      toast(`Added ${added} ${added === 1 ? "project" : "projects"} to your journey`);
+      toast(`Added ${added} ${added === 1 ? "project" : "projects"} to your profile`);
       router.push("/me");
     } else toast("Couldn't add those. Try again.");
   }
@@ -221,10 +221,10 @@ export default function ImportJourney() {
       <div className="mt-2 flex flex-col gap-5">
         <BackButton href="/me/projects" />
         <div className="flex flex-col gap-2">
-          <h1 className="headline text-display">{acts.length ? "We found your journey" : "Find your releases"}</h1>
+          <h1 className="headline text-display">{acts.length ? "We found your music" : "Find your releases"}</h1>
           <p className="text-callout text-smoke leading-snug">
             {acts.length
-              ? "Your releases by year, and the bands you were in. Tap anything that isn't yours to leave it out."
+              ? "Your releases by year, and the bands you were in. Tap Added to leave any out."
               : "Type the name you release under, or a band you were in. We'll lay out your releases by year."}
           </p>
         </div>
@@ -326,7 +326,7 @@ export default function ImportJourney() {
             disabled={busy || !ready || chosenCount === 0}
             className="press w-full h-[53px] rounded-full bg-paper text-ink text-body font-semibold shadow-float disabled:opacity-50"
           >
-            {busy ? "Adding…" : `Add ${chosenCount} to my journey`}
+            {busy ? "Adding…" : `Add ${chosenCount} to my profile`}
           </button>
         </div>
       )}
@@ -462,7 +462,7 @@ function FoundOn({ artist, withBandcamp }: { artist: JourneyArtist; withBandcamp
 }
 
 /** "fade": picked rows in full colour, the rest dimmed. "pill": Added / Add. "badge": a small mark on the artwork. */
-const PICK_STYLE: "fade" | "pill" | "badge" = "fade";
+const PICK_STYLE: "fade" | "pill" | "badge" = "pill";
 
 /** Whether an act is in: a quiet "Added" / "Add" pill, not a checkbox. */
 function Pick({ on }: { on: boolean }) {
