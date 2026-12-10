@@ -4,6 +4,8 @@ import { SITE_URL } from "@/lib/blog";
 import { GENRE_PAGES, genrePage } from "@/lib/band-names/genre-pages";
 import { GeneratorPage } from "../content";
 
+const titleCase = (s: string) => s.replace(/(^|[\s-])([a-z])/g, (_, sep: string, c: string) => sep + c.toUpperCase()).replace("Hip-Hop", "Hip-hop");
+
 type Props = { params: Promise<{ genre: string }> };
 
 export const revalidate = 3600;
@@ -17,9 +19,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     metadataBase: new URL(SITE_URL),
     alternates: { canonical: path },
-    title: `${page.h1}: Free Ideas, Checked Against Real Bands | Mixstro`,
-    description: page.dek,
-    openGraph: { type: "website", url: path, title: `${page.h1} · Mixstro`, description: page.dek, images: [{ url: "/site/v1/og-card.jpg", width: 1200, height: 630 }] },
+    // Short enough that Google shows all of it: "Metal Band Name Generator (Free) | Mixstro".
+    title: `${titleCase(page.h1)} (Free) | Mixstro`,
+    description: page.description,
+    openGraph: { type: "website", url: path, title: `${page.h1} · Mixstro`, description: page.description, images: [{ url: "/site/v1/og-card.jpg", width: 1200, height: 630 }] },
   };
 }
 

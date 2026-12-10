@@ -3,6 +3,7 @@ import { JsonLd } from "@/components/json-ld";
 import { SITE_URL } from "@/lib/blog";
 import { generateNames } from "@/lib/band-names/generate.ts";
 import { GENRE_PAGES, type GenrePage } from "@/lib/band-names/genre-pages";
+import { GENRE_WORDS } from "@/lib/band-names/names.ts";
 import { startBandUrl } from "@/lib/band-names/client";
 import { Generator } from "./generator";
 
@@ -33,6 +34,10 @@ const FAQS = [
 export function GeneratorPage({ page }: { page?: GenrePage }) {
   const path = page ? `/band-name-generator/${page.slug}` : "/band-name-generator";
   const initial = generateNames({ seed: Math.floor(Date.now() / 3_600_000), genre: page?.genre });
+  // Genre pages: that genre's questions first, then the shared ones.
+  const faqs = [...(page?.faqs ?? []), ...FAQS];
+  // A fixed list of this genre's hand-written names, so each genre page has its own examples.
+  const examples = page ? GENRE_WORDS[page.genre].names.slice(0, 30) : [];
   const schema = [
     {
       "@context": "https://schema.org",
@@ -42,12 +47,12 @@ export function GeneratorPage({ page }: { page?: GenrePage }) {
       applicationCategory: "MusicApplication",
       operatingSystem: "Any",
       offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
-      description: page?.dek ?? DESCRIPTION,
+      description: page?.description ?? DESCRIPTION,
     },
     {
       "@context": "https://schema.org",
       "@type": "FAQPage",
-      mainEntity: FAQS.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })),
+      mainEntity: faqs.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })),
     },
   ];
 
@@ -80,6 +85,25 @@ export function GeneratorPage({ page }: { page?: GenrePage }) {
                   <li key={t}>{t}</li>
                 ))}
               </ul>
+              <h2>{examples.length} {page.label.toLowerCase()} band name ideas</h2>
+              <p>Some of the names the generator draws from for {page.label.toLowerCase()}. Tap Get 12 names above for fresh ones you can check and share.</p>
+              <ul className="bng-examples">
+                {examples.map((n) => (
+                  <li key={n}>{n}</li>
+                ))}
+              </ul>
+              {page.related && (
+                <p>
+                  More for {page.label.toLowerCase()} musicians on the blog:{" "}
+                  {page.related.map((r, i) => (
+                    <span key={r.href}>
+                      {i > 0 && " and "}
+                      <Link href={r.href}>{r.label}</Link>
+                    </span>
+                  ))}
+                  .
+                </p>
+              )}
             </>
           )}
           <h2>How the generator works</h2>
@@ -114,7 +138,7 @@ export function GeneratorPage({ page }: { page?: GenrePage }) {
             ))}
           </p>
           <h2>Questions</h2>
-          {FAQS.map((f) => (
+          {faqs.map((f) => (
             <section key={f.q}>
               <h3>{f.q}</h3>
               <p>{f.a}</p>

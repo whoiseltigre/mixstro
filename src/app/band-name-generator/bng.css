@@ -99,3 +99,5 @@
 .bng-history strong{font-family:var(--display);font-weight:600;font-size:19px;letter-spacing:-.02em}
 .bng-history .bng-small{margin:0}
 @media (prefers-reduced-motion:reduce){.bng-option,.bng-option .bar{transition:none}}
+.mxb-article ul.bng-examples{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));column-gap:24px;row-gap:0}
+.mxb-article ul.bng-examples li{margin:0 0 .4em}

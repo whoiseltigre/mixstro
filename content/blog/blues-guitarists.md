@@ -23,7 +23,7 @@ The earliest rural blues was mostly vocal music. It wasn't built to tell a story
 
 ### Charley Patton
 
-Born in the 1880s or 1890s (the records are sketchy), Charley Patton is often called the Father of the Delta Blues. He sang with a gravelly voice that carried a long way and played an aggressive, percussive guitar style. He was a real showman, recorded around 70 songs including "Pony Blues" and "High Water Everywhere," and influenced Son House, Howlin' Wolf and Bukka White. He died in 1934. Patton was among the first inductees into the [Blues Hall of Fame](https://blues.org/blues_hof_inductee/charley-patton/) in 1980, and the [Rock & Roll Hall of Fame](https://rockhall.com/inductees/charley-patton/) recognized him in 2021.
+Born in the 1880s or 1890s (the records are sketchy), Charley Patton is often called the Father of the Delta Blues. He sang with a gravelly voice that carried a long way and played an aggressive, percussive guitar style. He was a real showman, recorded around 70 songs including "Pony Blues" and "High Water Everywhere," and influenced Son House, Howlin' Wolf and Bukka White. He died in 1934. Patton was among the first inductees into the [Blues Hall of Fame](https://en.wikipedia.org/wiki/Blues_Hall_of_Fame) in 1980, and the [Rock & Roll Hall of Fame](https://rockhall.com/inductees/charley-patton/) recognized him in 2021.
 
 ![Hands playing a lap steel guitar with a slide](/site/v1/blog/blues-guitarists/photo-1-ebdc83f5 "Photo: Will Carter|https://www.pexels.com/photo/a-person-holding-a-lap-steel-5934046/")
 
