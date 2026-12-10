@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { BackButton, Button, ButtonLink } from "@/components/ui";
 import { Cover } from "@/components/player";
@@ -8,7 +9,7 @@ import { toast } from "@/components/toast";
 import { useMyProjects } from "@/lib/projects-store";
 import { TRACKS_MAX, thisYear, type Track } from "@/lib/projects";
 import { mergeReleases, SOURCE_LABEL, type JourneyAct, type JourneyArtist, type JourneyRelease } from "@/lib/journey-types";
-import { mbJourney, mbSearch, norm } from "@/lib/musicbrainz";
+import { mbJourney, mbSearch } from "@/lib/musicbrainz";
 
 /**
  * "We found your journey": type the name you release under, confirm it's you, and your
@@ -16,6 +17,9 @@ import { mbJourney, mbSearch, norm } from "@/lib/musicbrainz";
  * One tap adds them all to your Projects.
  */
 type Load = { acts: JourneyAct[]; done: boolean };
+
+/** How many rows load a song preview straight away. */
+const PREVIEW_ROWS = 4;
 
 const earliest = (...ys: (number | undefined)[]) => {
   const known = ys.filter((y): y is number => Boolean(y));
@@ -27,12 +31,10 @@ export default function ImportJourney() {
   const { projects, ready, save } = useMyProjects();
   const [name, setName] = useState("");
   const [found, setFound] = useState<{ q: string; artists: JourneyArtist[] }>({ q: "", artists: [] });
-  const [skipped, setSkipped] = useState<string[]>([]);
   const [looking, setLooking] = useState(false);
   const [chosen, setChosen] = useState<JourneyArtist>();
   const [loads, setLoads] = useState<Record<string, Load>>({});
   const started = useRef(new Set<string>());
-  const appleByName = useRef(new Map<string, JourneyArtist>());
   // The Bandcamp artist that shares a card with the Apple one of the same name.
   const bandcampFor = useRef(new Map<string, JourneyArtist>());
   const [picked, setPicked] = useState<Set<string>>(new Set());
@@ -58,7 +60,6 @@ export default function ImportJourney() {
       const lead = apple.apple ?? bandcamp[0];
       const rest = bandcamp.slice(1);
       if (apple.apple && bandcamp[0]) bandcampFor.current.set(apple.apple.id, bandcamp[0]);
-      if (apple.apple) appleByName.current.set(norm(apple.apple.name), apple.apple);
       if (lead) setFound({ q: term, artists: [lead] });
       const mbArtists = await mbPromise;
       if (ctrl.signal.aborted) return;
@@ -67,7 +68,7 @@ export default function ImportJourney() {
       const artists = lead ? [lead, ...rest, ...mbArtists] : mbArtists;
       setFound({ q: term, artists });
       if (!ctrl.signal.aborted) setLooking(false);
-    }, 600);
+    }, 350);
     return () => {
       clearTimeout(t);
       ctrl.abort();
@@ -105,8 +106,10 @@ export default function ImportJourney() {
           return act;
         }
       };
-      const peer = a.id.startsWith("apple:") ? a : a.id.startsWith("bc:") ? undefined : appleByName.current.get(norm(a.name));
-      const bandcamp = a.id.startsWith("bc:") ? a : bandcampFor.current.get(a.id) ?? (peer && bandcampFor.current.get(peer.id));
+      // Each row loads only its own act. Apple's match is a row of its own, so a namesake on
+      // MusicBrainz mustn't borrow its songs (every "Greigh" would look the same).
+      const peer = a.id.startsWith("apple:") ? a : undefined;
+      const bandcamp = a.id.startsWith("bc:") ? a : bandcampFor.current.get(a.id);
       const tasks: Promise<unknown>[] = [];
       if (bandcamp) {
         tasks.push(
@@ -205,14 +208,13 @@ export default function ImportJourney() {
     } else toast("Couldn't add those. Try again.");
   }
 
-  const candidate = found.q === term ? found.artists.find((a) => !skipped.includes(a.id)) : undefined;
-  // Get a head start while they look at the card.
+  // Everyone called that name, in one list: tap yours. No yes/no round per namesake.
+  const matches = useMemo(() => (found.q === term ? found.artists : []), [found, term]);
+  // Load the first few in the background so each row can show a song or two to tell them apart.
   useEffect(() => {
-    if (candidate && !chosen) prefetch(candidate);
-  }, [candidate, chosen, prefetch]);
-  const exhausted = found.q === term && term.length > 1 && !looking && !candidate;
-  // They said "Not me" to everyone we found, which isn't the same as finding nobody.
-  const passedAll = exhausted && found.artists.length > 0;
+    if (!chosen) matches.slice(0, PREVIEW_ROWS).forEach(prefetch);
+  }, [matches, chosen, prefetch]);
+  const exhausted = found.q === term && term.length > 1 && !looking && !matches.length;
 
   return (
     <main className="pt-safe md:pt-6 px-5 md:px-0 pb-40 md:pb-16 flex flex-col gap-6 md:max-w-[560px] md:mx-auto">
@@ -241,55 +243,49 @@ export default function ImportJourney() {
             autoFocus
             className="field-search h-[52px] px-5 text-body"
           />
-          {candidate ? (
-            <div key={candidate.id} className="rise-in glass !bg-[rgb(26_24_22/0.7)] rounded-panel p-4 flex flex-col gap-3.5 relative overflow-hidden">
-              <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-28 opacity-30" style={{ background: "radial-gradient(70% 100% at 50% 0%, #FFB245, transparent)" }} />
-              <div className="relative flex items-center gap-3">
-                <Cover src={candidate.image} size={56} round initial={candidate.name} />
-                <span className="flex-1 flex flex-col min-w-0">
-                  <span className="text-caption font-semibold uppercase tracking-[0.12em] text-gel-pink">Is this you?</span>
-                  <span className="text-title4 font-medium leading-tight truncate">{candidate.name}</span>
-                  <span className="text-footnote text-smoke truncate">
-                    {[candidate.kind === "group" ? "Band" : "Artist", bandcampFor.current.get(candidate.id)?.hint ?? candidate.hint, candidate.since && `since ${candidate.since}`].filter(Boolean).join(" · ")}
-                  </span>
-                </span>
-              </div>
-              <FoundOn artist={candidate} withBandcamp={Boolean(bandcampFor.current.get(candidate.id))} />
-              <div className="relative grid grid-cols-2 gap-2">
-                <button type="button" onClick={() => setSkipped((s) => [...s, candidate.id])} className="h-11 rounded-full border border-paper/20 text-callout hover:border-paper/40 transition">
-                  Not me
-                </button>
-                <button type="button" onClick={() => confirm(candidate)} className="press h-11 rounded-full bg-paper text-ink text-callout font-semibold">
-                  {candidate.kind === "group" ? "I play in it" : "Yes, that's me"}
-                </button>
-              </div>
+          {matches.length > 0 ? (
+            <div className="rise-in flex flex-col gap-2.5">
+              <p className="text-footnote font-semibold uppercase tracking-[0.12em] text-gel-pink pt-1">
+                {matches.length === 1 ? "Is this you?" : `${matches.length} found. Which one is you?`}
+              </p>
+              <ul className="flex flex-col gap-2">
+                {matches.map((a) => (
+                  <li key={a.id}>
+                    <MatchRow artist={a} bandcamp={bandcampFor.current.get(a.id)} load={loads[a.id]} onPick={() => confirm(a)} />
+                  </li>
+                ))}
+              </ul>
+              {looking && <p className="text-footnote text-smoke px-1">Still looking for more…</p>}
+              <Link href={`/me/projects?add=${encodeURIComponent(term)}`} className="self-center text-callout text-smoke underline underline-offset-4 decoration-paper/25 py-2">
+                {matches.length === 1 ? "Not you? Add it yourself" : "None of these? Add it yourself"}
+              </Link>
             </div>
           ) : looking ? (
             <p className="text-callout text-smoke">Looking for {term}…</p>
           ) : exhausted ? (
             <div className="rise-in flex flex-col gap-3 pt-1">
               <p className="text-callout text-smoke leading-snug">
-                {passedAll
-                  ? `That's everyone we found called "${term}". Try another spelling or a band you were in, or add it yourself and paste a link or two.`
-                  : `We couldn't find "${term}" on Apple Music, Bandcamp or MusicBrainz. Try another spelling, or add it yourself and paste a link or two.`}
+                {`We couldn't find "${term}" on Apple Music, Bandcamp or MusicBrainz. Try another spelling, or add it yourself and paste a link or two.`}
               </p>
               <div className="grid grid-cols-2 gap-2.5">
                 <ButtonLink href={`/me/projects?add=${encodeURIComponent(term)}`} size="md" className="w-full px-0">
                   Add it yourself
                 </ButtonLink>
-                {passedAll ? (
-                  <Button variant="glass" size="md" onClick={() => setSkipped([])} className="w-full px-0">
-                    Show them again
-                  </Button>
-                ) : (
-                  <Button variant="glass" size="md" onClick={() => { setName(""); document.getElementById("journey-name")?.focus(); }} className="w-full px-0">
-                    Clear search
-                  </Button>
-                )}
+                <Button variant="glass" size="md" onClick={() => { setName(""); document.getElementById("journey-name")?.focus(); }} className="w-full px-0">
+                  Clear search
+                </Button>
               </div>
             </div>
           ) : null}
         </div>
+      )}
+
+      {chosen && (
+        <button type="button" onClick={() => setChosen(undefined)} className="-mt-2 self-start flex items-center gap-2.5 pl-1 pr-3.5 py-1 rounded-full bg-paper/6 border border-paper/10 text-footnote">
+          <Cover src={chosen.image} size={26} round initial={chosen.name} />
+          <span className="font-medium">{chosen.name}</span>
+          <span className="text-smoke">Not you? Change</span>
+        </button>
       )}
 
       {chosen && loading && !acts.length && (
@@ -416,6 +412,31 @@ function sourcesOf(list: JourneyRelease[]) {
   return names.join(" and ");
 }
 
+/**
+ * One act in the list: photo, name, where they're from, where we found them, and their latest
+ * songs once those load, which is usually what tells two acts with one name apart.
+ */
+function MatchRow({ artist, bandcamp, load, onPick }: { artist: JourneyArtist; bandcamp?: JourneyArtist; load?: Load; onPick: () => void }) {
+  const own = load?.acts.find((x) => x.relation === "self") ?? load?.acts[0];
+  // Newest first; titles alone are enough to recognise your own songs.
+  const songs = (own?.releases ?? []).slice(0, 2).map((r) => r.title);
+  const bands = (load?.acts ?? []).filter((x) => x.relation === "band").map((x) => x.name).slice(0, 2);
+  const preview = songs.length ? songs.join(", ") : bands.length ? `Played in ${bands.join(", ")}` : load?.done ? undefined : "…";
+  const where = [artist.kind === "group" ? "Band" : "Artist", bandcamp?.hint ?? artist.hint, artist.since && `since ${artist.since}`].filter(Boolean).join(" · ");
+  return (
+    <button type="button" onClick={onPick} className="press w-full flex items-center gap-3.5 p-3 rounded-tile bg-stage border border-paper/10 text-left hover:border-paper/25 transition">
+      <Cover src={artist.image ?? bandcamp?.image} size={60} round initial={artist.name} />
+      <span className="flex-1 min-w-0 flex flex-col gap-0.5">
+        <span className="text-body-lg font-semibold leading-tight truncate">{artist.name}</span>
+        <span className="text-footnote text-smoke truncate">{where}</span>
+        {preview && <span className="text-footnote text-paper/80 truncate">{preview === "…" ? <span className="text-smoke">Loading songs…</span> : preview}</span>}
+        <FoundOn artist={artist} withBandcamp={Boolean(bandcamp)} />
+      </span>
+      <svg aria-hidden="true" width="8" height="14" viewBox="0 0 8 14" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="text-paper/40 shrink-0"><path d="M1 1l6 6-6 6" /></svg>
+    </button>
+  );
+}
+
 /** Where we found this act, so a small act can tell its own card from a namesake's. */
 function FoundOn({ artist, withBandcamp }: { artist: JourneyArtist; withBandcamp: boolean }) {
   const where = [
@@ -425,12 +446,11 @@ function FoundOn({ artist, withBandcamp }: { artist: JourneyArtist; withBandcamp
   ].filter(Boolean) as string[];
   if (!where.length) return null;
   return (
-    <div className="relative flex items-center gap-1.5 flex-wrap">
-      <span className="text-caption text-smoke">Found on</span>
+    <span className="flex items-center gap-1 flex-wrap pt-1">
       {where.map((w) => (
-        <span key={w} className="text-caption font-medium px-2 py-0.5 rounded-full bg-paper/8 border border-paper/12">{w}</span>
+        <span key={w} className="text-caption font-medium text-paper/75 px-2 py-px rounded-full bg-paper/8">{w}</span>
       ))}
-    </div>
+    </span>
   );
 }
 

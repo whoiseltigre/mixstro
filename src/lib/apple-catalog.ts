@@ -181,6 +181,30 @@ export async function catalogSearch(term: string, entity: Entity, limit = 10): P
   return itunes(`search?term=${encodeURIComponent(q)}&entity=${entity}&limit=${limit}`);
 }
 
+/**
+ * Artists and albums for one term in a single request (the Apple Music API takes several types at
+ * once), so a name lookup costs one round trip instead of two.
+ */
+export async function catalogSearchArtistsAndAlbums(term: string, limit = 25): Promise<{ artists: CatalogItem[]; albums: CatalogItem[] }> {
+  const q = term.trim();
+  if (!q) return { artists: [], albums: [] };
+  if (appleMusicConfigured()) {
+    const body = await am<{ results?: Record<string, { data?: Resource[] }> }>(`search?types=artists,albums&limit=${Math.min(limit, 25)}&term=${encodeURIComponent(q)}`);
+    if (body) return { artists: items(body.results?.artists?.data), albums: items(body.results?.albums?.data) };
+  }
+  const [artists, albums] = await Promise.all([itunes(`search?term=${encodeURIComponent(q)}&entity=musicArtist&limit=${limit}`), itunes(`search?term=${encodeURIComponent(q)}&entity=album&limit=${limit}`)]);
+  return { artists, albums };
+}
+
+/** The artist behind an album, for when an act shows up in album results but not artist ones. */
+export async function albumArtist(albumId: number): Promise<CatalogItem | undefined> {
+  if (appleMusicConfigured()) {
+    const body = await am<{ data?: Resource[] }>(`albums/${albumId}/artists`);
+    if (body) return items(body.data)[0];
+  }
+  return (await itunes(`lookup?id=${albumId}`)).find((r) => r.artistId) ?? undefined;
+}
+
 /** An artist's best-known songs, most popular first. */
 export async function artistSongs(artistId: number, limit = 3): Promise<CatalogItem[]> {
   if (appleMusicConfigured()) {

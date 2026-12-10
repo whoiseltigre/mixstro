@@ -25,7 +25,8 @@ export async function bandcampArtists(name: string): Promise<JourneyArtist[]> {
       method: "POST",
       headers: { ...UA, "Content-Type": "application/json" },
       body: JSON.stringify({ search_text: name, search_filter: "b", full_page: false, fan_id: null }),
-      signal: AbortSignal.timeout(6000),
+      // The name lookup waits on this, so a slow Bandcamp mustn't hold up Apple's answer.
+      signal: AbortSignal.timeout(2500),
     });
     if (!res.ok) return [];
     const hits = ((await res.json()) as { auto?: { results?: Hit[] } }).auto?.results ?? [];
