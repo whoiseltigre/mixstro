@@ -1,8 +1,27 @@
+import type { Metadata } from "next";
 import Image from "next/image";
 import { Wordmark } from "@/components/ui";
 import { redirect } from "next/navigation";
 import { getViewer } from "@/lib/people";
 import { SignInButtons } from "./sign-in-buttons";
+
+// app.mixstro.com's front door. The marketing homepage is mixstro.com; this page is the sign-in.
+const DESCRIPTION = "Sign in to Mixstro or create your free profile. Put every band you've played in on one page and find bandmates, jams and gigs.";
+export const metadata: Metadata = {
+  metadataBase: new URL("https://app.mixstro.com"),
+  title: "Sign in or join free · Mixstro",
+  description: DESCRIPTION,
+  alternates: { canonical: "/" },
+  openGraph: {
+    type: "website",
+    siteName: "Mixstro",
+    url: "/",
+    title: "Mixstro: Where musicians meet",
+    description: DESCRIPTION,
+    images: [{ url: "https://mixstro.com/site/v1/og-card.jpg", width: 1200, height: 630 }],
+  },
+  twitter: { card: "summary_large_image" },
+};
 
 export default async function Welcome({ searchParams }: { searchParams: Promise<{ code?: string }> }) {
   // If Supabase sends a sign-in back to the plain address, finish it like the normal callback does.

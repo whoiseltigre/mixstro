@@ -31,7 +31,7 @@ In 1967, Elton John, then 20, and Bernie Taupin, 17, answered the same newspaper
 
 ![A songwriter writing lyrics in a notebook with a guitar in his lap](/site/v1/blog/best-songwriting-duos/photo-1-e6c88bc0 "Photo: MART PRODUCTION|https://www.pexels.com/@MART-PRODUCTION")
 
-Together they've made about 30 albums, with songs like "Your Song," "Rocket Man," "Tiny Dancer," "Bennie and the Jets," "Goodbye Yellow Brick Road" and "I'm Still Standing." They were inducted into the Songwriters Hall of Fame in 1992, won the [Oscar for Best Original Song](https://variety.com/2020/music/news/elton-john-wins-oscar-rocketman-song-im-gonna-love-me-again-bernie-taupin-1203498618/) in 2020 for "(I'm Gonna) Love Me Again" from *Rocketman*, and received the Library of Congress [Gershwin Prize](https://www.loc.gov/programs/gershwin-prize/) in 2024.
+Together they've made about 30 albums, with songs like "Your Song," "Rocket Man," "Tiny Dancer," "Bennie and the Jets," "Goodbye Yellow Brick Road" and "I'm Still Standing." They were inducted into the Songwriters Hall of Fame in 1992, won the [Oscar for Best Original Song](https://variety.com/2020/music/news/elton-john-wins-oscar-rocketman-song-im-gonna-love-me-again-bernie-taupin-1203498618/) in 2020 for "(I'm Gonna) Love Me Again" from *Rocketman*, and received the Library of Congress [Gershwin Prize](https://en.wikipedia.org/wiki/Library_of_Congress_Gershwin_Prize_for_Popular_Song) in 2024.
 
 ## Burt Bacharach and Hal David
 
@@ -49,7 +49,7 @@ Over the next decade they wrote "Up on the Roof" (The Drifters), "The Loco-Motio
 
 ## Nickolas Ashford and Valerie Simpson
 
-Ashford and Simpson met in a Harlem church in the early 1960s and became one of Motown's great writing teams. They wrote "Ain't No Mountain High Enough," "Ain't Nothing Like the Real Thing" and "You're All I Need to Get By" for Marvin Gaye and Tammi Terrell, "Let's Go Get Stoned" for Ray Charles, and "I'm Every Woman" for Chaka Khan, which Whitney Houston took back into the top five in 1993. They also had their own hits as a duo, like "Solid." They were inducted into the [Songwriters Hall of Fame](https://www.songhall.org/profile/Nickolas_Ashford) in 2002.
+Ashford and Simpson met in a Harlem church in the early 1960s and became one of Motown's great writing teams. They wrote "Ain't No Mountain High Enough," "Ain't Nothing Like the Real Thing" and "You're All I Need to Get By" for Marvin Gaye and Tammi Terrell, "Let's Go Get Stoned" for Ray Charles, and "I'm Every Woman" for Chaka Khan, which Whitney Houston took back into the top five in 1993. They also had their own hits as a duo, like "Solid." They were inducted into the [Songwriters Hall of Fame](https://en.wikipedia.org/wiki/Ashford_%26_Simpson) in 2002.
 
 ## The Sherman Brothers
 
