@@ -116,7 +116,9 @@ export default async function Join({ params }: Params) {
                 {years || lineup ? <br /> : null}
                 {waiting
                   ? `You're in as soon as ${invite.from.first_name} or a bandmate says yes. We'll let you know.`
-                  : "Confirm your spot and the band shows on your profile too, with everyone who played in it."}
+                  : invite.shared
+                    ? "Ask to join and a bandmate lets you in. Then the band shows on your profile too, with everyone who played in it."
+                    : "Confirm your spot and the band shows on your profile too, with everyone who played in it."}
               </p>
             </div>
           </div>
