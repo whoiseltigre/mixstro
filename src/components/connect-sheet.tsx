@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState, useTransition } from "react";
 import { connect, connectReady } from "@/app/(app)/actions";
-import type { Musician } from "@/lib/mock";
+import { type Musician, callName } from "@/lib/mock";
 
 const MAX = 280;
 
@@ -12,7 +12,7 @@ export type ConnectPerson = Pick<Musician, "id" | "username" | "name" | "instrum
 
 /** Three openers written for this person: one tap sends one. */
 export function openers(m: ConnectPerson): string[] {
-  const first = m.name.split(" ")[0];
+  const first = callName(m);
   const plays = m.instrument && m.instrument !== "Musician" ? m.instrument.toLowerCase() : "";
   return [
     m.shared?.length
@@ -31,7 +31,7 @@ export function openers(m: ConnectPerson): string[] {
  * because musicians answer people they can hear.
  */
 export function ConnectSheet({ person, onClose, onSent }: { person: ConnectPerson; onClose: () => void; onSent: () => void }) {
-  const first = person.name.split(" ")[0];
+  const first = callName(person);
   const [ready, setReady] = useState<boolean | null>(null);
   const [own, setOwn] = useState("");
   const [error, setError] = useState("");

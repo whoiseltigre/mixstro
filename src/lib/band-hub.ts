@@ -102,6 +102,8 @@ export type BandHub = {
   /** Upcoming rehearsals, soonest first. Undefined before the database has them. */
   rehearsals?: Rehearsal[];
   setlists?: Setlist[];
+  /** Your own area, to start "Based in" with when the band has none yet. */
+  myArea?: string;
 };
 
 const DEMO_REHEARSALS = (): Rehearsal[] => {
@@ -179,6 +181,7 @@ export async function getBandHub(id: string): Promise<BandHub | null> {
   return {
     band,
     projectId: mine ? String(mine.project_id) : null,
+    myArea: viewer.profile?.neighborhood ?? undefined,
     bills: ((bills ?? []) as Bill[]).map((b) => ({ showId: String(b.show_id), fromBand: String(b.from_band), fromName: b.from_name, date: b.show_date, venue: b.venue })),
     chat: myBands.find((b) => b.id === id) ?? null,
     demo: false,

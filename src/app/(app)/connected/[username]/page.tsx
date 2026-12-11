@@ -1,3 +1,4 @@
+import { callName } from "@/lib/mock";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ButtonLink } from "@/components/ui";
@@ -14,7 +15,7 @@ export default async function Connected({ params }: { params: Promise<{ username
   const view = await getProfile(username);
   if (!view) notFound();
   const { person: m, viewerPhoto } = view;
-  const first = m.name.split(" ")[0];
+  const first = callName(m);
   const overlap = m.distanceMi
     ? `You're ${m.distanceMi} miles apart and both ${m.commitment.toLowerCase()}.`
     : m.sameCommitment

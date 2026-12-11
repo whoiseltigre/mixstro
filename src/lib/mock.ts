@@ -116,3 +116,12 @@ export const THREADS = [
   { id: "eli", with: "eli", preview: "We have a rehearsal space in Silver Lake. Want to come play Thursday?", time: "7:42 PM", unread: true },
   { id: "maya", with: "maya", preview: "Voice note · 0:31", time: "Tue", unread: false },
 ];
+
+const UUID_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-/i;
+/**
+ * What to call someone in a button or greeting ("Connect with …"). Real profiles store only the
+ * first name they typed, so use all of it ("Mary Kate"); sample musicians carry a full name.
+ */
+export function callName(m: { id?: string; name: string; sample?: boolean }) {
+  return !m.sample && m.id && UUID_ID.test(m.id) ? m.name.trim() : m.name.split(" ")[0];
+}

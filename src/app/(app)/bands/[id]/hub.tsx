@@ -19,7 +19,7 @@ import { addShow, answerBill, answerRehearsal, closeSpot, findBands, planRehears
 type Panel = "add" | "edit" | "show" | "spot" | "invite" | "rehearsal" | "setlist" | "fillin" | null;
 
 const SHEET =
-  "md:max-w-[480px] max-h-[92dvh] overflow-y-auto rounded-t-hero md:rounded-hero bg-stage border border-paper/10 px-5 pt-3 pb-[max(20px,env(safe-area-inset-bottom))] flex flex-col gap-4";
+  "md:max-w-[480px] max-h-[92dvh] overflow-y-auto rounded-t-hero md:rounded-hero bg-stage border border-paper/10 px-5 pt-7 md:pt-5 pb-[max(20px,env(safe-area-inset-bottom))] flex flex-col gap-4";
 
 /** Your band: the photo up top, four shortcuts, what's next, then each list with its own + button. */
 export function BandHubView({ hub }: { hub: BandHub }) {
@@ -341,7 +341,7 @@ function EditForm({ hub, onDone }: { hub: BandHub; onDone: () => void }) {
   const { band } = hub;
   const close = useSheetClose();
   const [bio, setBio] = useState(band.bio ?? "");
-  const [city, setCity] = useState(band.city ?? "");
+  const [city, setCity] = useState(band.city ?? hub.myArea ?? "");
   const [genres, setGenres] = useState(band.genres.join(", "));
   const [status, setStatus] = useState<BandStatus>(band.status);
   const [photo, setPhoto] = useState<string | null>(band.photo ?? null);

@@ -12,7 +12,7 @@ export const dynamic = "force-dynamic";
 // Newness is shown by the "New" tag on the card, not by a shelf of its own.
 const SHELVES: { title: string; sub: string; color: string; match: (p: BoardPost) => boolean }[] = [
   { title: "Your posts", sub: "See who answered", color: "#F5F1EC", match: (p) => p.mine },
-  { title: "Bands looking for members", sub: "Open spots in bands and projects", color: GEL.blue, match: (p) => p.kind === "Band seeking" && !p.paid },
+  { title: "Bands looking for members", sub: "Open spots in bands and projects", color: GEL.blue, match: (p) => p.kind === "Band seeking" },
   { title: "Sessions and paid work", sub: "Studio days, subs and shows", color: GEL.teal, match: (p) => p.kind === "Session" || p.paid },
   { title: "Collabs and co-writes", sub: "Writing, remote projects, just for fun", color: GEL.pink, match: (p) => p.kind === "Collab" },
   { title: "More near you", sub: "Everything else posted nearby", color: COLOR.tungsten, match: () => true },
