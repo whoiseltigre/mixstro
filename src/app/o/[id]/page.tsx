@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { getViewer } from "@/lib/people";
 import { getPublicOpening } from "@/lib/public-opening";
 import { OpeningView, headline } from "./view";
@@ -11,7 +11,7 @@ import { OpeningView, headline } from "./view";
  */
 export const dynamic = "force-dynamic";
 
-type Params = { params: Promise<{ id: string }> };
+type Params = { params: Promise<{ id: string }>; searchParams?: Promise<{ from?: string }> };
 
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const o = await getPublicOpening((await params).id);
@@ -21,11 +21,13 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   return { title, description, robots: { index: false }, openGraph: { title, description }, twitter: { card: "summary", title, description } };
 }
 
-export default async function OpeningPage({ params }: Params) {
+export default async function OpeningPage({ params, searchParams }: Params) {
   const { id } = await params;
   const o = await getPublicOpening(id);
-  if (!o) notFound();
   const viewer = await getViewer();
+  // A Board post that isn't shared publicly: sign in first, then the post opens (the cookie is set already).
+  if (!o && !viewer && (await searchParams)?.from === "board") redirect("/?for=post");
+  if (!o) notFound();
   let answered = false;
   if (viewer) {
     // Across a block the opening simply isn't there for you.

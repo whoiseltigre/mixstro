@@ -103,6 +103,7 @@ export default async function PublicProfile({ params }: Params) {
             <div className="flex gap-2 flex-wrap text-footnote pt-1">
               <span className="px-3 py-1.5 rounded-full border border-paper/16">{m.lookingFor}</span>
             </div>
+            {m.bio && <p className="pt-1 text-body leading-[1.5] text-paper/90 text-pretty whitespace-pre-line max-w-[560px]">{m.bio}</p>}
             <OpenToChips ids={openTo} className="pt-1" />
           </div>
 

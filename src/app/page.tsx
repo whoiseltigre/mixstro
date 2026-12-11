@@ -23,9 +23,9 @@ export const metadata: Metadata = {
   twitter: { card: "summary_large_image" },
 };
 
-export default async function Welcome({ searchParams }: { searchParams: Promise<{ code?: string }> }) {
+export default async function Welcome({ searchParams }: { searchParams: Promise<{ code?: string; for?: string }> }) {
   // If Supabase sends a sign-in back to the plain address, finish it like the normal callback does.
-  const { code } = await searchParams;
+  const { code, for: why } = await searchParams;
   if (code && /^[\w-]{8,200}$/.test(code)) redirect(`/auth/callback?code=${code}`);
   // Already signed in: straight to the app, or to signup if there's no profile yet.
   const viewer = await getViewer();
@@ -53,6 +53,11 @@ export default async function Welcome({ searchParams }: { searchParams: Promise<
             <p className="max-w-[320px] md:max-w-[400px] text-body md:text-body-lg leading-[1.45] text-smoke text-pretty">
               Show off your whole musical journey, find the people to start or fill out a band, and meet the musicians and gigs near you.
             </p>
+            {why === "post" && (
+              <p className="self-start rounded-tile bg-gel-blue/14 text-gel-blue text-footnote font-semibold px-3.5 py-2.5 text-pretty">
+                Someone shared a Board post with you. Join free to see it.
+              </p>
+            )}
           </div>
           <SignInButtons />
         </section>

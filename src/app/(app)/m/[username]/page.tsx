@@ -95,6 +95,7 @@ export default async function Profile({ params }: { params: Promise<{ username: 
             .filter(Boolean)
             .flatMap((el, i) => (i ? [<span key={`d${i}`} aria-hidden="true" className="text-smoke">·</span>, el] : [el]))}
         </p>
+        {m.bio && <p className="text-body leading-[1.5] text-paper/90 text-pretty whitespace-pre-line max-w-[560px]">{m.bio}</p>}
         <OpenToChips ids={extras.openTo} />
         <MutualsRow mutuals={mutuals} first={first} />
         {status === "asked" && <QuickReplies otherId={m.id} username={m.username} first={first} note={connection?.note} />}

@@ -101,6 +101,8 @@ type ProfileRow = {
   last_active_at: string;
   verified_at: string | null;
   onboarded_at: string | null;
+  /** Only on single-profile reads ("About me"). */
+  bio?: string | null;
 };
 
 type InfluenceRow = { profile_id: string; artist_id: string; artist_name: string; image_url: string | null; rank: number };
@@ -175,6 +177,7 @@ function toMusician(row: ProfileRow, influences: InfluenceRow[], viewer: Viewer)
     instruments: row.instruments,
     genreList: row.genres,
     goals: row.goals,
+    bio: row.bio?.trim() || undefined,
     bands: [],
   };
 }
@@ -492,7 +495,7 @@ export const getProfile = cache(async (username: string): Promise<ProfileView | 
   }
   const { data } = await viewer.supabase
     .from("profiles")
-    .select(PROFILE_COLUMNS)
+    .select(`${PROFILE_COLUMNS}, bio`)
     .eq("username", username.toLowerCase())
     .maybeSingle<ProfileRow>();
   if (!data) {

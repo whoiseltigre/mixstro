@@ -34,6 +34,8 @@ export type Musician = {
   /** They've left most Connects unanswered lately: ranked lower, never labelled. */
   slowToReply?: boolean;
   lookingFor: string;
+  /** "About me": a short line in their own words. */
+  bio?: string;
   /** For search filters. Samples fall back to `instrument` and `genres`. */
   instruments?: string[];
   genreList?: string[];
@@ -69,6 +71,7 @@ export const MUSICIANS: Musician[] = [
     sample: true,
     username: "maya",
     name: "Maya Torres",
+    bio: "Bass player, ten years in. Pocket first, solos never. Looking for a drummer who listens.",
     instrument: "Bass",
     genres: "Neo-soul, funk",
     neighborhood: "Echo Park",
