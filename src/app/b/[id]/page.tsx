@@ -7,6 +7,7 @@ import { STATUS_LABEL, bandYears, getBandPage, showDate, spotAnswer, type BandMe
 import { PROVIDER_LABEL } from "@/lib/clips";
 import { APP_ORIGIN } from "@/lib/public-profile";
 import { JsonLd } from "@/components/json-ld";
+import { NOINDEX, bandIsIndexable } from "@/lib/indexable";
 import { BAND_GLOW, nameWash } from "@/lib/projects";
 import { createClient } from "@/lib/supabase/server";
 import { FadeImg } from "@/components/fade-image";
@@ -46,6 +47,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
     title,
     description,
     alternates: { canonical: `${APP_ORIGIN}/b/${band.id}` },
+    ...(!bandIsIndexable(band) && { robots: NOINDEX }),
     openGraph: { type: "website", title, description, url: `${APP_ORIGIN}/b/${band.id}`, siteName: "Mixstro", images },
     twitter: { card: images ? "summary_large_image" : "summary", title, description },
   };

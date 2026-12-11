@@ -2,7 +2,7 @@
 title: "Types of Metal: Every Major Metal Genre Explained"
 slug: types-of-metal
 date: 2024-10-30
-updated: 2026-11-01
+updated: 2026-12-11
 description: "The main types of metal explained, from heavy metal and thrash to death, black, doom, power, nu and progressive metal, with two tracks to start each genre."
 excerpt: "Eight metal genres, two tracks each, and the mood that goes with them. Earplugs recommended."
 cover: "/site/v1/blog/types-of-metal/cover-0c1a2463"
@@ -64,7 +64,7 @@ Known for its haunting, atmospheric sounds and corpse-paint aesthetics, black me
   - [Darkthrone: Transilvanian Hunger](https://www.youtube.com/watch?v=SBwu83RR6ZU)
 - **Official sites:**
   - [Mayhem Official](https://thetruemayhem.com)
-  - [Darkthrone Official](https://www.darkthrone.no)
+  - [Darkthrone on Wikipedia](https://en.wikipedia.org/wiki/Darkthrone)
 - **The vibe:** Corpse paint, frozen forests, and feelings that even the sun might be afraid of you
 
 ## Doom Metal: Slower, Heavier, and Melancholic
@@ -101,7 +101,7 @@ Born in the late ’90s with bands like Korn and Limp Bizkit, nu metal blends el
   - [Korn: Freak on a Leash](https://www.youtube.com/watch?v=jRGrNDV2mKc)
   - [Limp Bizkit: Break Stuff](https://www.youtube.com/watch?v=ZpUYjpKg9KY)
 - **Official sites:**
-  - [Korn Official](https://www.korn.com)
+  - [Korn Official](https://kornofficial.com)
   - [Limp Bizkit Official](https://limpbizkit.com)
 - **The vibe:** High school angst, baggy jeans, and dark alleys in daylight
 

@@ -11,6 +11,7 @@ import { ButtonLink, VerifiedMark, Wordmark } from "@/components/ui";
 import { requestOrigin } from "@/lib/origin";
 import { APP_ORIGIN, getPublicPage, plays } from "@/lib/public-profile";
 import { JsonLd } from "@/components/json-ld";
+import { NOINDEX, profileIsIndexable } from "@/lib/indexable";
 
 /**
  * Someone's music page for people without a Mixstro account: what a shared
@@ -42,6 +43,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
     title,
     description,
     alternates: { canonical: `${APP_ORIGIN}/@${p.username}` },
+    ...(!profileIsIndexable(page) && { robots: NOINDEX }),
     openGraph: { type: "profile", title, description, url: `${APP_ORIGIN}/@${p.username}`, siteName: "Mixstro", images: [image] },
     twitter: { card: "summary_large_image", title, description, images: [image.url] },
   };
