@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useEffect, useState, useSyncExternalStore } from "react";
 
 /**
@@ -38,7 +39,7 @@ export function toast(message: string, opts: { action?: Toast["action"]; duratio
   return id;
 }
 
-const pending = new Map<number, () => void>();
+const pending = new Map<number, () => Promise<unknown> | void>();
 
 if (typeof window !== "undefined") {
   window.addEventListener("pagehide", () => {
@@ -57,7 +58,7 @@ export function undoable({ message, commit, undo, duration = 5000 }: { message: 
     if (settled) return;
     settled = true;
     pending.delete(id);
-    void commit();
+    return commit();
   };
   const id = toast(message, {
     duration,
@@ -73,6 +74,22 @@ export function undoable({ message, commit, undo, duration = 5000 }: { message: 
   });
   pending.set(id, doCommit);
   setTimeout(doCommit, duration);
+}
+
+/**
+ * For screens that use `undoable()`: leaving the screen (Back, a tab) saves any removal still
+ * waiting on its Undo right away, then refreshes, so the next screen never shows it again.
+ */
+export function useSaveRemovalsOnLeave() {
+  const router = useRouter();
+  useEffect(
+    () => () => {
+      const waiting = [...pending.values()];
+      pending.clear();
+      if (waiting.length) void Promise.all(waiting.map((c) => c())).then(() => router.refresh());
+    },
+    [router],
+  );
 }
 
 export function Toaster() {

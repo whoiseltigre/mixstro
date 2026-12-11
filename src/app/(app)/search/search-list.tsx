@@ -20,6 +20,14 @@ const LOOKING = [
 ];
 
 const instrumentsOf = (m: Musician) => m.instruments?.length ? m.instruments : [m.instrument];
+/** "Drum kit" → "Drums" (its family), so the Plays filter groups kits, hand drums and plain "Drums". */
+const playsOf = (m: Musician) => [...new Set(instrumentsOf(m).map((i) => familyOf(i)?.label ?? i))];
+/** Every word someone might type for what a person plays: "Drum kit", "drummer", "Drums"… */
+const playWords = (m: Musician) =>
+  instrumentsOf(m).flatMap((i) => {
+    const fam = familyOf(i);
+    return [i, nounFor(i), ...(fam ? [fam.id, fam.label, fam.noun] : [])];
+  });
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 const genresOf = (m: Musician) => (m.genreList?.length ? m.genreList : m.genres.split(", ")).map(cap);
 
@@ -50,13 +58,15 @@ export function SearchList({ people, bands = [], plays = [], initialTab = "peopl
   };
 
   // Only offer choices someone here actually has, most common first.
-  const options = useMemo(() => ({ plays: ranked(people.flatMap(instrumentsOf)), genres: ranked(people.flatMap(genresOf)) }), [people]);
+  const options = useMemo(() => ({ plays: ranked(people.flatMap(playsOf)), genres: ranked(people.flatMap(genresOf)) }), [people]);
   const hasDistances = people.some((m) => m.distanceMi !== undefined);
 
   const s = q.trim().toLowerCase();
+  // "drums" / "guitars": also try the singular, so plurals find people.
+  const terms = s.length > 3 && s.endsWith("s") ? [s, s.slice(0, -1)] : [s];
   const results = people.filter((m) => {
-    if (s && ![m.name, m.instrument, m.genres, m.neighborhood, ...m.influences.map((a) => a.name)].some((v) => v.toLowerCase().includes(s))) return false;
-    if (f.plays.length && !instrumentsOf(m).some((i) => f.plays.includes(i))) return false;
+    if (s && ![m.name, m.instrument, m.genres, m.neighborhood, ...playWords(m), ...m.influences.map((a) => a.name)].some((v) => terms.some((t) => v.toLowerCase().includes(t)))) return false;
+    if (f.plays.length && !playsOf(m).some((i) => f.plays.includes(i))) return false;
     if (f.genres.length && !genresOf(m).some((g) => f.genres.includes(g))) return false;
     if (f.remote && !m.remote) return false;
     if (!f.remote && f.within !== null && (m.distanceMi === undefined || m.distanceMi > f.within)) return false;
