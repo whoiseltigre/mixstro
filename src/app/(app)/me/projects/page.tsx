@@ -548,7 +548,7 @@ function OnMixstro({ name }: { name: string }) {
   return (
     <div className="rounded-card-lg border border-gel-blue/40 bg-gel-blue/8 px-4 py-3 flex flex-col gap-2">
       <p className="text-footnote text-paper/85 text-pretty">
-        This band is already on Mixstro. Save yours here, then ask a member to tag you and youAlready on Mixstro. Save yours here, then ask a member to tag you so you join their lineup.rsquo;ll join their lineup.
+        This band is already on Mixstro. Save yours here, then ask a member to tag you so you join their lineup.
       </p>
       {hits.map((b) => (
         <Link key={b.id} href={`/b/${b.id}`} className="self-start h-10 px-4 rounded-full bg-paper/10 hover:bg-paper/16 text-subhead font-semibold flex items-center gap-1.5">
