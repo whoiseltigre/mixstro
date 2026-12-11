@@ -47,7 +47,7 @@ export function QuickReplies({
           {note}
         </p>
       )}
-      <div className="hscroll flex gap-2" role="group" aria-label={`Quick answers to ${first}`}>
+      <div className="flex flex-wrap gap-2" role="group" aria-label={`Quick answers to ${first}`}>
         <button type="button" disabled={pending} onClick={() => tap("jam")} className={`${chip} bg-paper text-ink border-paper font-semibold`}>
           Down to jam
         </button>

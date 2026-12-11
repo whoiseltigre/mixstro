@@ -1,5 +1,6 @@
 "use client";
 
+import { callName } from "@/lib/mock";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { PersonPhoto } from "@/components/person-photo";
@@ -37,7 +38,7 @@ export function RoleAlertCard({ alert }: { alert: RoleAlert }) {
         </span>
       </Link>
       <Link href={`/m/${m.username}`} className="h-11 px-3.5 rounded-full bg-paper text-ink text-footnote font-semibold flex items-center shrink-0">
-        See {m.name.split(" ")[0]}
+        See {callName(m)}
       </Link>
       <button
         type="button"

@@ -62,7 +62,8 @@ export function asSampleFor(m: Musician, viewer?: Viewer | null): Musician {
 
 /** Once this many real musicians show up for you, sample people step aside in search and Messages. */
 export const ENOUGH_REAL = 20;
-const ENOUGH_REAL_CHATS = 3;
+/** Example chats only fill an empty inbox: one real conversation and they step aside, so nobody replies to a sample. */
+const ENOUGH_REAL_CHATS = 1;
 
 function withSamples(people: Musician[], size: number, viewer: Viewer) {
   return [...people, ...SAMPLES(viewer)].slice(0, size);
