@@ -15,6 +15,7 @@ import { nameWash } from "@/lib/projects";
 const WITHIN = [5, 10, 25, 50];
 /** Close enough to rehearse with: listed before people farther away. */
 const NEAR_MI = 60;
+const nearRank = (m: Musician) => (m.sample ? 2 : (m.distanceMi ?? 0) > NEAR_MI ? 1 : 0);
 const LOOKING = [
   { id: "band", label: "Bands and members", goals: ["start_project", "join_band"], hint: /band|member|bassist|drummer|singer|guitarist/i },
   { id: "jam", label: "Jams and co-writing", goals: ["jam"], hint: /jam|co-?writ/i },
@@ -70,7 +71,8 @@ export function SearchList({ people, bands = [], plays = [], initialTab = "peopl
   });
   if (f.within !== null && !f.remote) results.sort((a, b) => (a.distanceMi ?? 1e9) - (b.distanceMi ?? 1e9));
   // Otherwise keep the best profiles first, but people within driving distance before people in another state.
-  else results.sort((a, b) => Number((a.distanceMi ?? 0) > NEAR_MI) - Number((b.distanceMi ?? 0) > NEAR_MI));
+  // Sample musicians stay last.
+  else results.sort((a, b) => nearRank(a) - nearRank(b));
 
   const active = f.plays.length + f.genres.length + (f.within !== null || f.remote ? 1 : 0) + (f.looking ? 1 : 0);
   const toggle = (key: "plays" | "genres", v: string) => set({ ...f, [key]: f[key].includes(v) ? f[key].filter((x) => x !== v) : [...f[key], v] });
