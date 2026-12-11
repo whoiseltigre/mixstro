@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { ProjectList } from "@/components/project-list";
 import { Sheet, SheetCloser } from "@/components/sheet";
-import { toast, undoable } from "@/components/toast";
+import { toast, undoable, useSaveRemovalsOnLeave } from "@/components/toast";
 import { BackButton, Button, ButtonLink, Field, Toggle } from "@/components/ui";
 import { PROVIDER_LABEL, parseClip } from "@/lib/clips";
 import { NAME_MAX, ROLE_MAX, TRACKS_MAX, YEARS, thisYear, type Bandmate, type Project, type Track } from "@/lib/projects";
@@ -32,6 +32,7 @@ export default function ProjectsEditor() {
   const [form, setForm] = useState<Form | null>(null);
   const [hidden, setHidden] = useState<string[]>([]);
   const shown = projects.filter((p) => !hidden.includes(p.id));
+  useSaveRemovalsOnLeave();
   // "Add it yourself" from Find my releases lands here with the name they typed.
   useEffect(() => {
     const add = new URLSearchParams(window.location.search).get("add");
