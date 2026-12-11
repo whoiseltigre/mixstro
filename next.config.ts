@@ -54,7 +54,7 @@ const nextConfig: NextConfig = {
     staleTimes: { dynamic: 30, static: 300 },
   },
   async redirects() {
-    return blogRedirects();
+    return [...blogRedirects(), { source: "/apps", destination: "/download", permanent: true }];
   },
   async headers() {
     return [

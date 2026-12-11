@@ -4,6 +4,7 @@ import { NativeShell } from "@/components/native-shell";
 import { LaunchSplash } from "@/components/launch-splash";
 import "./globals.css";
 import { PlayerProvider } from "@/components/player";
+import { APP_STORE_ID } from "@/lib/stores";
 
 // Fonts are self-hosted (src/app/fonts, latin subset, SIL Open Font License via Fontsource) so
 // builds never depend on reaching Google Fonts.
@@ -28,6 +29,8 @@ export const metadata: Metadata = {
   applicationName: "Mixstro",
   appleWebApp: { capable: true, title: "Mixstro", statusBarStyle: "black-translucent" },
   formatDetection: { telephone: false },
+  // Safari on iPhone shows the "Open in the App Store" banner (the app itself ignores it).
+  itunes: { appId: APP_STORE_ID },
 };
 
 export const viewport: Viewport = {
