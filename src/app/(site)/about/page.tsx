@@ -35,7 +35,8 @@ export default function AboutPage() {
         <section className="mx-block">
           <h2>Who makes it</h2>
           <p>
-            Mixstro is made by Greigh Labs, a small studio in Austin, Texas. It was started by{" "}
+            Mixstro is made by{" "}
+            <a className="inline" href="https://greighlabs.com">Greigh Labs</a>, a small studio in Austin, Texas. It was started by{" "}
             <Link className="inline" href={authorPath(taylor)}>Taylor Greigh</Link>, a guitarist who has been playing in bands for more than
             20 years.
           </p>
