@@ -14,13 +14,27 @@ import { nameWash } from "@/lib/projects";
 type Thread = Awaited<ReturnType<typeof getThreads>>["threads"][number];
 
 /** Your conversations. The whole screen on phones; the left pane beside the open chat from 768px. */
-export function ThreadList({ threads, bands = [] }: { threads: Thread[]; bands?: MyBand[] }) {
+export function ThreadList({ threads, bands = [], asks = 0 }: { threads: Thread[]; bands?: MyBand[]; /** Connect requests waiting on you. */ asks?: number }) {
   const path = usePathname();
   return (
     <>
     <TabHeader title="Messages" />
     <div className="pt-5 md:pt-5 px-5 md:px-3 pb-tabbar md:pb-4 flex flex-col gap-5 md:gap-3 md:h-full md:overflow-y-auto">
       <h1 className="hidden md:block md:px-2 headline text-title-lg">Messages</h1>
+      {asks > 0 && (
+        <Link href="/discover" className="press-card flex items-center gap-3.5 p-4 rounded-card-lg bg-stage border border-gel-teal/40">
+          <span aria-hidden="true" className="size-11 rounded-full bg-gel-teal text-ink flex items-center justify-center text-callout font-bold tabular-nums shrink-0">
+            {asks}
+          </span>
+          <span className="flex-1 min-w-0 flex flex-col gap-0.5">
+            <span className="text-callout font-semibold">
+              {asks === 1 ? "1 musician wants to connect" : `${asks} musicians want to connect`}
+            </span>
+            <span className="text-footnote text-smoke">Say yes to open a chat. They&rsquo;re at the top of Home.</span>
+          </span>
+          <span aria-hidden="true" className="text-smoke text-title4">›</span>
+        </Link>
+      )}
       {bands.length > 0 && <BandThreads bands={bands} path={path} />}
       {threads.length === 0 ? (
         <div className="pt-16 md:pt-8 flex flex-col items-center gap-2 text-center">

@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { ProjectList } from "@/components/project-list";
 import { Sheet, SheetCloser } from "@/components/sheet";
-import { toast, undoable } from "@/components/toast";
+import { toast, undoable, useSaveRemovalsOnLeave } from "@/components/toast";
 import { BackButton, Button, ButtonLink, Field, Toggle } from "@/components/ui";
 import { PROVIDER_LABEL, parseClip } from "@/lib/clips";
 import { NAME_MAX, ROLE_MAX, TRACKS_MAX, YEARS, thisYear, type Bandmate, type Project, type Track } from "@/lib/projects";
@@ -14,7 +14,9 @@ import { FadeImg } from "@/components/fade-image";
 
 type Form = { id?: string; name: string; role: string; startYear: number; endYear: number; current: boolean; tracks: Track[]; bandmates: Bandmate[] };
 
-const blank = (): Form => ({ name: "", role: "", startYear: thisYear(), endYear: thisYear(), current: true, tracks: [], bandmates: [] });
+/** A new project starts as "I still play with them" only if nothing on your list is current yet:
+ * your first one is usually your band now, the rest are usually your past. */
+const blank = (current = true): Form => ({ name: "", role: "", startYear: thisYear(), endYear: thisYear(), current, tracks: [], bandmates: [] });
 const fromProject = (p: Project): Form => ({
   id: p.id,
   name: p.name,
@@ -32,6 +34,7 @@ export default function ProjectsEditor() {
   const [form, setForm] = useState<Form | null>(null);
   const [hidden, setHidden] = useState<string[]>([]);
   const shown = projects.filter((p) => !hidden.includes(p.id));
+  useSaveRemovalsOnLeave();
   // "Add it yourself" from Find my releases lands here with the name they typed.
   useEffect(() => {
     const add = new URLSearchParams(window.location.search).get("add");
@@ -52,7 +55,7 @@ export default function ProjectsEditor() {
           <ButtonLink href="/me/projects/import" size="md" className="w-full px-0">
             Find my releases
           </ButtonLink>
-          <Button variant="glass" size="md" onClick={() => setForm(blank())} className="w-full px-0">
+          <Button variant="glass" size="md" onClick={() => setForm(blank(!projects.some((p) => p.endYear === undefined)))} className="w-full px-0">
             Add a project
           </Button>
         </div>

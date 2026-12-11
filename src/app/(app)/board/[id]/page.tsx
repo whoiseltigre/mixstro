@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { PersonPhoto } from "@/components/person-photo";
 import { TimeAgo } from "@/components/time-ago";
-import { BackButton } from "@/components/ui";
+import { BackButton, ButtonLink } from "@/components/ui";
 import { PageGlow } from "@/components/page-glow";
 import { SafetyMenu } from "@/components/safety-menu";
 import { getPost, type BoardPost } from "@/lib/board";
@@ -52,6 +52,11 @@ export default async function PostPage({ params, searchParams }: { params: Promi
               </li>
             ))}
           </ul>
+          {!post.closed && (
+            <ButtonLink href={`/board/${post.id}/edit`} variant="glass" className="h-12 text-body mt-2">
+              Edit post
+            </ButtonLink>
+          )}
           {!post.opening && <ClosePostButton postId={Number(post.id)} />}
         </section>
       )}
