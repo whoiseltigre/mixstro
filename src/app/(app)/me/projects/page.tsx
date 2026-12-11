@@ -11,6 +11,8 @@ import { findBandmates, inviteBandmate, type Candidate } from "./band-actions";
 import { useMyProjects } from "@/lib/projects-store";
 import { lookupTrack, resolveLink, searchSongs, type SongHit, type TrackInfo } from "./actions";
 import { FadeImg } from "@/components/fade-image";
+import { findBands } from "../../bands/actions";
+import Link from "next/link";
 
 type Form = { id?: string; name: string; role: string; startYear: number; endYear: number; current: boolean; tracks: Track[]; bandmates: Bandmate[] };
 
@@ -197,6 +199,7 @@ function ProjectSheet({
         {show(0) && (
           <>
             <Field id="project-name" label="Band or project" value={form.name} maxLength={NAME_MAX} onChange={(e) => set({ name: e.target.value })} placeholder="Night Shift" required autoFocus={stepped} className="text-body bg-ink" />
+            {!form.id && <OnMixstro name={form.name} />}
             <Field id="project-role" label="Your role" value={form.role} maxLength={ROLE_MAX} onChange={(e) => set({ role: e.target.value })} placeholder="Bass, vocals, producer" className="text-body bg-ink" />
           </>
         )}
@@ -517,6 +520,38 @@ function YearStepper({ id, label, value, min, max, onChange }: { id: string; lab
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
         </button>
       </div>
+    </div>
+  );
+}
+
+/** Typing a band that's already on Mixstro: point to its page, where its members can add you to the lineup. */
+function OnMixstro({ name }: { name: string }) {
+  const [hits, setHits] = useState<{ id: string; name: string }[]>([]);
+  const q = name.trim();
+  useEffect(() => {
+    if (q.length < 3) return setHits([]);
+    let live = true;
+    const t = setTimeout(async () => {
+      const found = await findBands(q).catch(() => []);
+      const norm = (s: string) => s.toLowerCase().replace(/^the\s+/, "").trim();
+      if (live) setHits(found.filter((b) => norm(b.name) === norm(q) || norm(b.name).startsWith(norm(q))).slice(0, 2));
+    }, 350);
+    return () => {
+      live = false;
+      clearTimeout(t);
+    };
+  }, [q]);
+  if (!hits.length) return null;
+  return (
+    <div className="rounded-card-lg border border-gel-blue/40 bg-gel-blue/8 px-4 py-3 flex flex-col gap-2">
+      <p className="text-footnote text-paper/85 text-pretty">
+        This band is already on Mixstro. Save yours here, then ask a member to tag you and youAlready on Mixstro. Save yours here, then ask a member to tag you so you join their lineup.rsquo;ll join their lineup.
+      </p>
+      {hits.map((b) => (
+        <Link key={b.id} href={`/b/${b.id}`} className="self-start h-10 px-4 rounded-full bg-paper/10 hover:bg-paper/16 text-subhead font-semibold flex items-center gap-1.5">
+          {b.name} <span aria-hidden="true" className="text-smoke">›</span>
+        </Link>
+      ))}
     </div>
   );
 }
