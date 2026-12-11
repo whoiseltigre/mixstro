@@ -13,6 +13,9 @@ import { familyOf, nounFor } from "@/lib/instruments";
 import { nameWash } from "@/lib/projects";
 
 const WITHIN = [5, 10, 25, 50];
+/** Close enough to rehearse with: listed before people farther away. */
+const NEAR_MI = 60;
+const nearRank = (m: Musician) => (m.sample ? 2 : (m.distanceMi ?? 0) > NEAR_MI ? 1 : 0);
 const LOOKING = [
   { id: "band", label: "Bands and members", goals: ["start_project", "join_band"], hint: /band|member|bassist|drummer|singer|guitarist/i },
   { id: "jam", label: "Jams and co-writing", goals: ["jam"], hint: /jam|co-?writ/i },
@@ -20,6 +23,14 @@ const LOOKING = [
 ];
 
 const instrumentsOf = (m: Musician) => m.instruments?.length ? m.instruments : [m.instrument];
+/** "Drum kit" → "Drums" (its family), so the Plays filter groups kits, hand drums and plain "Drums". */
+const playsOf = (m: Musician) => [...new Set(instrumentsOf(m).map((i) => familyOf(i)?.label ?? i))];
+/** Every word someone might type for what a person plays: "Drum kit", "drummer", "Drums"… */
+const playWords = (m: Musician) =>
+  instrumentsOf(m).flatMap((i) => {
+    const fam = familyOf(i);
+    return [i, nounFor(i), ...(fam ? [fam.id, fam.label, fam.noun] : [])];
+  });
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 const genresOf = (m: Musician) => (m.genreList?.length ? m.genreList : m.genres.split(", ")).map(cap);
 
@@ -39,7 +50,8 @@ export function SearchList({ people, bands = [], plays = [], initialTab = "peopl
   useEffect(() => {
     try {
       const saved = JSON.parse(sessionStorage.getItem(STORE) ?? "null");
-      if (saved) setF({ ...NONE, ...saved });
+      // Older saves hold exact instruments ("Drum kit"); the chips are families now ("Drums").
+      if (saved) setF({ ...NONE, ...saved, plays: [...new Set(((saved.plays ?? []) as string[]).map((i) => familyOf(i)?.label ?? i))] });
     } catch {}
   }, []);
   const set = (next: Filters) => {
@@ -50,13 +62,15 @@ export function SearchList({ people, bands = [], plays = [], initialTab = "peopl
   };
 
   // Only offer choices someone here actually has, most common first.
-  const options = useMemo(() => ({ plays: ranked(people.flatMap(instrumentsOf)), genres: ranked(people.flatMap(genresOf)) }), [people]);
+  const options = useMemo(() => ({ plays: ranked(people.flatMap(playsOf)), genres: ranked(people.flatMap(genresOf)) }), [people]);
   const hasDistances = people.some((m) => m.distanceMi !== undefined);
 
   const s = q.trim().toLowerCase();
+  // "drums" / "guitars": also try the singular, so plurals find people.
+  const terms = s.length > 3 && s.endsWith("s") ? [s, s.slice(0, -1)] : [s];
   const results = people.filter((m) => {
-    if (s && ![m.name, m.instrument, m.genres, m.neighborhood, ...m.influences.map((a) => a.name)].some((v) => v.toLowerCase().includes(s))) return false;
-    if (f.plays.length && !instrumentsOf(m).some((i) => f.plays.includes(i))) return false;
+    if (s && ![m.name, m.instrument, m.genres, m.neighborhood, ...playWords(m), ...m.influences.map((a) => a.name)].some((v) => terms.some((t) => v.toLowerCase().includes(t)))) return false;
+    if (f.plays.length && !playsOf(m).some((i) => f.plays.includes(i))) return false;
     if (f.genres.length && !genresOf(m).some((g) => f.genres.includes(g))) return false;
     if (f.remote && !m.remote) return false;
     if (!f.remote && f.within !== null && (m.distanceMi === undefined || m.distanceMi > f.within)) return false;
@@ -67,6 +81,9 @@ export function SearchList({ people, bands = [], plays = [], initialTab = "peopl
     return true;
   });
   if (f.within !== null && !f.remote) results.sort((a, b) => (a.distanceMi ?? 1e9) - (b.distanceMi ?? 1e9));
+  // Otherwise keep the best profiles first, but people within driving distance before people in another state.
+  // Sample musicians stay last.
+  else results.sort((a, b) => nearRank(a) - nearRank(b));
 
   const active = f.plays.length + f.genres.length + (f.within !== null || f.remote ? 1 : 0) + (f.looking ? 1 : 0);
   const toggle = (key: "plays" | "genres", v: string) => set({ ...f, [key]: f[key].includes(v) ? f[key].filter((x) => x !== v) : [...f[key], v] });

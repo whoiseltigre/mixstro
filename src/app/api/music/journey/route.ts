@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { appleCandidate, appleJourney, withApple } from "@/lib/journey";
+import { bandcampJourney } from "@/lib/bandcamp";
 import { MAX_JOURNEY_BYTES, parseActs } from "@/lib/journey-validate";
 import { callerIp, memoLookup, readJson, withinBudget } from "@/lib/request-guard";
 
@@ -10,8 +11,9 @@ const candidates = memoLookup<Awaited<ReturnType<typeof appleCandidate>> | null>
 const journeys = memoLookup<Awaited<ReturnType<typeof appleJourney>>>(6 * 3600_000, 10 * 60_000);
 
 /**
- * GET ?name=…        → { apple?, image? }  the Apple Music artist by that name, and a photo
+ * GET ?name=…        → { apple?, bandcamp?, image? }  the Apple Music and Bandcamp artists by that name, and a photo
  * GET ?id=apple:123  → { name, acts }      an Apple-only discography
+ * GET ?id=bc:greigh  → { name, acts }      everything on that Bandcamp page
  * POST { acts }      → { acts }            MusicBrainz releases with Apple links and artwork added
  *
  * Bodies are capped before parsing and checked field by field before Apple is called; each
@@ -25,8 +27,12 @@ export async function GET(req: Request) {
     const journey = await journeys(id, () => appleJourney(Number(id.slice(6)))).catch(() => null);
     return NextResponse.json(journey ?? { name: "", acts: [] }, { headers: journey ? cache : {} });
   }
+  if (/^bc:[a-z0-9-]{1,63}$/.test(id)) {
+    const journey = await journeys(id, () => bandcampJourney(id.slice(3))).catch(() => null);
+    return NextResponse.json(journey ?? { name: "", acts: [] }, { headers: journey ? cache : {} });
+  }
   const name = params.get("name")?.slice(0, 80).trim() ?? "";
-  const found = name ? await candidates(name.toLowerCase(), () => appleCandidate(name), (v) => !v || (!v.apple && !v.image)).catch(() => null) : null;
+  const found = name ? await candidates(name.toLowerCase(), () => appleCandidate(name), (v) => !v || (!v.apple && !v.bandcamp && !v.image)).catch(() => null) : null;
   return NextResponse.json(found ?? {}, { headers: found ? cache : {} });
 }
 

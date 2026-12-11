@@ -108,6 +108,32 @@ export async function answerPost(postId: number, authorId: string, note: string)
   return {};
 }
 
+export type PostEdit = Pick<PostInput, "title" | "details" | "neighborhood" | "paid" | "pay" | "closesOn">;
+
+/** Fix the words on a post: headline, details, where, pay, closing date. RLS: your own post, or your band's. */
+export async function updatePost(postId: number, input: PostEdit): Promise<{ error?: string }> {
+  const viewer = await getViewer();
+  if (!viewer) return { error: "Sign in again." };
+  if (!Number.isInteger(postId)) return { error: "That post isn't on the Board anymore." };
+  const title = clean(input.title, 80);
+  if (!title || title.length < 3) return { error: "Give your post a short title." };
+  const { data, error } = await viewer.supabase
+    .from("board_posts")
+    .update({
+      title,
+      details: input.details.trim().slice(0, 1000) || null,
+      neighborhood: clean(input.neighborhood, 80),
+      paid: Boolean(input.paid),
+      pay: input.paid ? clean(input.pay, 40) : null,
+      closes_on: /^\d{4}-\d{2}-\d{2}$/.test(input.closesOn) ? input.closesOn : null,
+    })
+    .eq("id", postId)
+    .select("id");
+  if (error || !data?.length) return { error: "That didn't save. Try again." };
+  revalidatePath("/board", "layout");
+  redirect(`/board/${postId}`);
+}
+
 export async function closePost(postId: number) {
   const viewer = await getViewer();
   if (!viewer) return;

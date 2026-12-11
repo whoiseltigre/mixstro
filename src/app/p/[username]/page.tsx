@@ -1,3 +1,4 @@
+import { callName } from "@/lib/mock";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -10,6 +11,7 @@ import { ButtonLink, VerifiedMark, Wordmark } from "@/components/ui";
 import { requestOrigin } from "@/lib/origin";
 import { APP_ORIGIN, getPublicPage, plays } from "@/lib/public-profile";
 import { JsonLd } from "@/components/json-ld";
+import { NOINDEX, profileIsIndexable } from "@/lib/indexable";
 
 /**
  * Someone's music page for people without a Mixstro account: what a shared
@@ -41,6 +43,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
     title,
     description,
     alternates: { canonical: `${APP_ORIGIN}/@${p.username}` },
+    ...(!profileIsIndexable(page) && { robots: NOINDEX }),
     openGraph: { type: "profile", title, description, url: `${APP_ORIGIN}/@${p.username}`, siteName: "Mixstro", images: [image] },
     twitter: { card: "summary_large_image", title, description, images: [image.url] },
   };
@@ -51,7 +54,7 @@ export default async function PublicProfile({ params }: Params) {
   const page = await getPublicPage(username);
   if (!page) notFound();
   const { person: m, projects, instruments, openTo, highlights } = page;
-  const first = m.name.split(" ")[0];
+  const first = callName(m);
   const origin = await requestOrigin();
   const join = "/";
 
@@ -102,6 +105,7 @@ export default async function PublicProfile({ params }: Params) {
             <div className="flex gap-2 flex-wrap text-footnote pt-1">
               <span className="px-3 py-1.5 rounded-full border border-paper/16">{m.lookingFor}</span>
             </div>
+            {m.bio && <p className="pt-1 text-body leading-[1.5] text-paper/90 text-pretty whitespace-pre-line max-w-[560px]">{m.bio}</p>}
             <OpenToChips ids={openTo} className="pt-1" />
           </div>
 

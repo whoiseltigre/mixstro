@@ -46,9 +46,23 @@ const sizes: Record<Size, string> = {
   sm: "h-11 px-5 text-callout",
 };
 const base = `${core} ${sizes.lg}`;
+
+/**
+ * A size's height, width, padding and type, minus whatever the caller's className sets itself.
+ * `cx` only joins class names, so `h-12` next to the size's `h-14` used to lose silently
+ * (CSS order decides), leaving buttons that were meant to match at different heights.
+ */
+const GROUPS = [/^!?h-/, /^!?w-/, /^!?px-/, /^!?text-(caption2?|footnote|subhead|callout|body(-lg)?|title(\d|-lg)|display(-sm|-md|-lg)?|hero)$/];
+function sized(size: Size, className?: string) {
+  const own = (className ?? "").split(/\s+/).filter((c) => c && !c.includes(":"));
+  return sizes[size]
+    .split(" ")
+    .filter((c) => !GROUPS.some((g) => g.test(c) && own.some((o) => g.test(o))))
+    .join(" ");
+}
 /** Class names for a button, for the rare element that can't be a `Button` (a label, a summary). */
 export function buttonClass(variant: Exclude<Variant, "gel"> = "primary", size: Size = "lg", className?: string) {
-  return cx(core, sizes[size], variants[variant], className);
+  return cx(core, sized(size, className), variants[variant], className);
 }
 const variants: Record<Exclude<Variant, "gel">, string> = {
   primary: "bg-paper text-ink font-semibold hover:bg-white",
@@ -72,14 +86,14 @@ export function Button({
   if (variant === "gel") {
     return (
       <div className={cx("gel-rim rounded-full", size === "lg" ? "w-full" : wide && "flex-1")}>
-        <button data-haptic="tap" {...props} className={cx(core, sizes[size], variants.primary, size === "lg" && "h-[53px]", "w-full", className)}>
+        <button data-haptic="tap" {...props} className={cx(core, sized(size, className), variants.primary, size === "lg" && !/(^|\s)h-/.test(className ?? "") && "h-[53px]", "w-full", className)}>
           {children}
         </button>
       </div>
     );
   }
   return (
-    <button data-haptic="tap" {...props} className={cx(core, sizes[size], variants[variant], wide && "flex-1", className)}>
+    <button data-haptic="tap" {...props} className={cx(core, sized(size, className), variants[variant], wide && "flex-1", className)}>
       {children}
     </button>
   );
@@ -93,7 +107,7 @@ export function ButtonLink({
   reload,
   ...props
 }: ComponentProps<typeof Link> & { variant?: Exclude<Variant, "gel">; size?: Size; /** A full page load instead of an in-app navigation. */ reload?: boolean }) {
-  const cls = cx(core, sizes[size], variants[variant], className);
+  const cls = cx(core, sized(size, className), variants[variant], className);
   if (reload && typeof props.href === "string") {
     return (
       <a data-haptic="tap" href={props.href} className={cls}>

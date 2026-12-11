@@ -108,6 +108,16 @@ export async function middleware(request: NextRequest) {
     return res;
   }
 
+  // A Board post someone shared, opened signed out: show the public opening when the poster shared
+  // it (/o/<id> sends you on to sign-up otherwise), and come back to the post after signing in.
+  const post = !user ? path.match(/^\/board\/(\d{1,18})\/?$/)?.[1] : undefined;
+  if (post) {
+    const res = NextResponse.redirect(new URL(`/o/${post}?from=board`, publicOrigin(request.headers, request.nextUrl.origin)));
+    response.cookies.getAll().forEach((c) => res.cookies.set(c));
+    res.cookies.set(RETURN_COOKIE, `/board/${post}`, { path: "/", maxAge: 3600, sameSite: "lax" });
+    return res;
+  }
+
   if (!user && (APP_ROUTES.some((r) => path.startsWith(r)) || path.startsWith("/m/"))) {
     return NextResponse.redirect(new URL("/", publicOrigin(request.headers, request.nextUrl.origin)));
   }

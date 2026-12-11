@@ -13,6 +13,13 @@ body {
   color: var(--color-paper);
 }
 
+/* The page never slides sideways. One element poking past the edge (a confetti piece, a
+   too-wide tap area) used to let the whole screen drag left and right like a web page. */
+html,
+body {
+  overflow-x: clip;
+}
+
 body {
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
@@ -169,6 +176,12 @@ body {
 
 /* Small round buttons keep their look but get a finger-sized (44px+) tap area. Needs a positioned element. */
 @utility hit-slop {
+  /* The bigger tap area is measured from the button itself. Without a position of its own the
+     area grew to the nearest positioned parent instead: on Your band that was the whole screen,
+     so every tap there opened "New setlist". */
+  &:not(.absolute, .fixed, .sticky) {
+    position: relative;
+  }
   &::after {
     content: "";
     position: absolute;

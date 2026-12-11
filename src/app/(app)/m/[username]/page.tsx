@@ -95,6 +95,7 @@ export default async function Profile({ params }: { params: Promise<{ username: 
             .filter(Boolean)
             .flatMap((el, i) => (i ? [<span key={`d${i}`} aria-hidden="true" className="text-smoke">·</span>, el] : [el]))}
         </p>
+        {m.bio && <p className="text-body leading-[1.5] text-paper/90 text-pretty whitespace-pre-line max-w-[560px]">{m.bio}</p>}
         <OpenToChips ids={extras.openTo} />
         <MutualsRow mutuals={mutuals} first={first} />
         {status === "asked" && <QuickReplies otherId={m.id} username={m.username} first={first} note={connection?.note} />}
@@ -134,7 +135,7 @@ export default async function Profile({ params }: { params: Promise<{ username: 
         <section className="flex flex-col gap-2.5 pt-2">
           <div className="flex justify-between items-baseline">
             <h2 className="text-title3 font-semibold tracking-[-0.01em]">Influences</h2>
-            <span className="text-footnote text-smoke">{m.shared.length} shared</span>
+            {m.shared.length > 0 && <span className="text-footnote text-smoke">{m.shared.length} shared</span>}
           </div>
           <div className="hscroll flex gap-4 -mx-5 px-5 lg:mx-0 lg:px-0 lg:flex-wrap">
             {m.influences.map((a) => {

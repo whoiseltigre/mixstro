@@ -1,5 +1,6 @@
 "use server";
 
+import { appleTitle } from "@/lib/projects";
 import { parseClip } from "@/lib/clips";
 
 /** `url` comes back when the link itself changed, like a Bandcamp link gaining its player id. */
@@ -48,7 +49,7 @@ export async function lookupTrack(raw: string): Promise<TrackInfo> {
       if (!res.ok) return {};
       const html = await res.text();
       const meta = (p: string) => html.match(new RegExp(`<meta[^>]+property="${p}"[^>]+content="([^"]*)"`))?.[1];
-      return { title: meta("og:title")?.replace(/&amp;/g, "&").slice(0, 120), thumb: meta("og:image") };
+      return { title: appleTitle(meta("og:title")?.replace(/&amp;/g, "&").replace(/&#39;/g, "'") ?? "").slice(0, 120) || undefined, thumb: meta("og:image") };
     }
   } catch {
     // Offline or blocked: the person can type the title.

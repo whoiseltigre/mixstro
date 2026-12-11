@@ -42,6 +42,10 @@ export default function Done() {
     const t = document.cookie.split("; ").find((c) => c.startsWith("mx_join="))?.slice(8);
     if (t && /^[0-9a-f]{32}$/.test(t)) setJoinToken(t);
   }, []);
+  // Invited by a bandmate: once the profile is saved, go straight to the band instead of waiting for a tap.
+  useEffect(() => {
+    if (state === "saved" && joinToken) window.location.assign(`/join/${joinToken}`);
+  }, [state, joinToken]);
 
   function save() {
     setState("saving");

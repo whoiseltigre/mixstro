@@ -1,5 +1,6 @@
 "use client";
 
+import { callName } from "@/lib/mock";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { PersonPhoto } from "@/components/person-photo";
@@ -87,7 +88,7 @@ export function EarlyArea({ area, username, firstName }: { area: Area; username?
                     <span className="relative size-[64px] rounded-full overflow-hidden ring-2 ring-paper/10 group-hover:ring-paper/60 transition">
                       <PersonPhoto person={m} sizes="64px" initialsSize={22} />
                     </span>
-                    <span className="w-full text-footnote font-semibold truncate">{m.name.split(" ")[0]}</span>
+                    <span className="w-full text-footnote font-semibold truncate">{callName(m)}</span>
                     <span className="w-full text-caption text-smoke truncate">
                       {m.instrument} · {m.distanceMi} mi
                     </span>

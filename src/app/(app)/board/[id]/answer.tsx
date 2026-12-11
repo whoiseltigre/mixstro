@@ -66,7 +66,7 @@ export function AnswerForm({
               maxLength={280}
               rows={3}
               onChange={(e) => setNote(e.target.value)}
-              placeholder="I'm free most Thursdays and have my own kit."
+              placeholder="I'm free most weeknights. Happy to send a clip."
               className="field field-inset px-4 py-3 text-body leading-[1.45] resize-none"
             />
           </div>

@@ -33,7 +33,7 @@ export function BandActions({ id, name, url, signedIn, isMember }: { id: string;
           Message the band
         </button>
       ) : (
-        <Link href="/" className={cx(pill, "flex-1 bg-paper text-ink hover:bg-white")}>
+        <Link href={`/b/${id}/signin`} className={cx(pill, "flex-1 bg-paper text-ink hover:bg-white")}>
           <ChatIcon />
           Message the band
         </Link>

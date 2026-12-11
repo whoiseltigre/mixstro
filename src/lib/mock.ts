@@ -34,6 +34,8 @@ export type Musician = {
   /** They've left most Connects unanswered lately: ranked lower, never labelled. */
   slowToReply?: boolean;
   lookingFor: string;
+  /** "About me": a short line in their own words. */
+  bio?: string;
   /** For search filters. Samples fall back to `instrument` and `genres`. */
   instruments?: string[];
   genreList?: string[];
@@ -69,6 +71,7 @@ export const MUSICIANS: Musician[] = [
     sample: true,
     username: "maya",
     name: "Maya Torres",
+    bio: "Bass player, ten years in. Pocket first, solos never. Looking for a drummer who listens.",
     instrument: "Bass",
     genres: "Neo-soul, funk",
     neighborhood: "Echo Park",
@@ -116,3 +119,12 @@ export const THREADS = [
   { id: "eli", with: "eli", preview: "We have a rehearsal space in Silver Lake. Want to come play Thursday?", time: "7:42 PM", unread: true },
   { id: "maya", with: "maya", preview: "Voice note · 0:31", time: "Tue", unread: false },
 ];
+
+const UUID_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-/i;
+/**
+ * What to call someone in a button or greeting ("Connect with …"). Real profiles store only the
+ * first name they typed, so use all of it ("Mary Kate"); sample musicians carry a full name.
+ */
+export function callName(m: { id?: string; name: string; sample?: boolean }) {
+  return !m.sample && m.id && UUID_ID.test(m.id) ? m.name.trim() : m.name.split(" ")[0];
+}

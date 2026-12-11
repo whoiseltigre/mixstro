@@ -30,6 +30,8 @@ type Row = {
   genres: string[];
   goals: string[];
   neighborhood: string | null;
+  /** Missing until the profile_bio migration is in. */
+  bio?: string | null;
   verified: boolean;
   influences: { id: string; name: string; image: string | null }[];
   projects: ProjectRow[];
@@ -64,6 +66,7 @@ export const getPublicPage = cache(async (username: string): Promise<PublicPage 
     instrument,
     genres: r.genres.slice(0, 2).join(", ") || "Open to anything",
     neighborhood: r.neighborhood ?? "",
+    bio: r.bio?.trim() || undefined,
     photo: r.avatar_url,
     photoAlt: `${r.first_name}'s photo`,
     influences,

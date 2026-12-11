@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
+import { isNativeApp } from "@/lib/native";
 import { type PushState, currentPushState, enablePush } from "@/lib/push-client";
 import { Sheet, SheetCloser } from "./sheet";
 import { Button } from "./ui";
@@ -14,14 +16,42 @@ export function announceConnect(firstName?: string) {
   window.dispatchEvent(new CustomEvent(CONNECTED_EVENT, { detail: { firstName } }));
 }
 
+/** Pages where a sheet would get in the way of what you're doing (a chat, the signup flow). */
+const QUIET = /^\/(messages\/.|onboarding|me\/build|settings)/;
+
 /**
  * Lives in the app layout. After your first Connect it offers notifications once
- * ("Know when Maya answers"), or on iPhone explains Add to Home Screen. It also re-saves
- * this device's subscription once a day, so it follows whoever is signed in.
+ * ("Know when Maya answers"), or on iPhone explains Add to Home Screen. In the iPhone and
+ * Android apps, where asking is normal, it also asks once on its own a few seconds after you
+ * open the app, so people who never sent a Connect still hear when someone writes to them.
+ * It also re-saves this device's subscription once a day, so it follows whoever is signed in.
  */
 export function PushPrompt() {
   const [ask, setAsk] = useState<{ state: PushState; name?: string } | null>(null);
   const [busy, setBusy] = useState(false);
+  const path = usePathname() ?? "";
+
+  // The apps: ask once, unprompted, when you're on a calm screen.
+  useEffect(() => {
+    if (!isNativeApp() || QUIET.test(path)) return;
+    try {
+      if (localStorage.getItem(ASKED)) return;
+    } catch {
+      return;
+    }
+    const t = setTimeout(async () => {
+      const state = await currentPushState().catch(() => "unavailable" as PushState);
+      if (state !== "off") return;
+      try {
+        if (localStorage.getItem(ASKED)) return;
+        localStorage.setItem(ASKED, String(Date.now()));
+      } catch {
+        return;
+      }
+      setAsk((a) => a ?? { state });
+    }, 2500);
+    return () => clearTimeout(t);
+  }, [path]);
 
   useEffect(() => {
     // Keep an existing subscription attached to the person signed in now.
@@ -67,7 +97,7 @@ export function PushPrompt() {
         </span>
         <div className="flex flex-col gap-1.5">
           <h2 id="push-title" className="headline text-title1">
-            {ask.name ? `Know when ${ask.name} answers` : "Know when musicians answer"}
+            {ask.name ? `Know when ${ask.name} answers` : "Know when musicians write to you"}
           </h2>
           {ask.state === "install" ? (
             <p className="text-callout leading-[1.45] text-smoke text-pretty">
@@ -75,7 +105,7 @@ export function PushPrompt() {
             </p>
           ) : (
             <p className="text-callout leading-[1.45] text-smoke text-pretty">
-              We&apos;ll only tell you about Connects, messages, jams and Board answers. Change it any time in Settings.
+              We&apos;ll only tell you about messages, Connects, band invites, jams and Board answers. Change it any time in Settings.
             </p>
           )}
         </div>

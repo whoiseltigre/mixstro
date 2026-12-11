@@ -46,6 +46,10 @@ export type Email = {
   ref?: string;
   /** Skip if we already sent this type+ref within this many minutes. */
   throttleMinutes?: number;
+  /** A different window for the phone notification (0 = every time). Defaults to throttleMinutes. */
+  pushThrottleMinutes?: number;
+  /** Send the phone notification only, e.g. when they're mid-conversation and an email would be noise. */
+  pushOnly?: boolean;
   subject: string;
   /** The grey line inboxes show after the subject. */
   preheader: string;
@@ -81,8 +85,9 @@ export async function notify(recipientId: string, email: Email): Promise<NotifyO
     const ref = email.ref ?? "";
 
     const recentlySent = async (channel: "email" | "push") => {
-      if (!email.throttleMinutes) return false;
-      const since = new Date(Date.now() - email.throttleMinutes * 60_000).toISOString();
+      const minutes = channel === "push" ? (email.pushThrottleMinutes ?? email.throttleMinutes) : email.throttleMinutes;
+      if (!minutes) return false;
+      const since = new Date(Date.now() - minutes * 60_000).toISOString();
       const { count, error } = await db
         .from("notification_log")
         .select("id", { count: "exact", head: true })
@@ -112,7 +117,7 @@ export async function notify(recipientId: string, email: Email): Promise<NotifyO
     };
 
     const sendEmailSide = async (): Promise<NotifyOutcome> => {
-      if (!key || !wants(prefs, email.type, "email") || (await recentlySent("email"))) return "suppressed";
+      if (!key || email.pushOnly || !wants(prefs, email.type, "email") || (await recentlySent("email"))) return "suppressed";
       const { data: user, error: userError } = await db.auth.admin.getUserById(recipientId);
       if (userError && userError.status !== 404) throw new Error(`user lookup: ${userError.message}`);
       const to = user?.user?.email;
@@ -158,8 +163,9 @@ const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replac
 /* ---------- The look: dark card, color stripe, Inter Tight headlines (approved 2026-11-08) ---------- */
 
 const C = { ink: "#0F0D0B", stage: "#1A1816", riser: "#26231F", paper: "#F5F1EC", smoke: "#A8A49E", dim: "#6F6B66", tungsten: "#FFB245", line: "#34302C" };
-const BODY = "Geist,-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif";
-const DISPLAY = "'Inter Tight','Helvetica Neue',-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif";
+// The app's own type: Apple's system font first (SF Pro), then Geist / Inter Tight elsewhere.
+const BODY = "-apple-system,BlinkMacSystemFont,'SF Pro Text',Geist,'Segoe UI',Helvetica,Arial,sans-serif";
+const DISPLAY = "-apple-system,BlinkMacSystemFont,'SF Pro Display','Inter Tight','Helvetica Neue','Segoe UI',Arial,sans-serif";
 const TZ = "America/Los_Angeles";
 
 const part = (iso: string, o: Intl.DateTimeFormatOptions) => new Date(iso).toLocaleString("en-US", { ...o, timeZone: TZ });
@@ -173,16 +179,16 @@ function block(b: Block): string {
     case "who": {
       const pic = b.photo
         ? `<img src="${esc(b.photo)}" width="52" height="52" alt="" style="display:block;width:52px;height:52px;border-radius:26px;object-fit:cover;border:0;">`
-        : `<div style="width:52px;height:52px;border-radius:26px;background:#3A2E22;color:${C.paper};font-family:${DISPLAY};font-weight:800;font-size:22px;line-height:52px;text-align:center;">${esc(b.name.slice(0, 1).toUpperCase())}</div>`;
+        : `<div style="width:52px;height:52px;border-radius:26px;background:#3A2E22;color:${C.paper};font-family:${DISPLAY};font-weight:600;font-size:22px;line-height:52px;text-align:center;">${esc(b.name.slice(0, 1).toUpperCase())}</div>`;
       return row(
-        `<table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr><td width="52" style="width:52px;">${pic}</td><td style="padding-left:12px;font-family:${BODY};"><div style="font-size:15px;font-weight:600;color:${C.paper};">${esc(b.name)}</div><div style="font-size:13px;color:${C.smoke};padding-top:2px;">${esc(b.line)}</div></td></tr></table>`,
+        `<table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr><td width="52" style="width:52px;">${pic}</td><td style="padding-left:12px;font-family:${BODY};"><div style="font-size:15px;font-weight:500;color:${C.paper};">${esc(b.name)}</div><div style="font-size:13px;color:${C.smoke};padding-top:2px;">${esc(b.line)}</div></td></tr></table>`,
         "0 28px 18px",
       );
     }
     case "badge":
       return row(`<span style="display:inline-block;font-size:12px;font-weight:600;padding:5px 10px;border-radius:999px;background:#173332;color:#67E2DA;">${esc(b.text)}</span>`, "0 28px 12px");
     case "headline":
-      return row(`<h1 style="margin:0;font-family:${DISPLAY};font-size:24px;line-height:1.2;font-weight:800;letter-spacing:-0.01em;color:${C.paper};">${esc(b.text)}</h1>`, "0 28px 12px");
+      return row(`<h1 style="margin:0;font-family:${DISPLAY};font-size:24px;line-height:1.2;font-weight:500;letter-spacing:-0.02em;color:${C.paper};">${esc(b.text)}</h1>`, "0 28px 12px");
     case "text":
       return row(`<p style="margin:0;font-size:15px;line-height:1.55;color:${C.smoke};">${esc(b.text)}</p>`);
     case "fine":
@@ -207,7 +213,7 @@ function block(b: Block): string {
       const note = b.note ? `<div style="font-size:13px;color:${C.smoke};font-style:italic;padding-top:2px;">&ldquo;${esc(b.note)}&rdquo;</div>` : "";
       return row(
         `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:${C.riser};border-radius:18px;"><tr>
-<td width="58" style="padding:12px 0 12px 12px;width:58px;" valign="middle"><table role="presentation" width="58" cellpadding="0" cellspacing="0" border="0" style="background:${C.ink};border-radius:12px;"><tr><td align="center" style="padding:6px 0;font-family:${BODY};"><div style="font-size:10px;letter-spacing:0.1em;color:${C.tungsten};">${month}</div><div style="font-family:${DISPLAY};font-weight:800;font-size:24px;line-height:1.1;color:${C.paper};">${day}</div><div style="font-size:10px;letter-spacing:0.1em;color:${C.tungsten};">${wd}</div></td></tr></table></td>
+<td width="58" style="padding:12px 0 12px 12px;width:58px;" valign="middle"><table role="presentation" width="58" cellpadding="0" cellspacing="0" border="0" style="background:${C.ink};border-radius:12px;"><tr><td align="center" style="padding:6px 0;font-family:${BODY};"><div style="font-size:10px;letter-spacing:0.1em;color:${C.tungsten};">${month}</div><div style="font-family:${DISPLAY};font-weight:500;font-size:24px;line-height:1.1;color:${C.paper};">${day}</div><div style="font-size:10px;letter-spacing:0.1em;color:${C.tungsten};">${wd}</div></td></tr></table></td>
 <td style="padding:12px 14px;font-family:${BODY};" valign="middle"><div style="font-size:15px;font-weight:600;color:${C.paper};">${clock(b.startsAt)}</div><div style="font-size:13px;color:${C.smoke};padding-top:2px;">${esc(b.place)}</div>${note}</td>
 </tr></table>`,
       );
@@ -218,7 +224,7 @@ function block(b: Block): string {
       );
     case "band":
       return row(
-        `<table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr><td width="76" style="width:76px;"><div style="width:76px;height:76px;border-radius:16px;background:#3A2E22;background-image:linear-gradient(140deg,#6B4A2A,#1A1816);color:${C.paper};font-family:${DISPLAY};font-weight:800;font-size:30px;line-height:76px;text-align:center;">${esc(b.name.slice(0, 1).toUpperCase())}</div></td><td style="padding-left:14px;font-family:${BODY};"><div style="font-size:12px;color:${C.smoke};">${esc(b.line)}</div><div style="font-family:${DISPLAY};font-weight:800;font-size:22px;line-height:1.2;color:${C.paper};">${esc(b.name)}</div></td></tr></table>`,
+        `<table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr><td width="76" style="width:76px;"><div style="width:76px;height:76px;border-radius:16px;background:#3A2E22;background-image:linear-gradient(140deg,#6B4A2A,#1A1816);color:${C.paper};font-family:${DISPLAY};font-weight:600;font-size:30px;line-height:76px;text-align:center;">${esc(b.name.slice(0, 1).toUpperCase())}</div></td><td style="padding-left:14px;font-family:${BODY};"><div style="font-size:12px;color:${C.smoke};">${esc(b.line)}</div><div style="font-family:${DISPLAY};font-weight:500;font-size:22px;line-height:1.2;letter-spacing:-0.02em;color:${C.paper};">${esc(b.name)}</div></td></tr></table>`,
         "0 28px 18px",
       );
   }
@@ -227,7 +233,7 @@ function block(b: Block): string {
 function render(e: Email) {
   const alt = e.alt ? `<td style="padding-left:18px;font-family:${BODY};"><a href="${APP_URL}${e.alt.path}" style="color:${C.smoke};font-size:14px;text-decoration:underline;">${esc(e.alt.label)}</a></td>` : "";
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="dark"><meta name="supported-color-schemes" content="dark"><title>${esc(e.subject)}</title>
-<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@800&family=Geist:wght@400;600&display=swap" rel="stylesheet"></head>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600&family=Geist:wght@400;600&display=swap" rel="stylesheet"></head>
 <body style="margin:0;padding:0;background:${C.ink};">
 <div style="display:none;max-height:0;overflow:hidden;opacity:0;">${esc(e.preheader)}&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;</div>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:${C.ink};"><tr><td align="center" style="padding:36px 16px;">
@@ -235,17 +241,20 @@ function render(e: Email) {
 <tr><td align="center" style="padding:0 0 22px;"><img src="${APP_URL}/email/mixstro-lockup.png" width="122" height="24" alt="mixstro" style="display:block;border:0;width:122px;height:24px;"></td></tr>
 <tr><td style="background:${C.stage};border-radius:22px;overflow:hidden;">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
-<tr><td height="4" style="height:4px;line-height:4px;font-size:0;background:${C.tungsten};background-image:linear-gradient(90deg,#F7BF77,#FFB245 30%,#FFACBA 60%,#B5C5FF 80%,#67E2DA);">&nbsp;</td></tr>
+<tr><td height="4" style="height:4px;line-height:4px;font-size:0;border-radius:22px 22px 0 0;background:${C.tungsten};background-image:linear-gradient(90deg,#F7BF77,#FFB245 30%,#FFACBA 60%,#B5C5FF 80%,#67E2DA);">&nbsp;</td></tr>
 <tr><td height="26" style="height:26px;line-height:26px;font-size:0;">&nbsp;</td></tr>
 ${e.blocks.map(block).join("\n")}
 <tr><td style="padding:8px 28px 28px;"><table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>
-<td style="background:${C.paper};border-radius:999px;"><a href="${APP_URL}${e.cta.path}" style="display:inline-block;padding:13px 22px;font-family:${BODY};font-size:15px;font-weight:600;color:${C.ink};text-decoration:none;border-radius:999px;">${esc(e.cta.label)}</a></td>${alt}
+<td style="background:${C.paper};border-radius:999px;"><a href="${APP_URL}${e.cta.path}" style="display:inline-block;padding:13px 22px;font-family:${BODY};font-size:15px;font-weight:600;color:${C.ink};text-decoration:none;border-radius:999px;white-space:nowrap;">${esc(e.cta.label)}</a></td>${alt}
 </tr></table></td></tr>
 </table></td></tr>
 <tr><td align="center" style="padding:18px 8px 0;font-family:${BODY};font-size:12px;line-height:1.6;color:${C.dim};">
-You're getting this because of your Mixstro notification settings.<br><a href="${APP_URL}/settings/notifications" style="color:${C.smoke};">Change what we email you</a>
+<span style="color:${C.smoke};">Mixstro &middot; Where musicians meet</span><br>You're getting this because of your Mixstro notification settings.<br><a href="${APP_URL}/settings/notifications" style="color:${C.smoke};">Change what we email you</a>
 </td></tr></table></td></tr></table></body></html>`;
 }
+
+/** For previews and tests: the exact HTML an email goes out as. */
+export const renderEmail = render;
 
 /** The plain-text part, for clients that don't show HTML (and for spam filters). */
 function plain(e: Email) {
@@ -270,7 +279,7 @@ function plain(e: Email) {
     }
   });
   const alt = e.alt ? `\n${e.alt.label}: ${APP_URL}${e.alt.path}` : "";
-  return `${lines.join("\n\n")}\n\n${e.cta.label}: ${APP_URL}${e.cta.path}${alt}\n\nChange what we email you: ${APP_URL}/settings/notifications`;
+  return `${lines.join("\n\n")}\n\n${e.cta.label}: ${APP_URL}${e.cta.path}${alt}\n\nMixstro · Where musicians meet\nChange what we email you: ${APP_URL}/settings/notifications`;
 }
 
 /* ---------- Events: what each action tells the other person ---------- */
@@ -363,20 +372,37 @@ export async function notifyConnectBack(fromId: string, toId: string) {
   });
 }
 
-/** A new message or voice note. At most one email per chat every 30 minutes. */
+/** Did they write in this chat in the last 15 minutes? Then they're mid-conversation: a phone ping is enough. */
+async function chattingNow(table: "messages" | "band_messages", column: "connection_id" | "band_id", id: number, profileId: string) {
+  const since = new Date(Date.now() - 15 * 60_000).toISOString();
+  const { count } = await adminClient()!.from(table).select("id", { count: "exact", head: true }).eq(column, id).eq("sender_id", profileId).gte("created_at", since);
+  return Boolean(count);
+}
+
+/**
+ * A new message or voice note. A phone notification every time; an email at most once an hour
+ * per chat, and not while they're mid-conversation.
+ */
 export async function notifyMessage(connectionId: number, senderId: string, preview: string | null, voiceSeconds: number | null = null): Promise<NotifyOutcome> {
   if (!emailEnabled()) return "suppressed";
   const x = await across(connectionId, senderId, true);
   if (!x) return "suppressed";
+  const pushOnly = await chattingNow("messages", "connection_id", connectionId, x.otherId);
   const text = preview ? (preview.length > 280 ? `${preview.slice(0, 277)}…` : preview) : null;
   const short = text && text.length > 48 ? `${text.slice(0, 46).trimEnd()}…` : text;
   return notify(x.otherId, {
     type: "message",
     ref: String(connectionId),
-    throttleMinutes: 30,
+    throttleMinutes: 60,
+    pushThrottleMinutes: 0,
+    pushOnly,
     subject: short ? `${x.from.first_name}: “${short}”` : `${x.from.first_name} sent you a voice note`,
-    preheader: "Reply on Mixstro.",
-    blocks: [who(x.from), text ? { kind: "bubble", text } : { kind: "voice", seconds: voiceSeconds }],
+    preheader: text ? `${x.from.first_name} wrote to you on Mixstro. Tap to reply.` : "Have a listen and reply on Mixstro.",
+    blocks: [
+      who(x.from),
+      { kind: "headline", text: text ? `New message from ${x.from.first_name}` : `${x.from.first_name} sent you a voice note` },
+      text ? { kind: "bubble", text } : { kind: "voice", seconds: voiceSeconds },
+    ],
     cta: { label: "Reply", path: `/messages/${x.from.username}` },
     push: { title: x.from.first_name, body: text ?? (voiceSeconds ? `Voice note · ${mmss(voiceSeconds)}` : "Voice note") },
   });
@@ -504,6 +530,65 @@ export async function notifyBandInvite(fromId: string, toId: string, token: stri
     ],
     cta: { label: "Confirm your spot", path: `/join/${token}` },
     alt: { label: "I wasn't in this band", path: `/join/${token}` },
+  });
+}
+
+/** Someone opened the band link and asked to join: tell the band's current members. Once per person. */
+export async function notifyBandRequest(askerId: string, token: string) {
+  if (!emailEnabled()) return;
+  const db = adminClient()!;
+  const { data: inv } = await db.from("band_invites").select("band_id, bands(name)").eq("token", token).maybeSingle<{ band_id: number; bands: { name: string } | null }>();
+  const band = inv?.bands?.name;
+  if (!inv || !band) return;
+  const [{ data: members }, map] = await Promise.all([
+    db.from("band_members").select("profile_id, projects(end_year)").eq("band_id", inv.band_id),
+    people([askerId]),
+  ]);
+  const asker = map.get(askerId);
+  if (!asker) return;
+  const current = ((members ?? []) as unknown as { profile_id: string; projects: { end_year: number | null } | null }[]).filter((m) => m.projects?.end_year === null && m.profile_id !== askerId);
+  await Promise.all(
+    current.map((m) =>
+      notify(m.profile_id, {
+        type: "connect",
+        ref: `bandask:${inv.band_id}:${askerId}`,
+        throttleMinutes: 60 * 24 * 30,
+        subject: `${asker.first_name} wants to join ${band}`,
+        preheader: "They opened your band link. Let them in with one tap.",
+        blocks: [
+          who(asker),
+          { kind: "headline", text: `${asker.first_name} wants to join ${band}` },
+          { kind: "text", text: "They opened your band link. Once a bandmate says yes, they're on the page and in the band chat." },
+        ],
+        cta: { label: "Answer", path: `/bands/${inv.band_id}` },
+      }),
+    ),
+  );
+}
+
+/** A bandmate let you in. */
+export async function notifyBandApproved(bandId: number, requestId: number, byId: string) {
+  if (!emailEnabled()) return;
+  const db = adminClient()!;
+  const [{ data: req }, { data: band }, map] = await Promise.all([
+    db.from("band_join_requests").select("profile_id, status").eq("id", requestId).eq("band_id", bandId).maybeSingle<{ profile_id: string; status: string }>(),
+    db.from("bands").select("name").eq("id", bandId).maybeSingle<{ name: string }>(),
+    people([byId]),
+  ]);
+  const by = map.get(byId);
+  if (!req || req.status !== "approved" || !band || !by) return;
+  await notify(req.profile_id, {
+    type: "connect",
+    ref: `bandin:${bandId}`,
+    throttleMinutes: 60 * 24 * 30,
+    subject: `You're in ${band.name}`,
+    preheader: `${by.first_name} confirmed your spot.`,
+    blocks: [
+      { kind: "band", name: band.name, line: "Your band" },
+      { kind: "headline", text: `You're in ${band.name}` },
+      { kind: "text", text: `${by.first_name} confirmed your spot. The band is on your profile now, and you're in the band chat.` },
+    ],
+    cta: { label: "Open the band", path: `/bands/${bandId}` },
   });
 }
 
@@ -656,7 +741,7 @@ async function bandAudience(bandId: number, exceptId: string) {
   return { name: band.name, ids };
 }
 
-/** A message or voice note in the band chat. At most one email per band chat every 30 minutes. */
+/** A message or voice note in the band chat. A phone notification every time; an email at most once an hour per band chat. */
 export async function notifyBandMessage(bandId: number, senderId: string, preview: string | null, voiceSeconds: number | null = null) {
   if (!emailEnabled()) return;
   const [aud, map] = await Promise.all([bandAudience(bandId, senderId), people([senderId])]);
@@ -665,11 +750,13 @@ export async function notifyBandMessage(bandId: number, senderId: string, previe
   const text = preview ? (preview.length > 280 ? `${preview.slice(0, 277)}…` : preview) : null;
   const short = text && text.length > 48 ? `${text.slice(0, 46).trimEnd()}…` : text;
   await Promise.all(
-    aud.ids.map((id) =>
+    aud.ids.map(async (id) =>
       notify(id, {
         type: "message",
         ref: `band:${bandId}`,
-        throttleMinutes: 30,
+        throttleMinutes: 60,
+        pushThrottleMinutes: 0,
+        pushOnly: await chattingNow("band_messages", "band_id", bandId, id),
         subject: short ? `${aud.name} · ${from.first_name}: “${short}”` : `${from.first_name} sent ${aud.name} a voice note`,
         preheader: `In your ${aud.name} band chat.`,
         blocks: [{ kind: "band", name: aud.name, line: "Band chat" }, who(from), text ? { kind: "bubble", text } : { kind: "voice", seconds: voiceSeconds }],
