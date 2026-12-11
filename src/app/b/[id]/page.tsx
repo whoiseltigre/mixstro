@@ -189,7 +189,7 @@ export default async function BandPageView({ params }: Params) {
 
           <section className="flex flex-col gap-3">
             <h2 className="text-title3 font-semibold tracking-[-0.01em]">{before.length && now.length ? "Lineup now" : "Lineup"}</h2>
-            <MemberGrid members={lineup} spots={now.length ? band.spots : []} signedIn={signedIn} sample={band.sample} />
+            <MemberGrid members={lineup} spots={now.length ? band.spots : []} signedIn={signedIn} sample={band.sample} bandId={String(band.id)} isMember={band.isMember} />
           </section>
 
           {open.seats.length > 0 && (
@@ -278,7 +278,9 @@ export default async function BandPageView({ params }: Params) {
           )}
 
           <p className="text-footnote text-smoke text-pretty max-w-[520px]">
-            Everyone here confirmed they played in {band.name}. Played in it too? Ask a member to tag you on their project, and you&apos;ll show up here.
+            {band.isMember
+              ? <>Everyone here confirmed they played in {band.name}. Missing someone? Invite them from Your band and they&apos;ll show up once they confirm.</>
+              : <>Everyone here confirmed they played in {band.name}. Played in it too? Ask a member to tag you on their project, and you&apos;ll show up here.</>}
           </p>
 
           {!signedIn && (
@@ -304,9 +306,9 @@ export default async function BandPageView({ params }: Params) {
 }
 
 /** Where "I'm a drummer" goes: the Board post to answer, or signup first. */
-function spotHref(spot: BandSpot, signedIn: boolean, sample?: boolean) {
+function spotHref(spot: BandSpot, signedIn: boolean, bandId: string, sample?: boolean) {
   if (sample) return "/board";
-  return signedIn ? `/board/${spot.id}` : "/";
+  return signedIn ? `/board/${spot.id}` : `/b/${bandId}/signin`;
 }
 
 function SpotCard({ spot, band, signedIn }: { spot: BandSpot; band: BandPage; signedIn: boolean }) {
@@ -325,7 +327,7 @@ function SpotCard({ spot, band, signedIn }: { spot: BandSpot; band: BandPage; si
         ) : spot.answered ? (
           <span className="h-10 px-4 rounded-full bg-riser text-subhead font-semibold flex items-center text-smoke">You asked</span>
         ) : (
-          <Link href={spotHref(spot, signedIn, band.sample)} className="h-11 px-4 rounded-full bg-paper text-ink text-subhead font-semibold flex items-center hover:bg-white transition">
+          <Link href={spotHref(spot, signedIn, String(band.id), band.sample)} className="h-11 px-4 rounded-full bg-paper text-ink text-subhead font-semibold flex items-center hover:bg-white transition">
             {spotAnswer(spot.role)}
           </Link>
         )}
@@ -339,7 +341,7 @@ function SpotCard({ spot, band, signedIn }: { spot: BandSpot; band: BandPage; si
   );
 }
 
-function MemberGrid({ members, spots, signedIn, sample }: { members: BandMember[]; spots: BandSpot[]; signedIn: boolean; sample?: boolean }) {
+function MemberGrid({ members, spots, signedIn, sample, bandId, isMember }: { members: BandMember[]; spots: BandSpot[]; signedIn: boolean; sample?: boolean; bandId: string; isMember?: boolean }) {
   return (
     <ul className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
       {members.map((m) => (
@@ -367,7 +369,7 @@ function MemberGrid({ members, spots, signedIn, sample }: { members: BandMember[
         .filter((s) => s.role)
         .map((s) => (
           <li key={`spot-${s.id}`}>
-            <Link href={sample ? "/board" : signedIn ? `/board/${s.id}` : "/"} className="group flex flex-col gap-2.5" aria-label={`Open spot: ${s.role}`}>
+            <Link href={spotHref(s, signedIn, bandId, sample)} className="group flex flex-col gap-2.5" aria-label={`Open spot: ${s.role}`}>
               <span className="relative aspect-[4/5] rounded-card-lg border-[1.5px] border-dashed border-tungsten/55 flex flex-col items-center justify-center gap-1 text-tungsten transition group-hover:bg-tungsten/6">
                 <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
                   <path d="M12 5v14M5 12h14" />
@@ -375,7 +377,7 @@ function MemberGrid({ members, spots, signedIn, sample }: { members: BandMember[
                 <span className="text-subhead font-semibold">{s.role}</span>
               </span>
               <span className="flex flex-col gap-0.5 px-0.5">
-                <span className="text-body font-semibold text-tungsten">You?</span>
+                <span className="text-body font-semibold text-tungsten">{isMember ? "Looking" : "You?"}</span>
                 <span className="text-footnote text-smoke">Open spot</span>
               </span>
             </Link>

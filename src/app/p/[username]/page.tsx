@@ -1,3 +1,4 @@
+import { callName } from "@/lib/mock";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -51,7 +52,7 @@ export default async function PublicProfile({ params }: Params) {
   const page = await getPublicPage(username);
   if (!page) notFound();
   const { person: m, projects, instruments, openTo, highlights } = page;
-  const first = m.name.split(" ")[0];
+  const first = callName(m);
   const origin = await requestOrigin();
   const join = "/";
 

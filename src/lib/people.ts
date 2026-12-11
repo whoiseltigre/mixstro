@@ -62,7 +62,8 @@ export function asSampleFor(m: Musician, viewer?: Viewer | null): Musician {
 
 /** Once this many real musicians show up for you, sample people step aside in search and Messages. */
 export const ENOUGH_REAL = 20;
-const ENOUGH_REAL_CHATS = 3;
+/** Example chats only fill an empty inbox: one real conversation and they step aside, so nobody replies to a sample. */
+const ENOUGH_REAL_CHATS = 1;
 
 function withSamples(people: Musician[], size: number, viewer: Viewer) {
   return [...people, ...SAMPLES(viewer)].slice(0, size);
@@ -511,6 +512,13 @@ export const getProfile = cache(async (username: string): Promise<ProfileView | 
 export type Thread = { username: string; person: Musician; preview: string; at: string; mine: boolean; checkin?: boolean; yourTurn?: boolean };
 
 /** Your accepted connections, newest conversation first. */
+/** How many musicians asked to Connect and are waiting on your answer (shown on Home). */
+export async function getIncomingCount(): Promise<number> {
+  const viewer = await getViewer();
+  if (!viewer) return 0;
+  return (await knownPeople(viewer)).incoming.length;
+}
+
 export async function getThreads(): Promise<{ threads: Thread[]; demo: boolean }> {
   const viewer = await getViewer();
   if (!viewer) {

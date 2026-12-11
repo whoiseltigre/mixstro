@@ -45,6 +45,12 @@ export type ProjectRow = {
   project_tracks: TrackRow[];
 };
 
+/** Apple's page title "Song by Artist on Apple Music" → "Song · Artist", like the other services. */
+export function appleTitle(title: string) {
+  const m = title.match(/^(.*) by (.*) on Apple\u00a0?\s?Music$/);
+  return m ? `${m[1]} · ${m[2]}` : title.replace(/ on Apple\u00a0?\s?Music$/, "");
+}
+
 export type TrackRow = { id: number; provider: ClipProvider; url: string; title: string | null; thumb_url: string | null; rank: number };
 
 export const PROJECT_SELECT = "id, name, role, start_year, end_year, created_at, project_tracks (id, provider, url, title, thumb_url, rank)";
@@ -63,7 +69,7 @@ export const fromRow = (r: ProjectRow): Project => ({
   endYear: r.end_year ?? undefined,
   tracks: [...(r.project_tracks ?? [])]
     .sort((a, b) => a.rank - b.rank)
-    .map((t) => ({ id: String(t.id), provider: t.provider, url: t.url, title: t.title ?? undefined, thumb: t.thumb_url ?? undefined })),
+    .map((t) => ({ id: String(t.id), provider: t.provider, url: t.url, title: t.title ? appleTitle(t.title) : undefined, thumb: t.thumb_url ?? undefined })),
 });
 
 export const isCurrent = (p: Project) => p.endYear === undefined;

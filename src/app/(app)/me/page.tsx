@@ -17,7 +17,7 @@ import { PageGlow } from "@/components/page-glow";
 import { BandInvites } from "@/components/band-invites";
 import { MyBands } from "@/components/my-bands";
 import { AboutMe } from "@/components/about-me";
-import { COMMITMENT, savePhoto, useDraft } from "@/lib/onboarding";
+import { savePhoto, useDraft } from "@/lib/onboarding";
 import { shrinkPhoto } from "@/lib/photo";
 import { useVerification } from "@/lib/verification";
 
@@ -89,7 +89,7 @@ export default function Me() {
         </div>
 
         <p className="text-callout text-paper/85 text-pretty">
-          {[draft.instruments.join(", "), COMMITMENT[draft.commitment], draft.neighborhood && `${draft.neighborhood}, within ${draft.radiusMi} mi`].filter(Boolean).join(" · ")}
+          {[draft.instruments.join(", "), draft.neighborhood].filter(Boolean).join(" · ")}
         </p>
 
         <AboutMe />

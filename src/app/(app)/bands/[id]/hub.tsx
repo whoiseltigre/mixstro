@@ -13,13 +13,13 @@ import { ROLE_IDS, nounFor } from "@/lib/instruments";
 import { shrinkPhoto } from "@/lib/photo";
 import { nameWash } from "@/lib/projects";
 import { createClient, sessionUser } from "@/lib/supabase/client";
-import { findBandmates, inviteBandmate, type Candidate } from "../../me/projects/band-actions";
+import { answerBandRequest, bandLink, findBandmates, inviteBandmate, type Candidate } from "../../me/projects/band-actions";
 import { addShow, answerBill, answerRehearsal, closeSpot, findBands, planRehearsal, postFillIn, postSpot, removeRehearsal, removeSetlist, removeShow, saveBandDetails, saveSetlist } from "../actions";
 
 type Panel = "add" | "edit" | "show" | "spot" | "invite" | "rehearsal" | "setlist" | "fillin" | null;
 
 const SHEET =
-  "md:max-w-[480px] max-h-[92dvh] overflow-y-auto rounded-t-hero md:rounded-hero bg-stage border border-paper/10 px-5 pt-3 pb-[max(20px,env(safe-area-inset-bottom))] flex flex-col gap-4";
+  "md:max-w-[480px] max-h-[92dvh] overflow-y-auto rounded-t-hero md:rounded-hero bg-stage border border-paper/10 px-5 pt-7 md:pt-5 pb-[max(20px,env(safe-area-inset-bottom))] flex flex-col gap-4";
 
 /** Your band: the photo up top, four shortcuts, what's next, then each list with its own + button. */
 export function BandHubView({ hub }: { hub: BandHub }) {
@@ -95,6 +95,27 @@ export function BandHubView({ hub }: { hub: BandHub }) {
             <span className="text-footnote text-smoke">Add {todo.length > 1 ? `${todo.slice(0, -1).join(", ")} and ${todo[todo.length - 1]}` : todo[0]}</span>
           </button>
         )}
+
+        {hub.requests.map((r) => (
+          <div key={r.id} className="rounded-card-lg p-4 border border-gel-pink/35 bg-[linear-gradient(160deg,rgb(255_172_186/0.12),var(--color-stage)_60%)] flex flex-col gap-3">
+            <span className="eyebrow text-gel-pink">Wants to join</span>
+            <Link href={`/m/${r.username}`} className="flex items-center gap-3">
+              <span className="relative size-12 rounded-full overflow-hidden bg-riser shrink-0">{r.photo && <FadeImg src={r.photo} alt="" referrerPolicy="no-referrer" className="absolute inset-0 size-full object-cover" />}</span>
+              <span className="flex-1 min-w-0 flex flex-col">
+                <span className="text-callout font-semibold truncate">{r.name} opened your band link</span>
+                <span className="text-footnote text-smoke truncate">{r.role ? `Says they play ${r.role}` : r.instrument} · See their page</span>
+              </span>
+            </Link>
+            <span className="flex gap-2">
+              <button type="button" onClick={() => run(() => (hub.demo ? Promise.resolve({}) : answerBandRequest(band.id, r.id, true)), `${r.name} is in the band`)} className="h-11 px-4 rounded-full bg-paper text-ink text-subhead font-semibold">
+                Let them in
+              </button>
+              <button type="button" onClick={() => run(() => (hub.demo ? Promise.resolve({}) : answerBandRequest(band.id, r.id, false)), "Turned down")} className="h-11 px-4 rounded-full border border-paper/20 text-subhead font-semibold">
+                Not in the band
+              </button>
+            </span>
+          </div>
+        ))}
 
         {hub.bills.map((b) => {
           const d = showDate(b.date);
@@ -341,7 +362,7 @@ function EditForm({ hub, onDone }: { hub: BandHub; onDone: () => void }) {
   const { band } = hub;
   const close = useSheetClose();
   const [bio, setBio] = useState(band.bio ?? "");
-  const [city, setCity] = useState(band.city ?? "");
+  const [city, setCity] = useState(band.city ?? hub.myArea ?? "");
   const [genres, setGenres] = useState(band.genres.join(", "));
   const [status, setStatus] = useState<BandStatus>(band.status);
   const [photo, setPhoto] = useState<string | null>(band.photo ?? null);
@@ -600,13 +621,13 @@ function InviteForm({ hub }: { hub: BandHub }) {
     if (!project) return setError("Sign in to invite your bandmates.");
     setError(undefined);
     start(async () => {
-      const res = await inviteBandmate(project, toId);
+      const res = toId ? await inviteBandmate(project, toId) : await bandLink(project);
       if (res.error || !res.link) return setError(res.error ?? "That didn't work. Try again.");
       if (toId) {
         toast(`Invited ${name}. They'll confirm their spot.`);
         return;
       }
-      const data = { title: `Join ${hub.band.name} on Mixstro`, text: `Confirm your spot in ${hub.band.name} on Mixstro`, url: res.link };
+      const data = { title: `Join ${hub.band.name} on Mixstro`, text: `Join ${hub.band.name} on Mixstro`, url: res.link };
       try {
         if (navigator.share) return await navigator.share(data);
       } catch {
@@ -619,9 +640,9 @@ function InviteForm({ hub }: { hub: BandHub }) {
 
   return (
     <div className="flex flex-col gap-4">
-      <Heading sub="Once they confirm, they're on the page and in the band chat.">Invite a bandmate</Heading>
+      <Heading sub="One link for the whole band. Drop it in your group text. When someone opens it, you or a bandmate lets them in.">Invite your bandmates</Heading>
       <Button type="button" onClick={() => invite()} disabled={pending} className="h-12">
-        Send an invite link
+        Share the band link
       </Button>
       <div className="flex flex-col gap-2">
         <label htmlFor="mate-q" className={labelCls}>

@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { KindIcon } from "@/components/profile-extras";
-import { undoable } from "@/components/toast";
+import { undoable, useSaveRemovalsOnLeave } from "@/components/toast";
 import { BackButton, Button, Field, cx } from "@/components/ui";
 import { useMyExtras, type HighlightInput } from "@/lib/extras-store";
 import { HIGHLIGHTS_MAX, HIGHLIGHT_KINDS, type Highlight, type HighlightKind } from "@/lib/highlights";
@@ -18,6 +18,7 @@ export default function HighlightsEditor() {
   const [busy, setBusy] = useState(false);
   const [hidden, setHidden] = useState<string[]>([]);
   const shown = highlights.filter((h) => !hidden.includes(h.id));
+  useSaveRemovalsOnLeave();
 
   function remove(h: Highlight) {
     setHidden((x) => [...x, h.id]);
