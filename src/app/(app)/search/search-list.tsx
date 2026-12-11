@@ -47,7 +47,8 @@ export function SearchList({ people, bands = [], plays = [], initialTab = "peopl
   useEffect(() => {
     try {
       const saved = JSON.parse(sessionStorage.getItem(STORE) ?? "null");
-      if (saved) setF({ ...NONE, ...saved });
+      // Older saves hold exact instruments ("Drum kit"); the chips are families now ("Drums").
+      if (saved) setF({ ...NONE, ...saved, plays: [...new Set(((saved.plays ?? []) as string[]).map((i) => familyOf(i)?.label ?? i))] });
     } catch {}
   }, []);
   const set = (next: Filters) => {

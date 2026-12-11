@@ -85,6 +85,8 @@ export function useSaveRemovalsOnLeave() {
   useEffect(
     () => () => {
       const waiting = [...pending.values()];
+      // Saved now, so the Undo still showing can't bring it back.
+      pending.forEach((_, id) => dismiss(id));
       pending.clear();
       if (waiting.length) void Promise.all(waiting.map((c) => c())).then(() => router.refresh());
     },
