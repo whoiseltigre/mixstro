@@ -68,7 +68,7 @@ export function tabFor(path: string) {
 }
 
 // Full-screen moments (profiles, a conversation, a new connection, search, making something) hide the tab bar.
-const FULL_SCREEN = /^\/(m|connected)\/|^\/messages\/.+|^\/search|^\/board\/new|^\/me\/(projects|highlights)/;
+const FULL_SCREEN = /^\/(m|connected)\/|^\/messages\/.+|^\/search|^\/board\/(new|\d+\/edit)|^\/me\/(projects|highlights)/;
 
 export function TabBar() {
   const [tapped, setTapped] = useState<{ index: number; from: string } | null>(null);

@@ -26,6 +26,11 @@ export function AdultCheck({ checked, onChange, nudge }: { checked: boolean; onC
         I&apos;m 18 or older and agree to the Mixstro{" "}
         <Link href="/terms" className="text-paper underline underline-offset-2">Terms</Link> and{" "}
         <Link href="/privacy" className="text-paper underline underline-offset-2">Privacy Policy</Link>.
+        {nudge && !checked && (
+          <span role="alert" className="block mt-1 font-semibold text-tungsten">
+            Tick this box first, then pick how to continue.
+          </span>
+        )}
       </span>
     </label>
   );
