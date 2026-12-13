@@ -24,21 +24,43 @@ export async function GET(req: Request) {
 
   const { start, end } = chicagoWindow(day);
   const since24h = new Date(Date.now() - 86_400_000).toISOString();
+  // PostgREST returns at most 1000 rows a call, so every list is read a page at a time.
+  type Page<T> = PromiseLike<{ data: T[] | null; error: unknown }>;
+  const all = async <T,>(page: (from: number, to: number) => Page<T>) => {
+    const rows: T[] = [];
+    for (let from = 0; ; from += 1000) {
+      const { data, error } = await page(from, from + 999);
+      if (error) throw error;
+      rows.push(...(data ?? []));
+      if (!data || data.length < 1000) return rows;
+    }
+  };
   try {
+    type Fresh = { id: string; invite_source: string | null; onboarded_at: string | null };
     const [excludedA, excludedB, fresh, onboarded, total, totalOnboarded, active] = await Promise.all([
-      db.from("metrics_excluded").select("profile_id"),
-      db.from("pulse_viewers").select("profile_id"),
-      db.from("profiles").select("id, invite_source, onboarded_at").gte("created_at", start).lt("created_at", end).limit(5000),
-      db.from("profiles").select("id").gte("onboarded_at", start).lt("onboarded_at", end).limit(5000),
+      all<{ profile_id: string }>((f, t) => db.from("metrics_excluded").select("profile_id").range(f, t)),
+      all<{ profile_id: string }>((f, t) => db.from("pulse_viewers").select("profile_id").range(f, t)),
+      all<Fresh>((f, t) => db.from("profiles").select("id, invite_source, onboarded_at").gte("created_at", start).lt("created_at", end).order("id").range(f, t)),
+      all<{ id: string }>((f, t) => db.from("profiles").select("id").gte("onboarded_at", start).lt("onboarded_at", end).order("id").range(f, t)),
       db.from("profiles").select("id", { count: "exact", head: true }),
       db.from("profiles").select("id", { count: "exact", head: true }).not("onboarded_at", "is", null),
-      db.from("profiles").select("id").gte("last_active_at", since24h).limit(5000),
+      all<{ id: string }>((f, t) => db.from("profiles").select("id").gte("last_active_at", since24h).order("id").range(f, t)),
     ]);
-    const failed = [fresh, onboarded, total, totalOnboarded, active].find((r) => r.error);
-    if (failed) throw failed.error;
-    const excluded = new Set([...(excludedA.data ?? []), ...(excludedB.data ?? [])].map((r) => r.profile_id as string));
-    const keep = <T extends { id: string }>(rows: T[] | null) => (rows ?? []).filter((r) => !excluded.has(r.id));
-    const newPeople = keep(fresh.data as { id: string; invite_source: string | null; onboarded_at: string | null }[] | null);
+    if (total.error) throw total.error;
+    if (totalOnboarded.error) throw totalOnboarded.error;
+    const excluded = new Set([...excludedA, ...excludedB].map((r) => r.profile_id));
+    const ids = [...excluded];
+    // How many excluded people are in each total, so both totals drop exactly those profiles.
+    const [excludedTotal, excludedOnboarded] = ids.length
+      ? await Promise.all([
+          db.from("profiles").select("id", { count: "exact", head: true }).in("id", ids),
+          db.from("profiles").select("id", { count: "exact", head: true }).in("id", ids).not("onboarded_at", "is", null),
+        ])
+      : [{ count: 0, error: null }, { count: 0, error: null }];
+    if (excludedTotal.error) throw excludedTotal.error;
+    if (excludedOnboarded.error) throw excludedOnboarded.error;
+    const keep = <T extends { id: string }>(rows: T[]) => rows.filter((r) => !excluded.has(r.id));
+    const newPeople = keep(fresh);
     return NextResponse.json({
       app: "mixstro",
       day,
@@ -46,10 +68,10 @@ export async function GET(req: Request) {
       new_profiles: newPeople.length,
       new_profiles_by_source: countBy(newPeople.map((p) => p.invite_source)),
       new_profiles_onboarded: newPeople.filter((p) => p.onboarded_at).length,
-      onboarded: keep(onboarded.data as { id: string }[] | null).length,
-      active_last_24h: keep(active.data as { id: string }[] | null).length,
-      total_profiles: Math.max(0, (total.count ?? 0) - excluded.size),
-      total_onboarded: totalOnboarded.count ?? 0,
+      onboarded: keep(onboarded).length,
+      active_last_24h: keep(active).length,
+      total_profiles: Math.max(0, (total.count ?? 0) - (excludedTotal.count ?? 0)),
+      total_onboarded: Math.max(0, (totalOnboarded.count ?? 0) - (excludedOnboarded.count ?? 0)),
     }, { headers });
   } catch {
     return NextResponse.json({ error: "unavailable" }, { status: 503, headers });
