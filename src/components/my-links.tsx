@@ -5,6 +5,7 @@ import { Button } from "@/components/ui";
 import { LinkMark } from "@/components/profile-extras";
 import { toast } from "@/components/toast";
 import { LINKS_MAX, LINK_LABEL, cleanLink, linkHost, linkKind } from "@/lib/profile-links";
+export { PAID_OPEN_TO } from "@/lib/profile-links";
 import { createClient, sessionUser } from "@/lib/supabase/client";
 
 const LOCAL = "mixstro:links";
@@ -22,6 +23,8 @@ function readLocal(): Mine {
 /** Your links and starting price: Supabase when signed in, the browser in demo mode. Each change saves straight away. */
 function useMine() {
   const [mine, setMine] = useState<Mine | null>(null);
+  // One save at a time, so two quick removals can't each start from the same old list.
+  const [saving, setSaving] = useState(false);
   useEffect(() => {
     (async () => {
       const supabase = createClient();
@@ -34,6 +37,16 @@ function useMine() {
   }, []);
 
   async function save(patch: Partial<Mine>) {
+    if (saving) return false;
+    setSaving(true);
+    try {
+      return await write(patch);
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function write(patch: Partial<Mine>) {
     const next = { ...(mine ?? { links: [], rate: "" }), ...patch };
     const supabase = createClient();
     const user = supabase ? await sessionUser(supabase) : null;
@@ -53,12 +66,12 @@ function useMine() {
     return true;
   }
 
-  return { mine, save };
+  return { mine, save, saving };
 }
 
 /** "Your links": Instagram, Spotify, YouTube… shown as a row of marks on your profile. */
 export function MyLinks() {
-  const { mine, save } = useMine();
+  const { mine, save, saving } = useMine();
   const [adding, setAdding] = useState(false);
   const [text, setText] = useState("");
   const [error, setError] = useState("");
@@ -98,6 +111,7 @@ export function MyLinks() {
                 <button
                   type="button"
                   aria-label={`Remove ${kind === "website" ? linkHost(url) : LINK_LABEL[kind]}`}
+                  disabled={saving}
                   onClick={() => save({ links: mine.links.filter((u) => u !== url) })}
                   className="press size-11 rounded-full flex items-center justify-center text-smoke hover:text-paper"
                 >
@@ -137,7 +151,7 @@ export function MyLinks() {
             <Button type="button" variant="glass" size="md" className="!w-auto px-5" onClick={() => { setAdding(false); setText(""); setError(""); }}>
               Cancel
             </Button>
-            <Button type="submit" size="md" className="!w-auto px-5" disabled={busy || !text.trim()}>
+            <Button type="submit" size="md" className="!w-auto px-5" disabled={busy || saving || !text.trim()}>
               {busy ? "Saving…" : "Add link"}
             </Button>
           </div>
@@ -153,9 +167,6 @@ export function MyLinks() {
     </section>
   );
 }
-
-/** Kinds of "Open to" that are paid work, where a starting price helps. */
-export const PAID_OPEN_TO = ["sessions", "gigs", "teaching", "fill_in"];
 
 /** "Your rate": one short line like "From $150 a night", shown next to Open to. */
 export function MyRate() {

@@ -71,3 +71,6 @@ export const SAMPLE_RATE: Record<string, string> = { maya: "From $150 a night" }
 
 /** Example musicians show their music through projects; no loose clips. */
 export const SAMPLE_CLIPS: Record<string, string[]> = {};
+
+/** "Open to" choices that are paid work. The starting price only shows next to one of these. */
+export const PAID_OPEN_TO = ["sessions", "gigs", "teaching", "fill_in"];

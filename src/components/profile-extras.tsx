@@ -1,7 +1,7 @@
 import type { Highlight } from "@/lib/highlights";
 import { HIGHLIGHT_KINDS } from "@/lib/highlights";
 import { openToLabels } from "@/lib/open-to";
-import { LINK_LABEL, linkHost, linkKind, type LinkKind } from "@/lib/profile-links";
+import { LINK_LABEL, PAID_OPEN_TO, linkHost, linkKind, type LinkKind } from "@/lib/profile-links";
 import { BRAND_PATHS } from "./brand-icons";
 
 /** "Open to: Joining a band · Session work", as soft colored chips under the name. */
@@ -18,7 +18,7 @@ export function OpenToChips({ ids, rate, className = "" }: { ids: string[]; rate
         </span>
       ))}
       {/* The starting price, so someone hiring knows before they ask. */}
-      {rate && <span className="text-paper font-semibold">{rate}</span>}
+      {rate && ids.some((id) => PAID_OPEN_TO.includes(id)) && <span className="text-paper font-semibold">{rate}</span>}
     </div>
   );
 }
