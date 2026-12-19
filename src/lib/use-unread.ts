@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { nativePush } from "@/lib/native";
+import { listen, nativePush } from "@/lib/native";
 
 /**
  * The Messages badge: how many chats are waiting on you (src/app/api/unread). One shared count
@@ -31,7 +31,7 @@ function wire() {
   if (wired) return;
   wired = true;
   document.addEventListener("visibilitychange", () => document.visibilityState === "visible" && check(true));
-  nativePush()?.addListener("notificationReceived", () => check(true)).catch(() => {});
+  listen(nativePush(), "notificationReceived", () => check(true));
 }
 
 let prevPath = "";

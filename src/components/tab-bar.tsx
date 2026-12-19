@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { isNativeApp, mixstroNative, setTabbedScreen } from "@/lib/native";
+import { isNativeApp, listen, mixstroNative, setTabbedScreen } from "@/lib/native";
 import { useUnread } from "@/lib/use-unread";
 import { CreateSheet } from "./create-sheet";
 import { useAnySheetOpen } from "./sheet";
@@ -200,16 +200,16 @@ function useNativeTabBar(path: string, creating: boolean, unread: number, onCrea
     if (!n) return;
     setTabbedScreen(true);
     const subs = [
-      n.addListener("tabSelect", ({ href }) => {
+      listen<{ href?: string }>(n, "tabSelect", ({ href }) => {
         if (!href) return;
         // Tapping the tab you're on scrolls to the top (or back to the tab's first screen).
         if (location.pathname === href) window.scrollTo({ top: 0, behavior: "smooth" });
         else router.push(href);
       }),
-      n.addListener("create", onCreate),
+      listen(n, "create", onCreate),
     ];
     return () => {
-      subs.forEach((s) => s.then((l) => l.remove()).catch(() => {}));
+      subs.forEach((off) => off());
       // Leaving the app's tabbed screens (sign out, a public page): hide the bar.
       setTabbedScreen(false);
       n.updateChrome({ visible: false }).catch(() => {});
