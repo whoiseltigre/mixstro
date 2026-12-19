@@ -4,10 +4,9 @@ import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { Sheet, SheetCloser } from "./sheet";
 import { testRatingFromUrl } from "@/lib/rating";
-import { APP_SCHEME, closeSafari, isNativeApp, isTabbedScreen, mixstroNative, nativeMenu, nativePlatform, nativePush, openInSafari, plugin, shareLink, tapHaptic } from "@/lib/native";
+import { APP_SCHEME, listen, type ListenerSub, closeSafari, isNativeApp, isTabbedScreen, mixstroNative, nativeMenu, nativePlatform, nativePush, openInSafari, plugin, shareLink, tapHaptic } from "@/lib/native";
 
-type Listener = { remove: () => Promise<void> };
-type AppPlugin = { addListener: (e: "appUrlOpen", cb: (d: { url: string }) => void) => Promise<Listener> };
+type AppPlugin = { addListener: (e: "appUrlOpen", cb: (d: { url: string }) => void) => ListenerSub };
 type StatusBarPlugin = { setStyle: (o: { style: "DARK" | "LIGHT" | "DEFAULT" }) => Promise<void> };
 type SplashPlugin = { hide: () => Promise<void> };
 type KeyboardPlugin = { setAccessoryBarVisible: (o: { isVisible: boolean }) => Promise<void> };
@@ -77,12 +76,12 @@ export function NativeShell() {
     // ?rate=now shows the "Rate Mixstro" popup, for testing (src/lib/rating.ts).
     testRatingFromUrl();
 
-    const subs: Promise<Listener>[] = [];
+    const subs: (() => void)[] = [];
 
     const app = plugin<AppPlugin>("App");
     if (app) {
       subs.push(
-        app.addListener("appUrlOpen", ({ url }) => {
+        listen<{ url: string }>(app, "appUrlOpen", ({ url }) => {
           let parsed: URL;
           try {
             parsed = new URL(url);
@@ -106,10 +105,10 @@ export function NativeShell() {
     const push = nativePush();
     if (push) {
       subs.push(
-        push.addListener("notificationActionPerformed", ((e: { notification?: { data?: { url?: string } } }) => {
+        listen<{ notification?: { data?: { url?: string } } }>(push, "notificationActionPerformed", (e) => {
           const path = safePath(e.notification?.data?.url);
           if (path) router.push(path);
-        }) as (d: never) => void),
+        }),
       );
     }
 
@@ -117,7 +116,7 @@ export function NativeShell() {
     const native = mixstroNative();
     if (native) {
       subs.push(
-        native.addListener("refresh", () => {
+        listen(native, "refresh", () => {
           router.refresh();
           setTimeout(() => native.endRefresh().catch(() => {}), 900);
         }),
@@ -132,7 +131,7 @@ export function NativeShell() {
       document.removeEventListener("visibilitychange", onVisible);
       stopMenus();
       stopLinks();
-      subs.forEach((s) => s.then((l) => l.remove()).catch(() => {}));
+      subs.forEach((off) => off());
     };
   }, [router]);
 
