@@ -76,9 +76,22 @@ export function PostCard({ post: p }: { post: BoardPost }) {
       </div>
       <div className="p-4 flex flex-col gap-1">
         <span className="text-body-lg font-semibold tracking-[-0.01em] leading-[1.25]">{p.title}</span>
-        <span className="text-footnote text-smoke">{p.meta}</span>
+        {p.payLabel && <PayTag label={p.payLabel} className="mt-1" />}
+        {p.meta && <span className="text-footnote text-smoke">{p.meta}</span>}
         <span className={`text-footnote ${p.answered || (p.mine && p.replies) ? "text-gel-blue font-semibold" : "text-smoke"}`}>{p.foot}</span>
       </div>
     </Link>
+  );
+}
+
+/** Pay on a post, as its own teal tag ("Paid · $300/day"), so it reads at a glance. */
+export function PayTag({ label, className = "" }: { label: string; className?: string }) {
+  return (
+    <span className={`self-start inline-flex items-center gap-1.5 h-6 px-2.5 rounded-full bg-gel-teal/15 text-gel-teal text-footnote font-semibold max-w-full ${className}`}>
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="shrink-0">
+        <path d="M12 3v18M16.5 7.5C16.5 5.6 14.5 5 12 5s-4.5 1-4.5 3 2 2.6 4.5 3 4.5 1 4.5 3-2 3-4.5 3-4.5-.6-4.5-2.5" />
+      </svg>
+      <span className="truncate">{label}</span>
+    </span>
   );
 }

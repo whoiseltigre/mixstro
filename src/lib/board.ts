@@ -40,6 +40,8 @@ export type BoardPost = {
   answered?: boolean;
   /** The one-line summary under the title, and the small line under that. */
   meta: string;
+  /** "Paid · $300/day", or "Paid". Shown as its own tag so pay is never lost in the info line. */
+  payLabel?: string;
   foot: string;
   /** Set when the post is a structured opening (needed role, days, expiry). */
   opening?: Opening;
@@ -66,6 +68,8 @@ function samples(viewer?: Viewer | null): BoardPost[] {
   if (!samplesFor(viewer)) return [];
   return BOARD.map((p) => {
     const m = findMusician(p.author)!;
+    const parts = p.meta.split(" · ");
+    const pay = parts.find((x) => /paid|\$/i.test(x));
     return {
       id: `s-${p.id}`,
       sample: true,
@@ -79,7 +83,8 @@ function samples(viewer?: Viewer | null): BoardPost[] {
       // Samples are set in Los Angeles. A real musician sees them as samples: no distance, no made-up interest.
       distanceMi: viewer ? undefined : m.distanceMi,
       mine: false,
-      meta: p.meta,
+      meta: parts.filter((x) => x !== pay).join(" · "),
+      payLabel: pay ? (/^paid$/i.test(pay) ? "Paid" : `Paid · ${pay}`) : undefined,
       foot: viewer ? "Sample post" : p.foot,
     };
   });
@@ -97,7 +102,8 @@ function toPost(row: PostRow, author: Musician | undefined, viewer: Viewer, extr
   const mine = row.author_id === viewer.id;
   const where = row.neighborhood ?? author?.neighborhood;
   const days = row.needed_role && row.rehearsal_days?.length ? row.rehearsal_days.join("/") : null;
-  const meta = [row.remote ? (where ? `Remote · ${where}` : "Remote") : where, row.role, days, row.paid ? row.pay || "Paid" : null].filter(Boolean).join(" · ");
+  const meta = [row.remote ? (where ? `Remote · ${where}` : "Remote") : where, row.role, days].filter(Boolean).join(" · ");
+  const payLabel = row.paid ? (row.pay ? `Paid · ${row.pay}` : "Paid") : undefined;
   const foot = mine
     ? extra.replies
       ? `${extra.replies} musician${extra.replies === 1 ? "" : "s"} answered`
@@ -116,6 +122,7 @@ function toPost(row: PostRow, author: Musician | undefined, viewer: Viewer, extr
     neighborhood: where ?? undefined,
     paid: row.paid,
     pay: row.pay ?? undefined,
+    payLabel,
     closesOn: row.closes_on ?? undefined,
     createdAt: row.created_at,
     closed: Boolean(row.closed_at),
