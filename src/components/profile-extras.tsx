@@ -1,9 +1,11 @@
 import type { Highlight } from "@/lib/highlights";
 import { HIGHLIGHT_KINDS } from "@/lib/highlights";
 import { openToLabels } from "@/lib/open-to";
+import { LINK_LABEL, linkHost, linkKind, type LinkKind } from "@/lib/profile-links";
+import { BRAND_PATHS } from "./brand-icons";
 
 /** "Open to: Joining a band · Session work", as soft colored chips under the name. */
-export function OpenToChips({ ids, className = "" }: { ids: string[]; className?: string }) {
+export function OpenToChips({ ids, rate, className = "" }: { ids: string[]; rate?: string; className?: string }) {
   const items = openToLabels(ids);
   if (!items.length) return null;
   return (
@@ -15,7 +17,51 @@ export function OpenToChips({ ids, className = "" }: { ids: string[]; className?
           {o.label}
         </span>
       ))}
+      {/* The starting price, so someone hiring knows before they ask. */}
+      {rate && <span className="text-paper font-semibold">{rate}</span>}
     </div>
+  );
+}
+
+/** A row of tappable marks: Instagram, Spotify, YouTube… Links open outside the app. */
+export function ProfileLinks({ links, className = "" }: { links: string[]; className?: string }) {
+  if (!links.length) return null;
+  return (
+    <div className={`flex flex-wrap gap-2 ${className}`}>
+      {links.map((url) => {
+        const kind = linkKind(url);
+        const label = kind === "website" ? linkHost(url) : LINK_LABEL[kind];
+        return (
+          <a
+            key={url}
+            href={url}
+            target="_blank"
+            rel="noopener noreferrer nofollow"
+            aria-label={label}
+            title={label}
+            className={`press glass h-11 rounded-full inline-flex items-center justify-center gap-2 ${kind === "website" ? "px-4 text-subhead font-semibold max-w-[220px]" : "w-11"}`}
+          >
+            <LinkMark kind={kind} />
+            {kind === "website" && <span className="truncate">{label}</span>}
+          </a>
+        );
+      })}
+    </div>
+  );
+}
+
+export function LinkMark({ kind, size = 18 }: { kind: LinkKind; size?: number }) {
+  if (kind === "website")
+    return (
+      <svg width={size - 2} height={size - 2} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="9" />
+        <path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z" />
+      </svg>
+    );
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+      <path d={BRAND_PATHS[kind]} />
+    </svg>
   );
 }
 

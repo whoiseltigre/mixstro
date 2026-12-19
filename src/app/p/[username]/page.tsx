@@ -5,7 +5,7 @@ import { notFound } from "next/navigation";
 import { ArtistAvatar } from "@/components/artist-avatar";
 import { PersonPhoto } from "@/components/person-photo";
 import { ProjectList } from "@/components/project-list";
-import { HighlightList, OpenToChips } from "@/components/profile-extras";
+import { HighlightList, OpenToChips, ProfileLinks } from "@/components/profile-extras";
 import { SharePage } from "@/components/share-page";
 import { ButtonLink, VerifiedMark, Wordmark } from "@/components/ui";
 import { requestOrigin } from "@/lib/origin";
@@ -53,7 +53,7 @@ export default async function PublicProfile({ params }: Params) {
   const { username } = await params;
   const page = await getPublicPage(username);
   if (!page) notFound();
-  const { person: m, projects, instruments, openTo, highlights } = page;
+  const { person: m, projects, instruments, openTo, highlights, links, rate } = page;
   const first = callName(m);
   const origin = await requestOrigin();
   const join = "/";
@@ -106,7 +106,8 @@ export default async function PublicProfile({ params }: Params) {
               <span className="px-3 py-1.5 rounded-full border border-paper/16">{m.lookingFor}</span>
             </div>
             {m.bio && <p className="pt-1 text-body leading-[1.5] text-paper/90 text-pretty whitespace-pre-line max-w-[560px]">{m.bio}</p>}
-            <OpenToChips ids={openTo} className="pt-1" />
+            <OpenToChips ids={openTo} rate={rate} className="pt-1" />
+            <ProfileLinks links={links} className="pt-1" />
           </div>
 
           <div className="flex gap-2.5">

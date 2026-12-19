@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { PersonPhoto } from "@/components/person-photo";
 import { TimeAgo } from "@/components/time-ago";
+import { PayTag } from "@/components/post-card";
 import { BackButton, ButtonLink } from "@/components/ui";
 import { PageGlow } from "@/components/page-glow";
 import { SafetyMenu } from "@/components/safety-menu";
@@ -86,6 +87,7 @@ function PostHeader({ post }: { post: BoardPost }) {
           {post.kind}
         </span>
         <h1 className="headline text-title-lg md:text-display leading-[1.1]">{post.title}</h1>
+        {post.payLabel && <PayTag label={post.payLabel} />}
         <p className="text-callout text-smoke">
           {[post.meta, post.distanceMi !== undefined ? `${post.distanceMi} mi away` : null].filter(Boolean).join(" · ")}
         </p>

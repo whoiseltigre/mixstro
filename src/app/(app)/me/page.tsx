@@ -17,6 +17,7 @@ import { PageGlow } from "@/components/page-glow";
 import { BandInvites } from "@/components/band-invites";
 import { MyBands } from "@/components/my-bands";
 import { AboutMe } from "@/components/about-me";
+import { MyLinks, MyRate, PAID_OPEN_TO } from "@/components/my-links";
 import { savePhoto, useDraft } from "@/lib/onboarding";
 import { shrinkPhoto } from "@/lib/photo";
 import { useVerification } from "@/lib/verification";
@@ -109,6 +110,7 @@ export default function Me() {
         {projects.ready && [hasClips, projects.projects.length > 0, draft.influences.length > 0].filter((x) => !x).length >= 2 && <BuildCard />}
         {projects.ready && <MyBands projects={projects.projects} />}
         {extras.ready && <OpenToPicker selected={extras.openTo} onToggle={extras.toggleOpenTo} />}
+        <MyLinks />
 
         {hasClips ? (
           <section className="flex flex-col gap-3">
@@ -265,6 +267,7 @@ function OpenToPicker({ selected, onToggle }: { selected: string[]; onToggle: (i
           {error}
         </p>
       )}
+      {selected.some((id) => PAID_OPEN_TO.includes(id)) && <MyRate />}
     </section>
   );
 }
