@@ -59,17 +59,20 @@ export default function Sound() {
   }
 
   async function finish() {
+    setSaving(true);
     // A link typed (not pasted) but not added yet counts: Save adds it.
     let toSave = draft;
     if (valid && !full) {
       const parsed = parseClip(link)!;
       if (!clips.some((c) => parseClip(c.value)?.id === parsed.id)) {
-        toSave = { ...draft, clips: [...draft.clips, { kind: "clip", value: parsed.url }] };
+        // Bandcamp's player needs an id only its page has: look it up before saving, as Add does.
+        let url = parsed.url;
+        if (!parsed.embed) url = (await lookupTrack(parsed.url).catch(() => ({ url: undefined }))).url ?? parsed.url;
+        toSave = { ...draft, clips: [...draft.clips, { kind: "clip", value: url }] };
         update({ clips: toSave.clips });
       }
       setLink("");
     }
-    setSaving(true);
     const r = await saveProfile(toSave);
     setSaving(false);
     if (r.error) return setError(r.error);
