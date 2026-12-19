@@ -40,7 +40,7 @@ export function RemoteLane({ people, youRemote }: { people: Musician[]; youRemot
                 <span className="absolute left-2.5 top-2.5 glass h-6 px-2.5 rounded-full text-caption font-semibold flex items-center">Remote</span>
                 <span className="absolute inset-x-3 bottom-3 flex flex-col gap-0.5">
                   <span className="text-caption font-semibold tracking-[0.12em] uppercase text-gel-teal truncate">
-                    {m.instrument} · {m.neighborhood}
+                    {m.instrument} · {m.neighborhood.replace(/,(?=\S)/g, ", ")}
                   </span>
                   <span className="text-body-lg font-semibold truncate">{m.name}</span>
                   <span className="text-caption text-paper/75 truncate">{m.replyLabel ?? m.genres}</span>
