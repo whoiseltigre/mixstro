@@ -25,10 +25,10 @@ export function openers(m: ConnectPerson): string[] {
   ];
 }
 
-/** The song picker, returning to this page with the Connect sheet open (`?connect=1`). */
-function addSongHref() {
-  const back = typeof window === "undefined" ? "" : `${window.location.pathname}?connect=1`;
-  return back ? `/onboarding/sound?next=${encodeURIComponent(back)}` : "/onboarding/sound";
+/** The song picker, returning to this person's page with the Connect sheet open (`?connect=1`).
+ *  Always their own page: a list (your network, Today) holds many people and can't tell whom. */
+function addSongHref(username: string) {
+  return `/onboarding/sound?next=${encodeURIComponent(`/m/${encodeURIComponent(username)}?connect=1`)}`;
 }
 
 /**
@@ -81,7 +81,7 @@ export function ConnectSheet({ person, onClose, onSent }: { person: ConnectPerso
             </p>
             {/* Straight to the one-screen song picker (find, paste or record), then back here with
                 this sheet open again, so the Connect really is one tap away. */}
-            <Link href={addSongHref()} className="h-12 rounded-full bg-paper text-ink text-body font-semibold flex items-center justify-center">
+            <Link href={addSongHref(person.username)} className="h-12 rounded-full bg-paper text-ink text-body font-semibold flex items-center justify-center">
               Add a song
             </Link>
           </>
