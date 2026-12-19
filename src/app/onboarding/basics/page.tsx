@@ -21,9 +21,20 @@ export default function Basics() {
   const [taken, setTaken] = useState(false);
   const [photoError, setPhotoError] = useState(false);
   const [askAdult, setAskAdult] = useState(false);
+  const [adultNudge, setAdultNudge] = useState(false);
+  const adultRef = useRef<HTMLDivElement>(null);
   const username = draft.username.replace(/^@/, "").toLowerCase();
   const usernameOk = USERNAME.test(username);
-  const ok = draft.firstName.trim() && usernameOk && !taken && draft.adultConfirmedAt && draft.neighborhood.trim().length > 1;
+  const restOk = draft.firstName.trim() && usernameOk && !taken && draft.neighborhood.trim().length > 1;
+  const ok = restOk && draft.adultConfirmedAt;
+
+  // The 18+ box can sit below the fold on a phone, so a disabled button gave no clue why.
+  // When it's the only thing missing, Continue stays tappable and points at the box instead.
+  function next() {
+    if (ok) return router.push(nav.next);
+    setAdultNudge(true);
+    adultRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+  }
 
   // Google sign-ins arrive with a name and photo; use them as a starting point.
   useEffect(() => {
@@ -117,11 +128,18 @@ export default function Basics() {
         <LocationField draft={draft} update={update} />
         {/* Shown when the sign-in screen's checkbox didn't carry over, e.g. an email link opened in another browser. */}
         {askAdult && (
-          <AdultCheck checked={Boolean(draft.adultConfirmedAt)} onChange={(on) => update({ adultConfirmedAt: on ? new Date().toISOString() : undefined })} />
+          <div ref={adultRef}>
+            <AdultCheck
+              checked={Boolean(draft.adultConfirmedAt)}
+              onChange={(on) => update({ adultConfirmedAt: on ? new Date().toISOString() : undefined })}
+              nudge={adultNudge}
+              nudgeText="Tick this box to continue."
+            />
+          </div>
         )}
       </div>
       <StepFooter>
-        <Button disabled={!ok} onClick={() => router.push(nav.next)}>
+        <Button disabled={!restOk} onClick={next}>
           Continue
         </Button>
       </StepFooter>
