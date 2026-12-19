@@ -11,7 +11,8 @@ import { HeroBackButton, HeroUnderlay } from "@/components/hero";
 import { PageGlow } from "@/components/page-glow";
 import { getProjects } from "@/lib/projects-server";
 import { getProfileExtras } from "@/lib/profile-extras";
-import { HighlightList, OpenToChips } from "@/components/profile-extras";
+import { HighlightList, OpenToChips, ProfileLinks } from "@/components/profile-extras";
+import { ClipCard } from "@/components/clip-card";
 import { getProfile } from "@/lib/people";
 import { getMutuals } from "@/lib/network";
 import { MutualsRow } from "@/components/network";
@@ -96,7 +97,8 @@ export default async function Profile({ params }: { params: Promise<{ username: 
             .flatMap((el, i) => (i ? [<span key={`d${i}`} aria-hidden="true" className="text-smoke">·</span>, el] : [el]))}
         </p>
         {m.bio && <p className="text-body leading-[1.5] text-paper/90 text-pretty whitespace-pre-line max-w-[560px]">{m.bio}</p>}
-        <OpenToChips ids={extras.openTo} />
+        <OpenToChips ids={extras.openTo} rate={extras.rate} />
+        <ProfileLinks links={extras.links} />
         <MutualsRow mutuals={mutuals} first={first} />
         {status === "asked" && <QuickReplies otherId={m.id} username={m.username} first={first} note={connection?.note} />}
         {status === "expired" && <p className="text-subhead text-smoke">{first} didn&apos;t answer within a week, so that Connect closed. No hard feelings.</p>}
@@ -120,6 +122,18 @@ export default async function Profile({ params }: { params: Promise<{ username: 
       </div>
 
       <div className="px-5 lg:px-0 pt-4 lg:pt-0 flex flex-col gap-4 lg:gap-6 min-w-0">
+        {/* Their songs and clips first: musicians listen before they reply. */}
+        {extras.clips.length > 0 && (
+          <section className="flex flex-col gap-3 pt-3 lg:pt-0">
+            <h2 className="text-title3 font-semibold tracking-[-0.01em]">Songs and clips</h2>
+            <div className="hscroll flex gap-2.5 -mx-5 px-5 lg:mx-0 lg:px-0 lg:flex-wrap items-start">
+              {extras.clips.map((c) => (
+                <ClipCard key={c.url} clip={c} />
+              ))}
+            </div>
+          </section>
+        )}
+
         {projects.length > 0 && (
           <div className="pt-3 lg:pt-0">
             <ProjectList projects={projects} />

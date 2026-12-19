@@ -92,8 +92,8 @@ const TEXT_CLASS: Record<string, string> = {
 
 const author = { id: "maya", username: "maya", name: "Maya Torres", instrument: "Bass", photo: "/photos/bass-blue.jpg" };
 const SAMPLE_POSTS = [
-  { id: "s-1", sample: true, kind: "Band seeking", title: "Drummer for neo-soul trio", role: "Drums", paid: true, isNew: true, author, distanceMi: 4, mine: false, meta: "Echo Park · Gigs monthly · Paid", foot: "6 musicians interested" },
-  { id: "s-2", sample: true, kind: "Session", title: "Rhythm guitar for an EP", role: "Guitar", paid: true, isNew: false, author, distanceMi: 3, mine: false, meta: "Studio City · 3 days · $300/day", foot: "Closes Friday" },
+  { id: "s-1", sample: true, kind: "Band seeking", title: "Drummer for neo-soul trio", role: "Drums", paid: true, isNew: true, author, distanceMi: 4, mine: false, meta: "Echo Park · Gigs monthly", payLabel: "Paid", foot: "6 musicians interested" },
+  { id: "s-2", sample: true, kind: "Session", title: "Rhythm guitar for an EP", role: "Guitar", paid: true, isNew: false, author, distanceMi: 3, mine: false, meta: "Studio City · 3 days", payLabel: "Paid · $300/day", foot: "Closes Friday" },
   { id: "s-3", sample: true, kind: "Collab", title: "Co-writer, folk and ambient", role: "Songwriter", paid: false, isNew: false, author, distanceMi: 6, mine: false, meta: "Remote or LA · Just for fun", foot: "2 musicians interested" },
 ] as unknown as BoardPost[];
 
