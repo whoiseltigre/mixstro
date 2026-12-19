@@ -4,7 +4,7 @@ import Link from "next/link";
 import { CheckIcon, cx } from "./ui";
 
 /** "I'm 18 or older" consent box. Self-confirmed, like a typed birthday would be, but one tap instead of a date picker. */
-export function AdultCheck({ checked, onChange, nudge }: { checked: boolean; onChange: (on: boolean) => void; nudge?: boolean }) {
+export function AdultCheck({ checked, onChange, nudge, nudgeText = "Tick this box first, then pick how to continue." }: { checked: boolean; onChange: (on: boolean) => void; nudge?: boolean; nudgeText?: string }) {
   return (
     <label
       className={cx(
@@ -28,7 +28,7 @@ export function AdultCheck({ checked, onChange, nudge }: { checked: boolean; onC
         <Link href="/privacy" className="text-paper underline underline-offset-2">Privacy Policy</Link>.
         {nudge && !checked && (
           <span role="alert" className="block mt-1 font-semibold text-tungsten">
-            Tick this box first, then pick how to continue.
+            {nudgeText}
           </span>
         )}
       </span>
