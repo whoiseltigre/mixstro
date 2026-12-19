@@ -225,7 +225,9 @@ async function syncDraft(local: Draft): Promise<Draft | null> {
   if (!supabase) return null;
   const { data: session } = await supabase.auth.getSession();
   const uid = session.session?.user.id;
-  if (!uid || local.ownerId === uid) return null;
+  // Their own draft with a name in it may hold edits in progress: keep it. An empty one (stamped
+  // with their id by a profile read that came back blank) must not hide the saved profile.
+  if (!uid || (local.ownerId === uid && local.firstName)) return null;
 
   const [{ data: profile }, { data: influences }, { data: clips }] = await Promise.all([
     supabase
@@ -241,6 +243,7 @@ async function syncDraft(local: Draft): Promise<Draft | null> {
     // No profile yet. A draft started before signing in (no owner) is this person's signup in progress;
     // one owned by another account is not, so start fresh and keep only the 18+ tick from this sign-in.
     if (!local.ownerId) return { ...local, ownerId: uid };
+    if (local.ownerId === uid) return null;
     return { ...EMPTY_DRAFT, adultConfirmedAt: local.adultConfirmedAt, ownerId: uid };
   }
   return {
