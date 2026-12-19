@@ -25,6 +25,12 @@ export function openers(m: ConnectPerson): string[] {
   ];
 }
 
+/** The song picker, returning to this page with the Connect sheet open (`?connect=1`). */
+function addSongHref() {
+  const back = typeof window === "undefined" ? "" : `${window.location.pathname}?connect=1`;
+  return back ? `/onboarding/sound?next=${encodeURIComponent(back)}` : "/onboarding/sound";
+}
+
 /**
  * The Connect sheet: every Connect carries a short note. Pick an opener (one tap sends it)
  * or write your own. If you have no song on your profile yet, it asks you to add one first,
@@ -73,11 +79,10 @@ export function ConnectSheet({ person, onClose, onSent }: { person: ConnectPerso
             <p className="text-callout text-smoke text-pretty">
               Musicians answer people they can hear. Add one song, a clip or a track from a band you&apos;ve played in, and your Connect to {first} is one tap away.
             </p>
-            <Link href="/me/projects" className="h-12 rounded-full bg-paper text-ink text-body font-semibold flex items-center justify-center">
+            {/* Straight to the one-screen song picker (find, paste or record), then back here with
+                this sheet open again, so the Connect really is one tap away. */}
+            <Link href={addSongHref()} className="h-12 rounded-full bg-paper text-ink text-body font-semibold flex items-center justify-center">
               Add a song
-            </Link>
-            <Link href="/onboarding/sound" className="text-center text-subhead font-semibold underline underline-offset-4">
-              Or paste a clip link
             </Link>
           </>
         )}

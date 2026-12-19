@@ -89,7 +89,7 @@ export default function Me() {
         </div>
 
         <p className="text-callout text-paper/85 text-pretty">
-          {[draft.instruments.join(", "), draft.neighborhood].filter(Boolean).join(" · ")}
+          {[draft.instruments.slice(1).join(", "), draft.neighborhood].filter(Boolean).join(" · ")}
         </p>
 
         <AboutMe />

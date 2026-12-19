@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useEffect, useState, useTransition } from "react";
 import { ConnectSheet, type ConnectPerson } from "@/components/connect-sheet";
 import { announceConnect } from "@/components/push-prompt";
 import { toast } from "@/components/toast";
@@ -29,6 +29,15 @@ export function ConnectButton({
   const [sent, setSent] = useState(false);
   const [open, setOpen] = useState(false);
   const [pending, start] = useTransition();
+
+  // Back from adding a song for this Connect (`?connect=1`): open the note sheet again.
+  useEffect(() => {
+    const url = new URL(window.location.href);
+    if (url.searchParams.get("connect") !== "1") return;
+    url.searchParams.delete("connect");
+    window.history.replaceState(window.history.state, "", url.pathname + url.search + url.hash);
+    if (!asked) setOpen(true);
+  }, [asked]);
 
   const accept = () => {
     // Shows as sent straight away; only a failure takes it back.

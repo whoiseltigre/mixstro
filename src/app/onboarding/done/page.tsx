@@ -100,9 +100,14 @@ export default function Done() {
         <div className="rise-in p-px bg-gel-peach/60 rounded-sheet w-[300px] shadow-[0_30px_80px_-30px_var(--color-tungsten)]">
           <div className="rounded-[26.5px] bg-stage overflow-hidden text-left">
             <div className="h-[220px] bg-riser">
-              {draft.avatarUrl && (
+              {draft.avatarUrl ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img src={draft.avatarUrl} alt="" className="size-full object-cover" />
+              ) : (
+                // No photo yet: the same big initial your Profile shows, not an empty grey box.
+                <span aria-hidden="true" className="size-full flex items-center justify-center headline text-paper/15" style={{ fontSize: 120, background: "radial-gradient(90% 70% at 50% 0%, rgb(255 172 186 / 0.35), transparent 75%)" }}>
+                  {(draft.firstName || "Y")[0].toUpperCase()}
+                </span>
               )}
             </div>
             <div className="p-4 flex flex-col gap-1.5">

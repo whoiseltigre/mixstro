@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ClipCard } from "@/components/clip-card";
 import { ClipRecorder } from "@/components/clip-recorder";
 import { FindMyMusic } from "@/components/find-my-music";
@@ -21,6 +21,12 @@ export default function Sound() {
   const [link, setLink] = useState("");
   const [error, setError] = useState<string>();
   const [saving, setSaving] = useState(false);
+  // Where to go after Save: a Connect that was waiting on a song sends you back to it.
+  const [next, setNext] = useState("/me");
+  useEffect(() => {
+    const n = new URLSearchParams(window.location.search).get("next");
+    if (n && n.startsWith("/") && !n.startsWith("//") && !/[\\\u0000-\u001f\u007f]/.test(n)) setNext(n);
+  }, []);
 
   const clips = draft.clips.filter((c) => c.kind === "clip");
   const full = clips.length >= MAX_CLIPS;
@@ -53,16 +59,26 @@ export default function Sound() {
   }
 
   async function finish() {
+    // A link typed (not pasted) but not added yet counts: Save adds it.
+    let toSave = draft;
+    if (valid && !full) {
+      const parsed = parseClip(link)!;
+      if (!clips.some((c) => parseClip(c.value)?.id === parsed.id)) {
+        toSave = { ...draft, clips: [...draft.clips, { kind: "clip", value: parsed.url }] };
+        update({ clips: toSave.clips });
+      }
+      setLink("");
+    }
     setSaving(true);
-    const r = await saveProfile(draft);
+    const r = await saveProfile(toSave);
     setSaving(false);
     if (r.error) return setError(r.error);
-    router.push("/me");
+    router.push(next);
   }
 
   return (
     <main className="min-h-dvh flex flex-col isolate">
-      <StepHeader back="/me" glow={STEP_GLOW.sound} />
+      <StepHeader back={next} glow={STEP_GLOW.sound} />
       <StepTitle title="Let people hear you" sub="One track is enough, new or from years back. It plays right on your profile." />
       <div className="px-5 pt-7 flex flex-col gap-6">
         {clips.length > 0 && (
@@ -159,7 +175,7 @@ export default function Sound() {
         <ClipRecorder disabled={full} onSaved={(url) => update({ clips: [...draft.clips, { kind: "clip", value: url }] })} />
       </div>
       <StepFooter>
-        <Button disabled={!clips.length || saving} onClick={finish}>
+        <Button disabled={(!clips.length && !valid) || saving} onClick={finish}>
           {saving ? "Saving…" : "Save"}
         </Button>
       </StepFooter>
