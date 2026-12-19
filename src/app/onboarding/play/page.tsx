@@ -88,7 +88,7 @@ export default function Play() {
                 </span>
                 <span className="flex flex-col gap-0.5 w-full min-w-0">
                   <span className="text-body font-medium leading-tight">{f.label}</span>
-                  <span className={cx("text-footnote leading-snug truncate", on ? "text-[var(--hue)]" : "text-smoke")}>
+                  <span className={cx("text-footnote leading-snug line-clamp-2", on ? "text-[var(--hue)]" : "text-smoke")}>
                     {on ? picks.join(", ") : f.peek}
                   </span>
                 </span>
