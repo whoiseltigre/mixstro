@@ -5,12 +5,20 @@ import { MUSICIANS, THREADS, findMusician, type Musician } from "./mock";
 import { COMMITMENT, type Artist } from "./onboarding";
 import { catalogPhoto } from "./artists";
 import { distancesFromMe, ensureLocation } from "./geo";
+import { isTestAccount } from "./indexable";
 import { getJams, pendingCheckins, type Jam } from "./jams";
 import { createClient } from "./supabase/server";
 import { isSupabaseConfigured } from "./supabase/config";
 import { messagePreview } from "./clip-reply";
 import type { ClipProvider } from "./clips";
 import { replyHabit, type ReplyStats } from "./reply-habits";
+
+/**
+ * Accounts that aren't musicians looking to play: App Review and QA logins, and Mixstro's own team
+ * account. Their pages still open by link; they just aren't suggested on Home, Today, search or alerts.
+ */
+const NOT_SUGGESTED = new Set(["mixstro"]);
+const suggestable = (rows: ProfileRow[]) => rows.filter((r) => !isTestAccount(r.username ?? "") && !NOT_SUGGESTED.has((r.username ?? "").toLowerCase()));
 
 /**
  * Server-side reads for Today, profiles, search and Messages. With Supabase configured
@@ -162,7 +170,7 @@ function toMusician(row: ProfileRow, influences: InfluenceRow[], viewer: Viewer)
     username: row.username,
     name: row.first_name,
     instrument,
-    genres: row.genres.slice(0, 2).join(", ") || "Open to anything",
+    genres: row.genres.slice(0, 2).join(", "), // empty when they picked none; screens leave it out
     neighborhood: row.neighborhood ?? "Nearby",
     photo: row.avatar_url,
     photoAlt: `${row.first_name}'s photo`,
@@ -408,7 +416,7 @@ export const getTodayDeck = cache(async (): Promise<TodayDeck> => {
   // Only needs the connections, so it runs alongside the rest instead of after it.
   const yourTurn = yourTurnCount(viewer, connections);
   const alertRoles = getAlertRoles(viewer).catch(() => ({ roles: [] as string[], picked: false }));
-  const candidates = await todayCandidates(viewer, exclude, incoming);
+  const candidates = suggestable(await todayCandidates(viewer, exclude, incoming));
   const [nearby, music] = await Promise.all([
     hydrate(viewer, candidates),
     withMusic(viewer.supabase, candidates.map((r) => r.id)),
@@ -452,7 +460,7 @@ export const getRemoteLane = cache(async (): Promise<{ remote: Musician[]; youRe
   if (!viewer) return null;
   const youRemote = viewerIsRemote(viewer).catch(() => null);
   const { exclude } = await knownPeople(viewer);
-  const rows = await remoteCandidates(viewer, exclude);
+  const rows = suggestable(await remoteCandidates(viewer, exclude));
   const [people, music] = await Promise.all([hydrate(viewer, rows), withMusic(viewer.supabase, rows.map((r) => r.id))]);
   const inDeck = new Set((await getTodayDeck()).people.map((m) => m.id));
   const remote = people.filter((m) => !inDeck.has(m.id));
@@ -476,7 +484,7 @@ export async function getSearchable(): Promise<Musician[]> {
   if (!viewer) return MUSICIANS;
   locate(viewer);
   const { data } = await viewer.supabase.from("discoverable_profiles").select(PROFILE_COLUMNS).neq("id", viewer.id).order("last_active_at", { ascending: false }).limit(200);
-  const rows = (data ?? []) as ProfileRow[];
+  const rows = suggestable((data ?? []) as ProfileRow[]);
   const [real, music] = await Promise.all([hydrate(viewer, rows), withMusic(viewer.supabase, rows.map((r) => r.id))]);
   // Stable sort keeps "most recently active" within each tier; people who rarely reply go last in theirs.
   real.sort((a, b) => profileTier(a, music) - profileTier(b, music) || Number(Boolean(a.slowToReply)) - Number(Boolean(b.slowToReply)));
@@ -517,6 +525,22 @@ export async function getIncomingCount(): Promise<number> {
   const viewer = await getViewer();
   if (!viewer) return 0;
   return (await knownPeople(viewer)).incoming.length;
+}
+
+/** Connects you sent that are still waiting on the other person (newest first), so they don't vanish after you tap. */
+export async function getSentRequests(): Promise<{ person: Musician; at: string }[]> {
+  const viewer = await getViewer();
+  if (!viewer) return [];
+  const sent = (await myConnections(viewer))
+    .filter((c) => c.from_id === viewer.id && c.status === "pending" && !isExpired(c.created_at))
+    .sort((a, b) => b.created_at.localeCompare(a.created_at));
+  if (!sent.length) return [];
+  const { data: rows } = await viewer.supabase.from("profiles").select(PROFILE_COLUMNS).in("id", sent.map((c) => c.to_id));
+  const people = await hydrate(viewer, (rows ?? []) as ProfileRow[]);
+  return sent.flatMap((c) => {
+    const person = people.find((p) => p.id === c.to_id);
+    return person ? [{ person, at: c.created_at }] : [];
+  });
 }
 
 export async function getThreads(): Promise<{ threads: Thread[]; demo: boolean }> {
@@ -755,7 +779,7 @@ export async function getRoleAlert(): Promise<RoleAlert | null> {
   ]);
   const known = new Set(connections.flatMap((c) => [c.from_id, c.to_id]));
   const myGenres = new Set(viewer.profile.genres);
-  const rows = ((data ?? []) as ProfileRow[]).filter((r) => !known.has(r.id));
+  const rows = suggestable(((data ?? []) as ProfileRow[]).filter((r) => !known.has(r.id)));
   const people = await hydrate(viewer, rows);
   const radius = viewer.profile.radius_mi ?? 25;
   for (const row of rows) {

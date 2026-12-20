@@ -104,7 +104,7 @@ export function OpeningPanel({
                   </span>
                   <span className="flex-1 min-w-0 flex flex-col gap-1">
                     <span className="text-body font-semibold">{m.name}</span>
-                    <span className="text-footnote text-smoke truncate">{[m.instrument, m.genres, m.neighborhood].join(" · ")}</span>
+                    <span className="text-footnote text-smoke truncate">{[m.instrument, m.genres, m.neighborhood].filter(Boolean).join(" · ")}</span>
                     <span className="flex flex-wrap gap-1.5">
                       {reasons.map((r) => (
                         <span key={r} className="h-6 px-2.5 rounded-full bg-riser text-caption flex items-center">

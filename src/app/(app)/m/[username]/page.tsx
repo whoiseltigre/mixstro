@@ -75,7 +75,7 @@ export default async function Profile({ params }: { params: Promise<{ username: 
       <div className="relative -mt-20 px-5 flex flex-col gap-4">
         <div className="flex flex-col gap-1.5 [view-transition-name:hero-title]">
           <span className="eyebrow text-smoke">
-            {m.instrument} · {m.genres} · {m.neighborhood}{m.distanceMi ? ` · ${m.distanceMi} mi` : ""}
+            {[m.instrument, m.genres, m.neighborhood, m.distanceMi ? `${m.distanceMi} mi` : ""].filter(Boolean).join(" · ")}
           </span>
           <h1 className="headline text-display-lg lg:text-display leading-[0.98] flex items-center gap-2">
             {m.name}
@@ -85,7 +85,8 @@ export default async function Profile({ params }: { params: Promise<{ username: 
         {/* One quiet line of facts instead of a row of pills. */}
         <p className="text-subhead text-paper/80 flex flex-wrap items-center gap-x-2 gap-y-1">
           {[
-            <span key="l">{m.lookingFor}</span>,
+            // Only what they told us: the made-up "Open to collaborating" sat right above their real Open to chips.
+            m.goals?.length ? <span key="l">{m.lookingFor}</span> : null,
             (m.sample || (m.lastActiveAt && activityLabel(m.lastActiveAt))) && <ActivityBadge key="a" lastActiveAt={m.sample ? new Date() : m.lastActiveAt!} />,
             m.replyLabel && (
               <span key="r" className="text-gel-teal">

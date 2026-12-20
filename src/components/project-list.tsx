@@ -45,7 +45,10 @@ export function ProjectList({
 }) {
   const player = usePlayer();
   const since = firstYear(projects);
-  const signature = onEdit ? undefined : signatureOf(projects);
+  // With only one song in all their projects, the shelf below already shows it: leading with it too
+  // put the same song on screen three times.
+  const songCount = projects.reduce((n, p) => n + p.tracks.length, 0);
+  const signature = onEdit || songCount < 2 ? undefined : signatureOf(projects);
 
   const playingId = player?.now && (player.playing || player.now.mode !== "audio") ? player.now.id : undefined;
   const plus = (

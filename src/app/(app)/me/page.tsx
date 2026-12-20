@@ -123,7 +123,7 @@ export default function Me() {
             </div>
           </section>
         ) : (
-          <AddSlot href="/onboarding/sound" hue="var(--color-tungsten)" title="Add a song" sub="Musicians listen before they reply. Paste a link or record 30 seconds." icon={<path d="M9 18V5l11-2v13M9 18a3 3 0 11-6 0 3 3 0 016 0zm11-2a3 3 0 11-6 0 3 3 0 016 0z" />} />
+          <AddSlot href="/onboarding/sound" hue="var(--color-tungsten)" title="Add a song" sub="Musicians listen before they reply. Paste a link or record a short clip." icon={<path d="M9 18V5l11-2v13M9 18a3 3 0 11-6 0 3 3 0 016 0zm11-2a3 3 0 11-6 0 3 3 0 016 0z" />} />
         )}
 
         {projects.ready && (

@@ -6,15 +6,16 @@ import { PersonPhoto } from "@/components/person-photo";
 import { TimeAgo } from "@/components/time-ago";
 import { cx } from "@/components/ui";
 import { TabHeader } from "@/components/tab-header";
-import type { getThreads } from "@/lib/people";
+import type { getSentRequests, getThreads } from "@/lib/people";
 import type { MyBand } from "@/lib/band-hub";
 import { FadeImg } from "@/components/fade-image";
 import { nameWash } from "@/lib/projects";
 
 type Thread = Awaited<ReturnType<typeof getThreads>>["threads"][number];
+type Sent = Awaited<ReturnType<typeof getSentRequests>>[number];
 
 /** Your conversations. The whole screen on phones; the left pane beside the open chat from 768px. */
-export function ThreadList({ threads, bands = [], asks = 0 }: { threads: Thread[]; bands?: MyBand[]; /** Connect requests waiting on you. */ asks?: number }) {
+export function ThreadList({ threads, bands = [], asks = 0, sent = [] }: { threads: Thread[]; bands?: MyBand[]; /** Connect requests waiting on you. */ asks?: number; /** Connects you sent, waiting on them. */ sent?: Sent[] }) {
   const path = usePathname();
   return (
     <>
@@ -53,9 +54,14 @@ export function ThreadList({ threads, bands = [], asks = 0 }: { threads: Thread[
             {[...threads.filter((t) => t.yourTurn), ...threads.filter((t) => !t.yourTurn)].map((t, i, all) => {
               const waiting = Boolean(t.yourTurn);
               const divider = i > 0 && all[i - 1].yourTurn && !t.yourTurn;
+              // Example chats sit under their own label, so they never pass for real people writing to you.
+              const firstExample = Boolean(t.person.sample) && !all[i - 1]?.person.sample;
               const open = path === `/messages/${t.username}`;
               return (
-                <li key={t.username} className={divider ? "mt-4 md:mt-3" : undefined}>
+                <li key={t.username} className={divider || (firstExample && i > 0) ? "mt-4 md:mt-3" : undefined}>
+                  {firstExample && (
+                    <p className="md:px-2 pb-1 text-footnote font-semibold text-smoke">Examples · how chats look on Mixstro</p>
+                  )}
                   <Link
                     href={`/messages/${t.username}`}
                     aria-current={open ? "page" : undefined}
@@ -73,7 +79,7 @@ export function ThreadList({ threads, bands = [], asks = 0 }: { threads: Thread[
                           {t.person.name}
                           {t.person.sample && <span className="ml-2 align-middle inline-flex h-5 px-2 rounded-full bg-paper/10 text-caption font-semibold text-smoke">Example</span>}
                         </span>
-                        <TimeAgo iso={t.at} className="text-footnote text-smoke" />
+                        {!t.person.sample && <TimeAgo iso={t.at} className="text-footnote text-smoke" />}
                       </div>
                       <span className={`text-subhead truncate ${waiting ? "text-paper" : "text-smoke"}`}>{t.mine ? `You: ${t.preview}` : t.preview}</span>
                     </div>
@@ -85,8 +91,34 @@ export function ThreadList({ threads, bands = [], asks = 0 }: { threads: Thread[
           </ul>
         </>
       )}
+      {sent.length > 0 && <SentRequests sent={sent} />}
     </div>
     </>
+  );
+}
+
+/** Connects you sent that haven't been answered yet, so you can see they went out. */
+function SentRequests({ sent }: { sent: Sent[] }) {
+  return (
+    <section aria-label="Sent" className="flex flex-col gap-1">
+      <h2 className="md:px-2 text-footnote font-semibold text-smoke">Sent · waiting on them</h2>
+      <ul className="flex flex-col md:gap-1">
+        {sent.map(({ person, at }) => (
+          <li key={person.id}>
+            <Link href={`/m/${person.username}`} className="flex items-center gap-3.5 py-3 border-b border-paper/8 md:border-0 md:px-2.5 md:rounded-2xl transition md:hover:bg-paper/5">
+              <div className="relative size-11 rounded-full overflow-hidden shrink-0">
+                <PersonPhoto person={person} sizes="44px" initialsSize={16} />
+              </div>
+              <div className="flex-1 min-w-0 flex flex-col gap-0.5">
+                <span className="text-callout font-semibold truncate">{person.name}</span>
+                <span className="text-footnote text-smoke">You asked to Connect. Chat opens when they say yes.</span>
+              </div>
+              <TimeAgo iso={at} className="text-footnote text-smoke shrink-0" />
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }
 

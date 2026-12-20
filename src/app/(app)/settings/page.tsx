@@ -78,6 +78,7 @@ export default function Settings() {
 
       <ul className="flex flex-col rounded-card bg-stage divide-y divide-paper/8">
         <Row href="/settings/notifications" title="Notifications" sub="Push and email, per type" />
+        <Row href="/settings/blocked" title="Blocked" sub="People you've blocked" />
         <Row href="/settings/feedback" title="Send feedback" sub="Tell us what's broken, missing or great" />
         {pulse && <Row href="/pulse" title="Pulse" sub="How Mixstro is doing (only you see this)" />}
         <Row href="/privacy" title="Privacy Policy" />
