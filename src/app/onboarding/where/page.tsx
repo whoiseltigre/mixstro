@@ -1,6 +1,60 @@
-import { redirect } from "next/navigation";
+"use client";
 
-// "Where are you based?" now sits on the first step; old links land there.
+import { useRouter } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
+import { AdultCheck } from "@/components/adult-check";
+import { LocationField } from "@/components/location-field";
+import { StepFooter, StepHeader, StepTitle } from "@/components/step-header";
+import { Button } from "@/components/ui";
+import { STEP_GLOW, stepNav, useDraft } from "@/lib/onboarding";
+
+/** Step: where you're based. Its own short screen, so "This is you" is just photo, name and username. */
 export default function Where() {
-  redirect("/onboarding/basics");
+  const router = useRouter();
+  const { draft, update, ready } = useDraft();
+  const nav = stepNav("where", draft);
+  const [askAdult, setAskAdult] = useState(false);
+  const [adultNudge, setAdultNudge] = useState(false);
+  const adultRef = useRef<HTMLDivElement>(null);
+  const placeOk = draft.neighborhood.trim().length > 1;
+  const ok = placeOk && draft.adultConfirmedAt;
+
+  // Only asked when the sign-in screen's checkbox didn't carry over, e.g. an email link opened in another browser.
+  useEffect(() => {
+    if (ready) setAskAdult(!draft.adultConfirmedAt);
+    // Decided once on load, so the box doesn't vanish the moment it's ticked.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ready]);
+
+  // When the 18+ box is the only thing missing, Continue stays tappable and points at it.
+  function next() {
+    if (ok) return router.push(nav.next);
+    setAdultNudge(true);
+    adultRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+  }
+
+  return (
+    <main className="min-h-dvh flex flex-col isolate">
+      <StepHeader step={nav.number} total={nav.total} back={nav.back} glow={STEP_GLOW.where} />
+      <StepTitle eyebrow="Your scene" color={STEP_GLOW.where} title="Where are you based?" sub="So musicians and gigs near you show up first." />
+      <div className="px-5 pt-7 flex flex-col gap-5">
+        <LocationField draft={draft} update={update} />
+        {askAdult && (
+          <div ref={adultRef}>
+            <AdultCheck
+              checked={Boolean(draft.adultConfirmedAt)}
+              onChange={(on) => update({ adultConfirmedAt: on ? new Date().toISOString() : undefined })}
+              nudge={adultNudge}
+              nudgeText="Tick this box to continue."
+            />
+          </div>
+        )}
+      </div>
+      <StepFooter>
+        <Button disabled={!placeOk} onClick={next}>
+          Continue
+        </Button>
+      </StepFooter>
+    </main>
+  );
 }

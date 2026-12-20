@@ -57,17 +57,17 @@ export const EMPTY_DRAFT: Draft = {
 
 /**
  * The numbered signup steps, kept short so signing up takes about two minutes: who's joining (just
- * you, or you and your band), you and where you are, what you play, your band (band signups only),
+ * you, or you and your band), you, where you're based, what you play, your band (band signups only),
  * your influences. Sign-in comes before, "done" after. What you're here for, tracks and more
  * projects are added afterwards from "Finish your profile".
  */
-export const STEPS = ["who", "basics", "play", "band", "influences"] as const;
+export const STEPS = ["who", "basics", "where", "play", "band", "influences"] as const;
 export type Step = (typeof STEPS)[number];
 /** Screens you reach from your profile, outside the numbered steps. */
 export type ProfileScreen = "why" | "sound";
 
 /** Each screen's stage-spill color, so every screen feels like its own moment. */
-export const STEP_GLOW: Record<Step | ProfileScreen | "where", string> = {
+export const STEP_GLOW: Record<Step | ProfileScreen, string> = {
   who: "#FFB245",
   band: "#FFACBA",
   basics: "#FFB245",
