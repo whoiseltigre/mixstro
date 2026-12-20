@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import { useLocalDay } from "@/lib/local-day";
 import { BackButton, Button, Field, TextArea, ToggleRow } from "@/components/ui";
 import { updatePost, type PostEdit } from "../../actions";
 
@@ -9,7 +10,7 @@ export function EditPostForm({ postId, opening, initial }: { postId: number; ope
   const [error, setError] = useState<string>();
   const [pending, start] = useTransition();
   const set = (patch: Partial<PostEdit>) => setF((x) => ({ ...x, ...patch }));
-  const today = new Date().toISOString().slice(0, 10);
+  const today = useLocalDay();
 
   return (
     <main className="min-h-dvh md:min-h-0 pt-safe md:pt-6 px-5 md:px-0 pb-[calc(max(env(safe-area-inset-bottom),16px)+88px)] md:pb-16 md:max-w-[560px] md:mx-auto">

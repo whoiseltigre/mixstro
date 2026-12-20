@@ -83,9 +83,20 @@ async function NearYou() {
         </Link>
       )}
 
+      {asked.length > 0 && (
+        <Link href={asked.length === 1 ? `/m/${asked[0].username}` : "/discover/today"} className="relative mx-5 md:mx-0 p-4 rounded-card-lg bg-stage border border-gel-pink/40 flex items-center gap-3 transition hover:border-gel-pink">
+          <span className="size-2.5 rounded-full bg-gel-pink shrink-0" aria-hidden="true" />
+          <span className="flex-1 text-callout font-semibold">
+            {asked.length === 1 ? `${asked[0].name} wants to play with you` : `${asked.length} musicians want to play with you`}
+          </span>
+          <span className="text-subhead font-semibold text-gel-pink">See</span>
+        </Link>
+      )}
+
       <section aria-labelledby="near-you" className="relative flex flex-col gap-3 min-w-0">
         <SectionTitle id="near-you" href="/discover/today">
-          {asked.length ? "Want to play with you" : onlySamples ? "Example musicians" : "Musicians near you"}
+          {/* People who asked you come first, each with an "Asked you" tag; the row as a whole is still everyone near you. */}
+          {onlySamples ? "Example musicians" : "Musicians near you"}
         </SectionTitle>
         {people.length ? (
           <ul className="stagger hscroll flex gap-2.5 md:gap-3.5 px-5 md:px-0 snap-x snap-mandatory scroll-px-5 md:scroll-px-0">
