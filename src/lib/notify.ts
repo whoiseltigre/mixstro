@@ -328,7 +328,7 @@ async function sharedInfluences(a: string, b: string) {
 }
 
 /** Someone sent you a Connect. */
-export async function notifyConnect(fromId: string, toId: string, note?: string | null) {
+export async function notifyConnect(fromId: string, toId: string, note?: string | null, about?: string) {
   if (!emailEnabled()) return;
   const [map, shared] = await Promise.all([people([fromId]), sharedInfluences(fromId, toId)]);
   const from = map.get(fromId);
@@ -343,6 +343,8 @@ export async function notifyConnect(fromId: string, toId: string, note?: string 
     blocks: [
       who(from),
       { kind: "headline", text: `${from.first_name} wants to play with you` },
+      // Connected on one of your prompt answers: say which, above their note.
+      ...(about ? [{ kind: "text" as const, text: `About your answer: ${about}` }] : []),
       ...(note ? [{ kind: "bubble" as const, text: note }] : []),
       { kind: "text", text: n ? `${from.first_name} sent you a Connect, and you share ${n} influence${n === 1 ? "" : "s"}. Have a listen, then answer with one tap: down to jam, send me a clip, or not the right fit.` : `${from.first_name} sent you a Connect. Have a listen, then answer with one tap: down to jam, send me a clip, or not the right fit.` },
       ...(n ? [{ kind: "chips" as const, items: [...shared.slice(0, 3), ...(n > 3 ? [`+${n - 3}`] : [])] }] : []),

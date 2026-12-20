@@ -305,6 +305,14 @@ body {
   0% { opacity: 1; transform: translate(0, 0) rotate(0); }
   100% { opacity: 0; transform: translate(var(--dx), var(--dy)) rotate(var(--rot)); }
 }
+/* Typing dots in a chat: each one lifts and brightens in turn (delays set inline, 0.16s apart). */
+@keyframes typing-dot {
+  0%, 60%, 100% { opacity: 0.35; transform: translateY(0); }
+  30% { opacity: 1; transform: translateY(-3px); }
+}
+.typing-dot {
+  animation: typing-dot 1.2s var(--ease-standard) infinite;
+}
 .confetti {
   animation: confetti 1.4s cubic-bezier(0.15, 0.7, 0.4, 1) forwards;
 }

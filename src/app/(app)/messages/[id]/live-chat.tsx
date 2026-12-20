@@ -12,11 +12,12 @@ import { playSound } from "@/lib/sounds";
 import { tapHaptic } from "@/lib/native";
 import { askForRatingAfter } from "@/lib/rating";
 import { isBackAndForth } from "@/lib/rating-rules";
-import { newerMessages, olderMessages, sendClipReply, sendMessage, sendVoice, type SendResult } from "../../actions";
+import { markChatRead, newerMessages, olderMessages, sendClipReply, sendMessage, sendVoice, type SendResult } from "../../actions";
 import { mergeById, pendingNotIn, settle, type OutboxItem } from "@/lib/outbox";
 import { ChatHeader } from "./chat-header";
 import { AttachmentChip, ClipBubble, ClipPickerSheet, type Attachment } from "./clip-reply";
 import { JamCard, PlanJamSheet } from "./jam";
+import { AboutQuote } from "@/components/prompt-cards";
 import { VoiceBubble, clock, uploadVoice, useVoiceRecorder, type Recording } from "./voice";
 
 /**
@@ -37,6 +38,7 @@ export function LiveChat({
   jams,
   more,
   clips = [],
+  theirReadAt = null,
 }: {
   person: Musician;
   connectionId: number;
@@ -45,6 +47,8 @@ export function LiveChat({
   more: boolean;
   /** Their clips and yours, to reply to. */
   clips?: ClipOption[];
+  /** When they last opened this chat, for "Seen". */
+  theirReadAt?: string | null;
 }) {
   const router = useRouter();
   const first = person.name.split(" ")[0];
@@ -65,6 +69,11 @@ export function LiveChat({
   // One copy per message id, whichever way it arrived (first load, Load earlier, or a new one).
   const stored = useMemo(() => mergeById(older, messages, newer), [older, messages, newer]);
   const pending = pendingNotIn(outbox, stored);
+  const lastTheirs = [...stored].reverse().find((m) => !m.mine);
+  const lastStored = stored[stored.length - 1];
+  const { theyType, seenAt } = useChatSignals(connectionId, draft, lastTheirs?.id, theirReadAt, lastStored?.createdAt);
+  // "Seen" sits under your own last message, once they've opened the chat since it was sent.
+  const seenId = !pending.length && lastStored?.mine && seenAt && Date.parse(seenAt) >= Date.parse(lastStored.createdAt) ? lastStored.id : null;
   const shown: (ChatMessage & { pending?: OutboxItem })[] = [
     ...stored,
     ...pending.map((o, i) => ({
@@ -194,7 +203,7 @@ export function LiveChat({
   }, [connectionId, router, catchUp]);
 
   const scroller = useRef<HTMLDivElement>(null);
-  useStickToBottom(scroller, stored.length + outbox.length);
+  useStickToBottom(scroller, stored.length + outbox.length, theyType);
 
   /** Sends one queued text or clip reply (first try or Retry) and settles just that send. */
   async function deliver(item: OutboxItem) {
@@ -312,9 +321,11 @@ export function LiveChat({
                   }
                   style={m.pending ? { opacity: m.pending.status === "failed" ? 0.45 : 0.6 } : undefined}
                 >
+                  {m.about && <AboutQuote about={m.about} className="mb-2 -mx-1" />}
                   {m.body ?? "Voice note"}
                 </div>
               )}
+              {m && m.id === seenId && <p className="self-end -mt-1 pr-1 text-caption text-smoke">Seen</p>}
               {m?.pending?.status === "failed" && (
                 <p role="alert" className="self-end -mt-1 flex items-center gap-2 text-caption text-danger">
                   {m.pending.error ?? "Not sent."}
@@ -326,6 +337,7 @@ export function LiveChat({
             </div>
           );
         })}
+        {theyType && <TypingBubble first={first} />}
         {suggestJam && (
           <button
             type="button"
@@ -461,6 +473,102 @@ export function LiveChat({
         />
       )}
     </main>
+  );
+}
+
+/** How long "typing" stays up after their last keystroke signal, and how often yours is sent. */
+const TYPING_SHOWN_MS = 4000;
+const TYPING_SEND_EVERY_MS = 2500;
+
+/**
+ * Typing dots and "Seen", like every messaging app, over one private Realtime channel that only
+ * the two people in this conversation can listen or send on (20261220010000_typing_channel.sql).
+ * Broadcasts are never stored, carry no words and never come back to the sender.
+ *
+ * - Typing: while your message box has text, a "typing" signal goes out at most every few
+ *   seconds. Theirs shows the dots until a few seconds after the last one, or until their
+ *   message lands.
+ * - Seen: opening the chat (and each new message of theirs arriving while it's on screen)
+ *   saves when you read it (mark_chat_read) and tells them straight away with a "read" signal.
+ *   Their saved time comes from the page; their live signals move it forward.
+ * Until the SQL has run, joining is refused and neither shows.
+ */
+function useChatSignals(connectionId: number, draft: string, lastTheirsId: number | undefined, theirReadAt: string | null, newestAt: string | undefined) {
+  const [theyType, setTheyType] = useState(false);
+  const [seenAt, setSeenAt] = useState<string | null>(theirReadAt);
+  const channel = useRef<ReturnType<NonNullable<ReturnType<typeof createClient>>["channel"]> | null>(null);
+  const ready = useRef(false);
+  const lastSent = useRef(0);
+  // Their "read" signal covers everything on screen: stamped with the newest message's own
+  // (server) time rather than this phone's clock, which may run behind.
+  const newest = useRef(newestAt);
+  newest.current = newestAt;
+
+  useEffect(() => setSeenAt((s) => (theirReadAt && (!s || Date.parse(theirReadAt) > Date.parse(s)) ? theirReadAt : s)), [theirReadAt]);
+
+  const announceRead = useCallback(() => {
+    if (document.visibilityState !== "visible") return;
+    void markChatRead(connectionId).catch(() => undefined);
+    if (ready.current) void channel.current?.send({ type: "broadcast", event: "read", payload: {} });
+  }, [connectionId]);
+
+  useEffect(() => {
+    const supabase = createClient();
+    if (!supabase) return;
+    let hide: ReturnType<typeof setTimeout> | undefined;
+    const ch = supabase
+      .channel(`typing:${connectionId}`, { config: { private: true } })
+      .on("broadcast", { event: "typing" }, () => {
+        setTheyType(true);
+        clearTimeout(hide);
+        hide = setTimeout(() => setTheyType(false), TYPING_SHOWN_MS);
+      })
+      .on("broadcast", { event: "read" }, () => setSeenAt(newest.current ?? new Date().toISOString()))
+      // Their message arrived: the dots give way to it.
+      .on("postgres_changes", { event: "INSERT", schema: "public", table: "messages", filter: `connection_id=eq.${connectionId}` }, () => {
+        clearTimeout(hide);
+        setTheyType(false);
+      })
+      .subscribe((status) => {
+        ready.current = status === "SUBSCRIBED";
+        if (ready.current) announceRead();
+      });
+    channel.current = ch;
+    const onVisible = () => document.visibilityState === "visible" && announceRead();
+    document.addEventListener("visibilitychange", onVisible);
+    return () => {
+      clearTimeout(hide);
+      ready.current = false;
+      channel.current = null;
+      document.removeEventListener("visibilitychange", onVisible);
+      supabase.removeChannel(ch);
+    };
+  }, [connectionId, announceRead]);
+
+  // A new message of theirs while you're looking at the chat: you've seen it.
+  useEffect(() => {
+    if (lastTheirsId) announceRead();
+  }, [lastTheirsId, announceRead]);
+
+  useEffect(() => {
+    if (!draft.trim() || !ready.current || !channel.current) return;
+    const now = Date.now();
+    if (now - lastSent.current < TYPING_SEND_EVERY_MS) return;
+    lastSent.current = now;
+    void channel.current.send({ type: "broadcast", event: "typing", payload: {} });
+  }, [draft]);
+
+  return { theyType, seenAt };
+}
+
+/** Three soft dots in their bubble while they write. */
+function TypingBubble({ first }: { first: string }) {
+  return (
+    <div role="status" aria-label={`${first} is typing`} className="rise-in self-start px-4 py-3.5 rounded-[20px_20px_20px_6px] bg-stage flex items-center gap-1">
+      {[0, 1, 2].map((i) => (
+        <span key={i} aria-hidden="true" className="typing-dot size-[7px] rounded-full bg-paper/60" style={{ animationDelay: `${i * 0.16}s` }} />
+      ))}
+    </div>
   );
 }
 

@@ -7,7 +7,7 @@ export const metadata = { title: "Today's musicians · Mixstro" };
 export const dynamic = "force-dynamic";
 
 export default async function Discover() {
-  const [{ people, incoming, notes, yourTurn, area }, alert, stage] = await Promise.all([getTodayDeck(), getRoleAlert().catch(() => null), getStage().catch(() => null)]);
+  const [{ people, incoming, notes, abouts, yourTurn, area }, alert, stage] = await Promise.all([getTodayDeck(), getRoleAlert().catch(() => null), getStage().catch(() => null)]);
   if (yourTurn >= YOUR_TURN_LIMIT) return <YourTurnPause count={yourTurn} />;
   return (
     <>
@@ -16,6 +16,7 @@ export default async function Discover() {
         people={people}
         incoming={incoming}
         notes={notes}
+        abouts={abouts}
         early={area && area.nearby < EARLY_AREA ? { area, username: stage?.username, firstName: stage?.firstName } : undefined}
       />
     </>
