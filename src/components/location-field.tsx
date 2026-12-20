@@ -1,15 +1,48 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Field } from "@/components/ui";
 import { STEP_GLOW, type Draft } from "@/lib/onboarding";
 
 const GLOW = STEP_GLOW.where;
 
-/** "Use my location" or a typed neighborhood. Others only see the neighborhood and how far away you are. */
+type Place = { label: string; detail: string; lat: number; lng: number };
+
+/**
+ * "Use my location", or type and pick a real place from the suggestions (like Airbnb's "Where?").
+ * Picking one keeps its point, so distances are right even for short names like "LA". Others only
+ * see the neighborhood and how far away you are.
+ */
 export function LocationField({ draft, update }: { draft: Draft; update: (patch: Partial<Draft>) => void }) {
   const [locating, setLocating] = useState(false);
   const [note, setNote] = useState<string>();
+  const [typed, setTyped] = useState(false);
+  const [places, setPlaces] = useState<Place[]>([]);
+  const asked = useRef(0);
+
+  // Suggestions for what's being typed, a moment after the typing stops. Only the newest answer counts.
+  useEffect(() => {
+    const q = draft.neighborhood.trim();
+    if (!typed || q.length < 2) return setPlaces([]);
+    const n = ++asked.current;
+    const t = setTimeout(async () => {
+      try {
+        const res = await fetch(`/api/places?q=${encodeURIComponent(q)}`);
+        const { places = [] } = (await res.json()) as { places?: Place[] };
+        if (n === asked.current) setPlaces(places);
+      } catch {
+        if (n === asked.current) setPlaces([]);
+      }
+    }, 250);
+    return () => clearTimeout(t);
+  }, [draft.neighborhood, typed]);
+
+  function pick(p: Place) {
+    asked.current++;
+    setTyped(false);
+    setPlaces([]);
+    update({ neighborhood: p.label, point: { lat: p.lat, lng: p.lng } });
+  }
 
   function useMyLocation() {
     if (!("geolocation" in navigator)) return setNote("Location isn't available here. Type your neighborhood instead.");
@@ -36,11 +69,29 @@ export function LocationField({ draft, update }: { draft: Draft; update: (patch:
         id="hood"
         label="Where you're based"
         placeholder="Echo Park, Los Angeles"
-        autoComplete="address-level2"
+        autoComplete="off"
         value={draft.neighborhood}
-        onChange={(e) => update({ neighborhood: e.target.value, point: undefined })}
-        hint={note ?? "Others only see your neighborhood and how many miles away you are."}
+        onChange={(e) => {
+          setTyped(true);
+          update({ neighborhood: e.target.value, point: undefined });
+        }}
+        hint={places.length ? undefined : (note ?? "Others only see your neighborhood and how many miles away you are.")}
       />
+      {places.length > 0 && (
+        <ul aria-label="Places" className="-mt-1 glass !bg-[rgb(26_24_22/0.92)] rounded-2xl p-1.5 flex flex-col">
+          {places.map((p) => (
+            <li key={p.label}>
+              <button type="button" onClick={() => pick(p)} className="w-full min-h-11 flex items-center gap-3 px-2.5 py-2 rounded-xl hover:bg-paper/5 text-left">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="shrink-0 text-smoke" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z" /><circle cx="12" cy="9.5" r="2.5" /></svg>
+                <span className="flex-1 min-w-0 flex flex-col">
+                  <span className="text-callout truncate">{p.label}</span>
+                  {p.detail && <span className="text-caption text-smoke truncate">{p.detail}</span>}
+                </span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
       <button
         type="button"
         onClick={useMyLocation}

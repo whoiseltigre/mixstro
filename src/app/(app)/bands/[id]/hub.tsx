@@ -10,6 +10,7 @@ import { BackButton, Button, Toggle, cx } from "@/components/ui";
 import { STATUS_LABEL, pageChecklist, showDate, type BandStatus } from "@/lib/band-shared";
 import type { BandHub, Rehearsal, Setlist } from "@/lib/band-hub";
 import { ROLE_IDS, nounFor } from "@/lib/instruments";
+import { localDay } from "@/lib/local-day";
 import { shrinkPhoto } from "@/lib/photo";
 import { nameWash } from "@/lib/projects";
 import { createClient, sessionUser } from "@/lib/supabase/client";
@@ -477,7 +478,7 @@ function ShowForm({ hub, onDone }: { hub: BandHub; onDone: () => void }) {
           <label htmlFor="show-date" className={labelCls}>
             Date
           </label>
-          <input id="show-date" type="date" required min={new Date().toISOString().slice(0, 10)} className={input} {...field("date")} />
+          <input id="show-date" type="date" required min={localDay()} className={input} {...field("date")} />
         </div>
         <div className="flex flex-col gap-2">
           <label htmlFor="show-time" className={labelCls}>
@@ -738,7 +739,7 @@ function RehearsalForm({ hub, onDone }: { hub: BandHub; onDone: () => void }) {
           <label htmlFor="reh-date" className={labelCls}>
             Day
           </label>
-          <input id="reh-date" type="date" required min={new Date().toISOString().slice(0, 10)} className={input} {...field("date")} />
+          <input id="reh-date" type="date" required min={localDay()} className={input} {...field("date")} />
         </div>
         <div className="flex flex-col gap-2">
           <label htmlFor="reh-time" className={labelCls}>
@@ -874,7 +875,7 @@ function FillInForm({ hub, onDone }: { hub: BandHub; onDone: () => void }) {
         <label htmlFor="fill-date" className={labelCls}>
           Date
         </label>
-        <input id="fill-date" type="date" required min={new Date().toISOString().slice(0, 10)} value={date} onChange={(e) => setDate(e.target.value)} className={input} />
+        <input id="fill-date" type="date" required min={localDay()} value={date} onChange={(e) => setDate(e.target.value)} className={input} />
       </div>
       <div className="flex flex-col gap-2">
         <label htmlFor="fill-details" className={labelCls}>
