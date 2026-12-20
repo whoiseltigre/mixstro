@@ -78,7 +78,7 @@ export function YourStage({ stage }: { stage: Stage }) {
       done: stage.hasSong,
       href: "/onboarding/sound",
       title: "Add a song",
-      sub: "Musicians hear you before they reply. Paste a link or record 30 seconds.",
+      sub: "Musicians hear you before they reply. Paste a link or record a short clip.",
       hue: "#FFB245",
       icon: (
         <>

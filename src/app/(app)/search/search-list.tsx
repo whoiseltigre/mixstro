@@ -32,7 +32,7 @@ const playWords = (m: Musician) =>
     return [i, nounFor(i), ...(fam ? [fam.id, fam.label, fam.noun] : [])];
   });
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
-const genresOf = (m: Musician) => (m.genreList?.length ? m.genreList : m.genres.split(", ")).map(cap);
+const genresOf = (m: Musician) => (m.genreList?.length ? m.genreList : m.genres.split(", ")).filter(Boolean).map(cap);
 
 /** `remote`: only people open to remote collabs, at any distance (instead of a mile limit). */
 type Filters = { plays: string[]; genres: string[]; within: number | null; remote: boolean; looking: string | null };
@@ -80,6 +80,21 @@ export function SearchList({ people, bands = [], plays = [], initialTab = "peopl
     }
     return true;
   });
+  // Why someone showed up when it isn't obvious from their row: a second instrument, or an influence.
+  const has = (v: string) => terms.some((t) => v.toLowerCase().includes(t));
+  const why = (m: Musician) => {
+    if (!s || has(m.name) || has(m.instrument) || has(m.genres) || has(m.neighborhood ?? "")) return null;
+    const fits = (i: string) => {
+      const fam = familyOf(i);
+      return [i, nounFor(i), ...(fam ? [fam.id, fam.label, fam.noun] : [])].some(has);
+    };
+    // "drummer" finds a "Drum kit" player through its family words: their row already says so.
+    if (fits(m.instrument)) return null;
+    const other = instrumentsOf(m).find(fits);
+    if (other) return `Also plays ${other}`;
+    const artist = m.influences.find((a) => has(a.name));
+    return artist ? `Influenced by ${artist.name}` : null;
+  };
   if (f.within !== null && !f.remote) results.sort((a, b) => (a.distanceMi ?? 1e9) - (b.distanceMi ?? 1e9));
   // Otherwise keep the best profiles first, but people within driving distance before people in another state.
   // Sample musicians stay last.
@@ -169,8 +184,9 @@ export function SearchList({ people, bands = [], plays = [], initialTab = "peopl
                   {m.sample && <SampleTag />}
                 </span>
                 <span className="text-footnote text-smoke truncate">
-                  {m.instrument} · {m.genres} · {m.neighborhood}{m.distanceMi !== undefined ? ` · ${m.distanceMi} mi` : ""}{m.remote ? " · Open to remote" : ""}
+                  {[m.instrument, m.genres, m.neighborhood, m.distanceMi !== undefined ? `${m.distanceMi} mi` : "", m.remote ? "Open to remote" : ""].filter(Boolean).join(" · ")}
                 </span>
+                {why(m) && <span className="text-caption text-paper/80">{why(m)}</span>}
                 {m.replyLabel && <span className="text-caption text-gel-teal">{m.replyLabel}</span>}
               </div>
             </HeroLink>

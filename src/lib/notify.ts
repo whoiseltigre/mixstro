@@ -344,11 +344,11 @@ export async function notifyConnect(fromId: string, toId: string, note?: string 
       who(from),
       { kind: "headline", text: `${from.first_name} wants to play with you` },
       ...(note ? [{ kind: "bubble" as const, text: note }] : []),
-      { kind: "text", text: n ? `${from.first_name} sent you a Connect, and you share ${n} influence${n === 1 ? "" : "s"}.` : `${from.first_name} sent you a Connect. Have a listen and answer with one tap.` },
+      { kind: "text", text: n ? `${from.first_name} sent you a Connect, and you share ${n} influence${n === 1 ? "" : "s"}. Have a listen, then answer with one tap: down to jam, send me a clip, or not the right fit.` : `${from.first_name} sent you a Connect. Have a listen, then answer with one tap: down to jam, send me a clip, or not the right fit.` },
       ...(n ? [{ kind: "chips" as const, items: [...shared.slice(0, 3), ...(n > 3 ? [`+${n - 3}`] : [])] }] : []),
     ],
-    cta: { label: `See ${from.first_name}'s music`, path: `/m/${from.username}` },
-    alt: { label: "Not the right fit", path: `/m/${from.username}` },
+    // Both answers live on their page (yes, send me a clip, or a kind no), so the email has one honest button.
+    cta: { label: `Answer ${from.first_name}`, path: `/m/${from.username}` },
   });
 }
 

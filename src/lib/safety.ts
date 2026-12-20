@@ -58,6 +58,14 @@ export async function blockUser(username: string): Promise<{ error?: string }> {
   return {};
 }
 
+/** Undo a block. They can find you and Connect again; nothing from before comes back on its own. */
+export async function unblockUser(id: string): Promise<{ error?: string }> {
+  const s = await signedIn().catch(() => null);
+  if (!s) return { error: SIGNED_OUT };
+  const { error } = await s.supabase.from("blocks").delete().eq("blocker_id", s.user.id).eq("blocked_id", id);
+  return error ? { error: OFFLINE } : {};
+}
+
 export async function reportUser(username: string, reason: ReportReason, details: string): Promise<{ error?: string }> {
   if (!isSupabaseConfigured) return {};
   const t = await target(username);

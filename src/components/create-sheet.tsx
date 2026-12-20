@@ -27,7 +27,7 @@ const ACTIONS: Action[] = [
     id: "song",
     href: "/onboarding/sound",
     title: "Add a song or clip",
-    sub: "New release, old demo, a 30-second take",
+    sub: "New release, old demo, a quick phone take",
     hue: GEL.pink,
     icon: (
       <>
