@@ -58,27 +58,6 @@ export async function blockUser(username: string): Promise<{ error?: string }> {
   return {};
 }
 
-export type BlockedPerson = { id: string; name: string; username: string; photo: string | null };
-
-/** The people you've blocked, newest first, for Settings > Blocked. */
-export async function listBlocked(): Promise<{ people: BlockedPerson[]; error?: string }> {
-  const s = await signedIn().catch(() => null);
-  if (!s) return { people: [], error: SIGNED_OUT };
-  const { data: rows, error } = await s.supabase.from("blocks").select("blocked_id, created_at").eq("blocker_id", s.user.id).order("created_at", { ascending: false });
-  if (error) return { people: [], error: OFFLINE };
-  const ids = (rows ?? []).map((r) => r.blocked_id as string);
-  if (!ids.length) return { people: [] };
-  const { data: profiles, error: e2 } = await s.supabase.from("profiles").select("id, first_name, username, avatar_url").in("id", ids);
-  if (e2) return { people: [], error: OFFLINE };
-  const byId = new Map((profiles ?? []).map((p) => [p.id as string, p]));
-  return {
-    people: ids.flatMap((id) => {
-      const p = byId.get(id);
-      return p ? [{ id, name: (p.first_name as string) || (p.username as string), username: p.username as string, photo: (p.avatar_url as string | null) ?? null }] : [];
-    }),
-  };
-}
-
 /** Undo a block. They can find you and Connect again; nothing from before comes back on its own. */
 export async function unblockUser(id: string): Promise<{ error?: string }> {
   const s = await signedIn().catch(() => null);

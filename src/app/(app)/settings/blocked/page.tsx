@@ -4,7 +4,8 @@ import { useEffect, useState } from "react";
 import { BackButton, Button } from "@/components/ui";
 import { FadeImg } from "@/components/fade-image";
 import { nameWash } from "@/lib/projects";
-import { type BlockedPerson, listBlocked, unblockUser } from "@/lib/safety";
+import { type BlockedPerson, getBlockedPeople } from "@/app/(app)/safety-actions";
+import { unblockUser } from "@/lib/safety";
 
 /** Everyone you've blocked, with a way to undo it. */
 export default function BlockedSettings() {
@@ -13,10 +14,16 @@ export default function BlockedSettings() {
   const [busy, setBusy] = useState<string>();
 
   useEffect(() => {
-    listBlocked().then((r) => {
-      setPeople(r.people);
-      setError(r.error);
-    });
+    getBlockedPeople().then(
+      (r) => {
+        setPeople(r.people);
+        setError(r.error);
+      },
+      () => {
+        setPeople([]);
+        setError("That didn't load. Check your connection and try again.");
+      },
+    );
   }, []);
 
   async function unblock(p: BlockedPerson) {
