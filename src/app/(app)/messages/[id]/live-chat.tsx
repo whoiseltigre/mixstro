@@ -61,6 +61,7 @@ export function LiveChat({
   const [attached, setAttached] = useState<Attachment | null>(null);
   const attachedOption = attached ? clips.find((c) => c.id === attached.id) : undefined;
   const canSend = Boolean(draft.trim() || attached);
+  const theyType = useTyping(connectionId, draft);
 
   // One copy per message id, whichever way it arrived (first load, Load earlier, or a new one).
   const stored = useMemo(() => mergeById(older, messages, newer), [older, messages, newer]);
@@ -194,7 +195,7 @@ export function LiveChat({
   }, [connectionId, router, catchUp]);
 
   const scroller = useRef<HTMLDivElement>(null);
-  useStickToBottom(scroller, stored.length + outbox.length);
+  useStickToBottom(scroller, stored.length + outbox.length + (theyType ? 1 : 0));
 
   /** Sends one queued text or clip reply (first try or Retry) and settles just that send. */
   async function deliver(item: OutboxItem) {
@@ -326,6 +327,7 @@ export function LiveChat({
             </div>
           );
         })}
+        {theyType && <TypingBubble first={first} />}
         {suggestJam && (
           <button
             type="button"
@@ -461,6 +463,72 @@ export function LiveChat({
         />
       )}
     </main>
+  );
+}
+
+/** How long "typing" stays up after their last keystroke signal, and how often yours is sent. */
+const TYPING_SHOWN_MS = 4000;
+const TYPING_SEND_EVERY_MS = 2500;
+
+/**
+ * Typing dots, like every messaging app. While your message box has text, a small "typing"
+ * signal goes out over Realtime (a broadcast: nothing is stored, and it carries no words) at
+ * most every few seconds. Theirs shows the dots until a few seconds after their last signal,
+ * or until their message lands. Broadcasts never come back to the sender.
+ */
+function useTyping(connectionId: number, draft: string) {
+  const [theyType, setTheyType] = useState(false);
+  const channel = useRef<ReturnType<NonNullable<ReturnType<typeof createClient>>["channel"]> | null>(null);
+  const ready = useRef(false);
+  const lastSent = useRef(0);
+
+  useEffect(() => {
+    const supabase = createClient();
+    if (!supabase) return;
+    let hide: ReturnType<typeof setTimeout> | undefined;
+    const ch = supabase
+      .channel(`typing:${connectionId}`)
+      .on("broadcast", { event: "typing" }, () => {
+        setTheyType(true);
+        clearTimeout(hide);
+        hide = setTimeout(() => setTheyType(false), TYPING_SHOWN_MS);
+      })
+      // Their message arrived: the dots give way to it.
+      .on("postgres_changes", { event: "INSERT", schema: "public", table: "messages", filter: `connection_id=eq.${connectionId}` }, () => {
+        clearTimeout(hide);
+        setTheyType(false);
+      })
+      .subscribe((status) => {
+        ready.current = status === "SUBSCRIBED";
+      });
+    channel.current = ch;
+    return () => {
+      clearTimeout(hide);
+      ready.current = false;
+      channel.current = null;
+      supabase.removeChannel(ch);
+    };
+  }, [connectionId]);
+
+  useEffect(() => {
+    if (!draft.trim() || !ready.current || !channel.current) return;
+    const now = Date.now();
+    if (now - lastSent.current < TYPING_SEND_EVERY_MS) return;
+    lastSent.current = now;
+    void channel.current.send({ type: "broadcast", event: "typing", payload: {} });
+  }, [draft]);
+
+  return theyType;
+}
+
+/** Three soft dots in their bubble while they write. */
+function TypingBubble({ first }: { first: string }) {
+  return (
+    <div role="status" aria-label={`${first} is typing`} className="rise-in self-start px-4 py-3.5 rounded-[20px_20px_20px_6px] bg-stage flex items-center gap-1">
+      {[0, 1, 2].map((i) => (
+        <span key={i} aria-hidden="true" className="typing-dot size-[7px] rounded-full bg-paper/60" style={{ animationDelay: `${i * 0.16}s` }} />
+      ))}
+    </div>
   );
 }
 
