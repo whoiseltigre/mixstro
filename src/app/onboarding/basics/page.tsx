@@ -20,6 +20,9 @@ export default function Basics() {
   const [photoError, setPhotoError] = useState(false);
   // The username we filled in from your first name. Typing your own stops the auto-fill.
   const autoName = useRef("");
+  // What's in the username box right now, for checks that finish after a delay.
+  const typedName = useRef(draft.username);
+  typedName.current = draft.username;
   const username = draft.username.replace(/^@/, "").toLowerCase();
   const usernameOk = USERNAME.test(username);
   const ok = draft.firstName.trim() && usernameOk && !taken;
@@ -55,7 +58,7 @@ export default function Basics() {
     let live = true;
     const t = setTimeout(async () => {
       const name = await freeUsername(first);
-      if (live && name && draft.username === autoName.current) {
+      if (live && name && typedName.current === autoName.current) {
         autoName.current = name;
         update({ username: name });
       }
