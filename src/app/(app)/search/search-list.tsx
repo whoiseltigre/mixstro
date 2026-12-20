@@ -98,7 +98,11 @@ export function SearchList({ people, bands = [], plays = [], initialTab = "peopl
   if (f.within !== null && !f.remote) results.sort((a, b) => (a.distanceMi ?? 1e9) - (b.distanceMi ?? 1e9));
   // Otherwise keep the best profiles first, but people within driving distance before people in another state.
   // Sample musicians stay last.
-  else results.sort((a, b) => nearRank(a) - nearRank(b));
+  // Farther away, people open to remote come first (you can play together today), then nearest first.
+  else results.sort((a, b) => nearRank(a) - nearRank(b) || (nearRank(a) === 1 ? Number(Boolean(b.remote)) - Number(Boolean(a.remote)) || (a.distanceMi ?? 0) - (b.distanceMi ?? 0) : 0));
+  // Say where "near" ends, so someone 1,000 miles away never reads as a neighbour.
+  const grouped = !(f.within !== null && !f.remote) && results.some((m) => nearRank(m) > 0);
+  const GROUP = ["Near you", `Farther away · more than ${NEAR_MI} mi`, "Examples"];
 
   const active = f.plays.length + f.genres.length + (f.within !== null || f.remote ? 1 : 0) + (f.looking ? 1 : 0);
   const toggle = (key: "plays" | "genres", v: string) => set({ ...f, [key]: f[key].includes(v) ? f[key].filter((x) => x !== v) : [...f[key], v] });
@@ -172,8 +176,11 @@ export function SearchList({ people, bands = [], plays = [], initialTab = "peopl
       )}
 
       {tab === "people" && <ul className="stagger flex flex-col">
-        {results.map((m) => (
+        {results.map((m, i) => (
           <li key={m.username}>
+            {grouped && (i === 0 || nearRank(results[i - 1]) !== nearRank(m)) && (
+              <h2 className={`text-footnote font-semibold text-smoke ${i ? "pt-6" : "pt-1"} pb-1`}>{GROUP[nearRank(m)]}</h2>
+            )}
             <HeroLink href={`/m/${m.username}`} heroKey={m.username} tint={artistTint(m.id)} className="press-card flex items-center gap-3.5 py-3 border-b border-paper/8">
               <div data-hero-source className="relative size-14 rounded-full overflow-hidden shrink-0">
                 <PersonPhoto person={m} sizes="56px" initialsSize={20} />
@@ -184,7 +191,7 @@ export function SearchList({ people, bands = [], plays = [], initialTab = "peopl
                   {m.sample && <SampleTag />}
                 </span>
                 <span className="text-footnote text-smoke truncate">
-                  {[m.instrument, m.genres, m.neighborhood, m.distanceMi !== undefined ? `${m.distanceMi} mi` : "", m.remote ? "Open to remote" : ""].filter(Boolean).join(" · ")}
+                  {[m.instrument, m.genres, m.neighborhood, m.distanceMi !== undefined ? `${m.distanceMi.toLocaleString("en-US")} mi` : "", m.remote ? "Open to remote" : ""].filter(Boolean).join(" · ")}
                 </span>
                 {why(m) && <span className="text-caption text-paper/80">{why(m)}</span>}
                 {m.replyLabel && <span className="text-caption text-gel-teal">{m.replyLabel}</span>}

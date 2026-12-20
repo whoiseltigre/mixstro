@@ -8,6 +8,7 @@ import { ClipCard } from "@/components/clip-card";
 import { PersonPhoto } from "@/components/person-photo";
 import { ProjectList } from "@/components/project-list";
 import { HighlightList, OpenToChips, ProfileLinks } from "@/components/profile-extras";
+import { openToLabels } from "@/lib/open-to";
 import { SharePage } from "@/components/share-page";
 import { ButtonLink, VerifiedMark, Wordmark } from "@/components/ui";
 import { requestOrigin } from "@/lib/origin";
@@ -104,9 +105,12 @@ export default async function PublicProfile({ params }: Params) {
               {m.name}
               {m.verified && <VerifiedMark size={28} className="text-paper" />}
             </h1>
-            <div className="flex gap-2 flex-wrap text-footnote pt-1">
-              <span className="px-3 py-1.5 rounded-full border border-paper/16">{m.lookingFor}</span>
-            </div>
+            {/* One answer to "what are they up for": their Open to chips when they picked any, else their goal. */}
+            {m.goals?.length && !openToLabels(openTo).length ? (
+              <div className="flex gap-2 flex-wrap text-footnote pt-1">
+                <span className="px-3 py-1.5 rounded-full border border-paper/16">{m.lookingFor}</span>
+              </div>
+            ) : null}
             {m.bio && <p className="pt-1 text-body leading-[1.5] text-paper/90 text-pretty whitespace-pre-line max-w-[560px]">{m.bio}</p>}
             <OpenToChips ids={openTo} rate={rate} className="pt-1" />
             <ProfileLinks links={links} className="pt-1" />

@@ -12,6 +12,7 @@ import { PageGlow } from "@/components/page-glow";
 import { getProjects } from "@/lib/projects-server";
 import { getProfileExtras } from "@/lib/profile-extras";
 import { HighlightList, OpenToChips, ProfileLinks } from "@/components/profile-extras";
+import { openToLabels } from "@/lib/open-to";
 import { ClipCard } from "@/components/clip-card";
 import { getProfile } from "@/lib/people";
 import { getMutuals } from "@/lib/network";
@@ -76,7 +77,7 @@ export default async function Profile({ params }: { params: Promise<{ username: 
       <div className="relative -mt-20 px-5 flex flex-col gap-4">
         <div className="flex flex-col gap-1.5 [view-transition-name:hero-title]">
           <span className="eyebrow text-smoke">
-            {[m.instrument, m.genres, m.neighborhood, m.distanceMi ? `${m.distanceMi} mi` : ""].filter(Boolean).join(" · ")}
+            {[m.instrument, m.genres, m.neighborhood, m.distanceMi ? `${m.distanceMi.toLocaleString("en-US")} mi` : ""].filter(Boolean).join(" · ")}
           </span>
           <h1 className="headline text-display-lg lg:text-display leading-[0.98] flex items-center gap-2">
             {m.name}
@@ -86,8 +87,9 @@ export default async function Profile({ params }: { params: Promise<{ username: 
         {/* One quiet line of facts instead of a row of pills. */}
         <p className="text-subhead text-paper/80 flex flex-wrap items-center gap-x-2 gap-y-1">
           {[
-            // Only what they told us: the made-up "Open to collaborating" sat right above their real Open to chips.
-            m.goals?.length ? <span key="l">{m.lookingFor}</span> : null,
+            // Only what they told us, and only once: their Open to chips below are the exact answer, so
+            // the broad "Open to paid and session work" line would just say it again (or contradict it).
+            m.goals?.length && !openToLabels(extras.openTo).length ? <span key="l">{m.lookingFor}</span> : null,
             (m.sample || (m.lastActiveAt && activityLabel(m.lastActiveAt))) && <ActivityBadge key="a" lastActiveAt={m.sample ? new Date() : m.lastActiveAt!} />,
             m.replyLabel && (
               <span key="r" className="text-gel-teal">
@@ -120,6 +122,17 @@ export default async function Profile({ params }: { params: Promise<{ username: 
             <SharePage username={m.username} firstName={first} mine={m.id === viewerId} url={`${await requestOrigin()}/@${m.username}`} label={m.id === viewerId ? "Share your page" : undefined} className="h-12 shrink-0" />
           )}
         </div>
+        {m.id === viewerId && !m.sample && (
+          <SeenByOthers
+            missing={[
+              !m.photo && { label: "Add a photo", href: "/me" },
+              !extras.clips.length && { label: "Add a song or clip", href: "/me/build" },
+              !m.bio && { label: "Write a line about you", href: "/me" },
+              !m.prompts?.length && { label: "Answer a prompt", href: "/me" },
+              !extras.openTo.length && { label: "Say what you're open to", href: "/me" },
+            ].filter((x): x is { label: string; href: string } => Boolean(x))}
+          />
+        )}
       </div>
       </div>
 
@@ -186,5 +199,35 @@ export default async function Profile({ params }: { params: Promise<{ username: 
         )}
       </div>
     </main>
+  );
+}
+
+/**
+ * On your own profile: a note that this is what other musicians see, and the few things that would
+ * make it worth answering, each one tap from where you add it. Nothing missing: just the note.
+ */
+function SeenByOthers({ missing }: { missing: { label: string; href: string }[] }) {
+  return (
+    <section aria-label="Your profile preview" className="rounded-card-lg bg-stage border border-paper/10 p-4 flex flex-col gap-3">
+      <div className="flex flex-col gap-0.5">
+        <span className="text-callout font-semibold">This is how other musicians see you</span>
+        <span className="text-footnote text-smoke">
+          {missing.length ? "Add these so musicians have something to answer." : "Everything's here. Nice."}
+        </span>
+      </div>
+      {missing.length > 0 && (
+        <ul className="flex flex-col">
+          {missing.map((x) => (
+            <li key={x.label}>
+              <Link href={x.href} className="press min-h-11 flex items-center gap-3 border-t border-paper/8 text-subhead font-medium">
+                <span className="size-2 rounded-full bg-gel-peach shrink-0" aria-hidden="true" />
+                <span className="flex-1">{x.label}</span>
+                <span aria-hidden="true" className="text-smoke">›</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
   );
 }

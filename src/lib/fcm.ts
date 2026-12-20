@@ -26,6 +26,17 @@ export function fcmConfigured() {
   return account() !== null;
 }
 
+/** Whether Google accepts our Firebase key right now (it hands out a sign-in token), so app notifications can go out. */
+export async function fcmReady(): Promise<boolean> {
+  const a = account();
+  if (!a) return false;
+  try {
+    return (await accessToken(a)) !== null;
+  } catch {
+    return false;
+  }
+}
+
 const enc = new TextEncoder();
 const b64url = (bytes: Uint8Array) => {
   let s = "";
@@ -59,6 +70,8 @@ async function accessToken(a: ServiceAccount): Promise<string | null> {
   const sig = new Uint8Array(await crypto.subtle.sign("RSASSA-PKCS1-v1_5", key, enc.encode(unsigned)));
   const res = await fetch("https://oauth2.googleapis.com/token", {
     method: "POST",
+    // A stalled Google sign-in must not hold up a message send or the health check.
+    signal: AbortSignal.timeout(4000),
     headers: { "content-type": "application/x-www-form-urlencoded" },
     body: new URLSearchParams({ grant_type: "urn:ietf:params:oauth:grant-type:jwt-bearer", assertion: `${unsigned}.${b64url(sig)}` }),
   });
