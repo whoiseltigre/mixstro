@@ -26,6 +26,17 @@ export function fcmConfigured() {
   return account() !== null;
 }
 
+/** Whether Google accepts our Firebase key right now (it hands out a sign-in token), so app notifications can go out. */
+export async function fcmReady(): Promise<boolean> {
+  const a = account();
+  if (!a) return false;
+  try {
+    return (await accessToken(a)) !== null;
+  } catch {
+    return false;
+  }
+}
+
 const enc = new TextEncoder();
 const b64url = (bytes: Uint8Array) => {
   let s = "";

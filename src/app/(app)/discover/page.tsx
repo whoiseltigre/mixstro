@@ -112,7 +112,7 @@ async function NearYou() {
                   )}
                   <span className="absolute inset-x-3 bottom-3 flex flex-col gap-0.5">
                     <span className="text-caption font-semibold tracking-[0.1em] uppercase text-gel-peach truncate">
-                      {m.instrument} · {m.distanceMi ? `${m.distanceMi} mi` : m.neighborhood}
+                      {m.instrument} · {m.distanceMi ? `${m.distanceMi.toLocaleString("en-US")} mi` : m.neighborhood}
                     </span>
                     <span className="text-body-lg font-semibold truncate">{m.name}</span>
                     {m.lookingFor && <span className="text-caption text-paper/75 truncate">{m.lookingFor}</span>}
@@ -146,10 +146,12 @@ async function Remote() {
 
 async function OnTheBoard() {
   const posts = await getBoardPreview().catch(() => []);
+  // Only sample posts so far: call them what they are, like "Example musicians" above.
+  const onlySamples = posts.length > 0 && posts.every((p) => p.sample);
   return (
     <section aria-labelledby="on-board" className="relative flex flex-col gap-3">
       <SectionTitle id="on-board" href="/board">
-        On the Board
+        {onlySamples ? "Example posts" : "On the Board"}
       </SectionTitle>
       {posts.length ? (
         <ul className="stagger hscroll flex gap-3 md:gap-3.5 px-5 md:px-0 snap-x snap-mandatory scroll-px-5 md:scroll-px-0">

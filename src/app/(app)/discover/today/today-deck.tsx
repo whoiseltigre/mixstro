@@ -188,7 +188,7 @@ function LineupCard({
         )}
         <span className="absolute inset-x-4 bottom-3 flex flex-col gap-1">
           <span className="text-caption font-semibold tracking-[0.14em] uppercase text-gel-peach truncate">
-            {[m.instrument, m.genres, m.distanceMi ? `${m.distanceMi} mi` : m.neighborhood].filter(Boolean).join(" · ")}
+            {[m.instrument, m.genres, m.distanceMi ? `${m.distanceMi.toLocaleString("en-US")} mi` : m.neighborhood].filter(Boolean).join(" · ")}
           </span>
           <span className="headline text-title-lg flex items-center gap-2">
             {m.name}
