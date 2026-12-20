@@ -195,7 +195,7 @@ export function LiveChat({
   }, [connectionId, router, catchUp]);
 
   const scroller = useRef<HTMLDivElement>(null);
-  useStickToBottom(scroller, stored.length + outbox.length + (theyType ? 1 : 0));
+  useStickToBottom(scroller, stored.length + outbox.length, theyType);
 
   /** Sends one queued text or clip reply (first try or Retry) and settles just that send. */
   async function deliver(item: OutboxItem) {
@@ -473,7 +473,9 @@ const TYPING_SEND_EVERY_MS = 2500;
 /**
  * Typing dots, like every messaging app. While your message box has text, a small "typing"
  * signal goes out over Realtime (a broadcast: nothing is stored, and it carries no words) at
- * most every few seconds. Theirs shows the dots until a few seconds after their last signal,
+ * most every few seconds. The channel is private: only the two people in this conversation
+ * can listen or send on it (20261220010000_typing_channel.sql). Until that SQL has run, joining
+ * is refused and the dots simply never show. Theirs shows the dots until a few seconds after their last signal,
  * or until their message lands. Broadcasts never come back to the sender.
  */
 function useTyping(connectionId: number, draft: string) {
@@ -487,7 +489,7 @@ function useTyping(connectionId: number, draft: string) {
     if (!supabase) return;
     let hide: ReturnType<typeof setTimeout> | undefined;
     const ch = supabase
-      .channel(`typing:${connectionId}`)
+      .channel(`typing:${connectionId}`, { config: { private: true } })
       .on("broadcast", { event: "typing" }, () => {
         setTheyType(true);
         clearTimeout(hide);

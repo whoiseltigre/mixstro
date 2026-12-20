@@ -6,8 +6,10 @@ import { useEffect, useRef, type RefObject } from "react";
  * Keeps a chat scroller on its newest message: on open, when a message arrives, and while
  * photos, voice notes and cards finish loading (they grow the list after the first scroll).
  * Once you scroll up to read, it stops following until the next new message.
+ * `follow` is for things that come and go without being a message (typing dots): a change keeps
+ * the newest in view only if you're already at the bottom, and never pulls a reader back down.
  */
-export function useStickToBottom(scroller: RefObject<HTMLElement | null>, count: number) {
+export function useStickToBottom(scroller: RefObject<HTMLElement | null>, count: number, follow?: unknown) {
   const pinned = useRef(true);
 
   useEffect(() => {
@@ -36,4 +38,9 @@ export function useStickToBottom(scroller: RefObject<HTMLElement | null>, count:
     const el = scroller.current;
     if (el) el.scrollTop = el.scrollHeight;
   }, [scroller, count]);
+
+  useEffect(() => {
+    const el = scroller.current;
+    if (el && pinned.current) el.scrollTop = el.scrollHeight;
+  }, [scroller, follow]);
 }
