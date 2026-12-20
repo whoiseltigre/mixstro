@@ -2,8 +2,6 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { AdultCheck } from "@/components/adult-check";
-import { LocationField } from "@/components/location-field";
 import { StepFooter, StepHeader, StepTitle } from "@/components/step-header";
 import { Button, Field } from "@/components/ui";
 import { STEP_GLOW, stepNav, useDraft } from "@/lib/onboarding";
@@ -20,26 +18,18 @@ export default function Basics() {
   const [fromGoogle, setFromGoogle] = useState(false);
   const [taken, setTaken] = useState(false);
   const [photoError, setPhotoError] = useState(false);
-  const [askAdult, setAskAdult] = useState(false);
-  const [adultNudge, setAdultNudge] = useState(false);
-  const adultRef = useRef<HTMLDivElement>(null);
+  // The username we filled in from your first name. Typing your own stops the auto-fill.
+  const autoName = useRef("");
+  // What's in the username box right now, for checks that finish after a delay.
+  const typedName = useRef(draft.username);
+  typedName.current = draft.username;
   const username = draft.username.replace(/^@/, "").toLowerCase();
   const usernameOk = USERNAME.test(username);
-  const restOk = draft.firstName.trim() && usernameOk && !taken && draft.neighborhood.trim().length > 1;
-  const ok = restOk && draft.adultConfirmedAt;
-
-  // The 18+ box can sit below the fold on a phone, so a disabled button gave no clue why.
-  // When it's the only thing missing, Continue stays tappable and points at the box instead.
-  function next() {
-    if (ok) return router.push(nav.next);
-    setAdultNudge(true);
-    adultRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
-  }
+  const ok = draft.firstName.trim() && usernameOk && !taken;
 
   // Google sign-ins arrive with a name and photo; use them as a starting point.
   useEffect(() => {
     if (!ready) return;
-    setAskAdult(!draft.adultConfirmedAt);
     const supabase = createClient();
     if (!supabase) return;
     supabase.auth.getUser().then(async ({ data: { user } }) => {
@@ -53,12 +43,32 @@ export default function Basics() {
         patch.avatarUrl = photo.replace(/=s\d+-c$/, "=s400-c");
         setFromGoogle(true);
       }
-      if (!draft.username && first) patch.username = await freeUsername(first);
+      if (!draft.username && first) patch.username = autoName.current = await freeUsername(first);
       if (Object.keys(patch).length) update(patch);
     });
     // Only on first load: never overwrite what the person typed.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ready]);
+
+  // Email sign-ups arrive with no name, so fill in a username from the first name as it's typed,
+  // until the person writes their own.
+  useEffect(() => {
+    const first = draft.firstName.trim().split(/\s+/)[0] ?? "";
+    if (!ready || !first || draft.username !== autoName.current) return;
+    let live = true;
+    const t = setTimeout(async () => {
+      const name = await freeUsername(first);
+      if (live && name && typedName.current === autoName.current) {
+        autoName.current = name;
+        update({ username: name });
+      }
+    }, 450);
+    return () => {
+      live = false;
+      clearTimeout(t);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [draft.firstName, ready]);
 
   // Check the username isn't already someone else's.
   useEffect(() => {
@@ -125,21 +135,9 @@ export default function Basics() {
                   : undefined
           }
         />
-        <LocationField draft={draft} update={update} />
-        {/* Shown when the sign-in screen's checkbox didn't carry over, e.g. an email link opened in another browser. */}
-        {askAdult && (
-          <div ref={adultRef}>
-            <AdultCheck
-              checked={Boolean(draft.adultConfirmedAt)}
-              onChange={(on) => update({ adultConfirmedAt: on ? new Date().toISOString() : undefined })}
-              nudge={adultNudge}
-              nudgeText="Tick this box to continue."
-            />
-          </div>
-        )}
       </div>
       <StepFooter>
-        <Button disabled={!restOk} onClick={next}>
+        <Button disabled={!ok} onClick={() => router.push(nav.next)}>
           Continue
         </Button>
       </StepFooter>
