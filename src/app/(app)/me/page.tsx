@@ -17,6 +17,7 @@ import { PageGlow } from "@/components/page-glow";
 import { BandInvites } from "@/components/band-invites";
 import { MyBands } from "@/components/my-bands";
 import { AboutMe } from "@/components/about-me";
+import { MyPrompts } from "@/components/my-prompts";
 import { MyLinks, MyRate, PAID_OPEN_TO } from "@/components/my-links";
 import { savePhoto, useDraft } from "@/lib/onboarding";
 import { shrinkPhoto } from "@/lib/photo";
@@ -111,6 +112,7 @@ export default function Me() {
         {projects.ready && <MyBands projects={projects.projects} />}
         {extras.ready && <OpenToPicker selected={extras.openTo} onToggle={extras.toggleOpenTo} />}
         <MyLinks />
+        <MyPrompts />
 
         {hasClips ? (
           <section className="flex flex-col gap-3">

@@ -1,3 +1,4 @@
+import { cleanPrompts } from "./prompts";
 import { cache } from "react";
 import { LINKS_MAX, SAMPLE_CLIPS, SAMPLE_LINKS, SAMPLE_RATE } from "./profile-links";
 import { parseClip, type ParsedClip } from "./clips";
@@ -44,6 +45,8 @@ type Row = {
   rate?: string | null;
   /** Their pasted songs and recorded clips. Missing until the public_profile_clips migration is in. */
   clips?: string[] | null;
+  /** Prompt answers. Missing until the dating_touches migration is in. */
+  prompts?: unknown;
 };
 
 const anon = () => createClient(SUPABASE_URL, SUPABASE_ANON_KEY, { auth: { persistSession: false, autoRefreshToken: false } });
@@ -74,6 +77,7 @@ export const getPublicPage = cache(async (username: string): Promise<PublicPage 
     genres: r.genres.slice(0, 2).join(", ") || "Open to anything",
     neighborhood: r.neighborhood ?? "",
     bio: r.bio?.trim() || undefined,
+    prompts: cleanPrompts(r.prompts),
     photo: r.avatar_url,
     photoAlt: `${r.first_name}'s photo`,
     influences,

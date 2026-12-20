@@ -52,21 +52,23 @@ export async function connectReady(): Promise<{ hasMusic: boolean }> {
  * Say you'd like to play together, with a short note. If they already asked you, this
  * accepts instead (their note becomes the first message in your chat, yours follows it).
  */
-export async function connect(otherId: string, username: string, note?: string) {
+export async function connect(otherId: string, username: string, note?: string, about?: string) {
   const viewer = await realPair(otherId);
   if (!viewer) redirect(`/connected/${username}`); // demo mode or a sample musician
 
   const text = (note ?? "").replace(/\s+/g, " ").trim().slice(0, NOTE_MAX);
   const { data, error } = await viewer.supabase.rpc("request_connection", { p_to: otherId, p_note: text || null });
   if (error) return connectError(error.message);
-  const { outcome } = data as Outcome;
+  const { outcome, id } = data as Outcome;
+  // Connected on one answer or song: quote it above the note (and the first message, once they say yes).
+  if (outcome === "sent" && id && about?.trim()) await viewer.supabase.rpc("set_connect_about", { p_connection: id, p_about: about.trim().slice(0, 200) });
   if (outcome === "accepted") {
     after(() => notifyConnectBack(viewer.id, otherId));
     revalidatePath("/", "layout");
     redirect(`/connected/${username}`);
   }
   if (outcome === "connected") redirect(`/messages/${username}`);
-  if (outcome === "sent") after(() => notifyConnect(viewer.id, otherId, text));
+  if (outcome === "sent") after(() => notifyConnect(viewer.id, otherId, text, about?.trim().slice(0, 200) || undefined));
   revalidatePath("/", "layout");
   return { sent: true };
 }
@@ -170,6 +172,13 @@ export async function olderMessages(username: string, before: { id: number; crea
 }
 
 /** Messages after the newest one on screen (a new message, a confirmed send, or catching up after being away). */
+/** You opened (or are reading) the chat: it counts as seen. Quiet on failure. */
+export async function markChatRead(connectionId: number): Promise<void> {
+  const viewer = await getViewer();
+  if (!viewer || !Number.isSafeInteger(connectionId)) return;
+  await viewer.supabase.rpc("mark_chat_read", { p_connection: connectionId });
+}
+
 export async function newerMessages(connectionId: number, after: { id: number; createdAt: string }) {
   if (!Number.isSafeInteger(connectionId) || !Number.isSafeInteger(after.id) || Number.isNaN(Date.parse(after.createdAt))) return { messages: [], gap: true };
   return getNewerMessages(connectionId, after);

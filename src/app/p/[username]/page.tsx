@@ -1,3 +1,4 @@
+import { PromptCards } from "@/components/prompt-cards";
 import { callName } from "@/lib/mock";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -128,6 +129,12 @@ export default async function PublicProfile({ params }: Params) {
                 ))}
               </div>
             </section>
+          )}
+
+          {m.prompts && m.prompts.length > 0 && (
+            <div className="pt-2">
+              <PromptCards prompts={m.prompts} person={m} canConnect={false} />
+            </div>
           )}
 
           {projects.length > 0 ? (

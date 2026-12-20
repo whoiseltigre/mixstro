@@ -4,14 +4,23 @@ import Link from "next/link";
 import { useEffect, useState, useTransition } from "react";
 import { connect, connectReady } from "@/app/(app)/actions";
 import { type Musician, callName } from "@/lib/mock";
+import { aboutPrompt, type Prompt } from "@/lib/prompts";
+import { AboutQuote } from "@/components/prompt-cards";
 
 const MAX = 280;
 
 /** What the sheet needs to know about the person you're connecting with. */
 export type ConnectPerson = Pick<Musician, "id" | "username" | "name" | "instrument"> & Partial<Pick<Musician, "shared">>;
 
-/** Three openers written for this person: one tap sends one. */
-export function openers(m: ConnectPerson): string[] {
+/** Three openers written for this person: one tap sends one. On an answer, they answer it. */
+export function openers(m: ConnectPerson, about?: Prompt): string[] {
+  if (about) {
+    return [
+      "Love this answer. Want to get together and play sometime?",
+      "Same here, honestly. Would you be up for trying a few songs?",
+      "Tell me more! Open to a jam this month?",
+    ];
+  }
   const first = callName(m);
   const plays = m.instrument && m.instrument !== "Musician" ? m.instrument.toLowerCase() : "";
   return [
@@ -36,7 +45,7 @@ function addSongHref(username: string) {
  * or write your own. If you have no song on your profile yet, it asks you to add one first,
  * because musicians answer people they can hear.
  */
-export function ConnectSheet({ person, onClose, onSent }: { person: ConnectPerson; onClose: () => void; onSent: () => void }) {
+export function ConnectSheet({ person, about, onClose, onSent }: { person: ConnectPerson; about?: Prompt; onClose: () => void; onSent: () => void }) {
   const first = callName(person);
   const [ready, setReady] = useState<boolean | null>(null);
   const [own, setOwn] = useState("");
@@ -53,7 +62,7 @@ export function ConnectSheet({ person, onClose, onSent }: { person: ConnectPerso
   const send = (note: string) =>
     start(async () => {
       setError("");
-      const res = await connect(person.id, person.username, note);
+      const res = await connect(person.id, person.username, note, about ? aboutPrompt(about) : undefined);
       if (res && "needSong" in res && res.needSong) return setReady(false);
       if (res && "error" in res && res.error) return setError(res.error);
       if (res && "sent" in res && res.sent) onSent();
@@ -89,9 +98,13 @@ export function ConnectSheet({ person, onClose, onSent }: { person: ConnectPerso
 
         {ready && (
           <>
-            <p className="text-subhead text-smoke -mt-2">A short note gets far more replies than a blank request. Tap one to send it.</p>
+            {about ? (
+              <AboutQuote about={aboutPrompt(about)} className="-mt-1" />
+            ) : (
+              <p className="text-subhead text-smoke -mt-2">A short note gets far more replies than a blank request. Tap one to send it.</p>
+            )}
             <ul className="flex flex-col gap-2">
-              {openers(person).map((o) => (
+              {openers(person, about).map((o) => (
                 <li key={o}>
                   <button
                     type="button"
