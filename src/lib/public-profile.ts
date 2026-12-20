@@ -1,5 +1,6 @@
 import { cache } from "react";
-import { LINKS_MAX, SAMPLE_LINKS, SAMPLE_RATE } from "./profile-links";
+import { LINKS_MAX, SAMPLE_CLIPS, SAMPLE_LINKS, SAMPLE_RATE } from "./profile-links";
+import { parseClip, type ParsedClip } from "./clips";
 import { createClient } from "@supabase/supabase-js";
 import { findMusician, type Musician } from "./mock";
 import { LOOKING_FOR } from "./people";
@@ -19,7 +20,7 @@ export const APP_ORIGIN = (process.env.APP_URL || "https://app.mixstro.com").rep
 /** The link people share: app.mixstro.com/@name. */
 export const pageUrl = (username: string) => `${APP_ORIGIN}/@${username}`;
 
-export type PublicPage = { person: Musician; projects: Project[]; instruments: string[]; openTo: string[]; highlights: Highlight[]; links: string[]; rate?: string };
+export type PublicPage = { person: Musician; projects: Project[]; instruments: string[]; openTo: string[]; highlights: Highlight[]; links: string[]; rate?: string; clips: ParsedClip[] };
 
 type Row = {
   id: string;
@@ -41,6 +42,8 @@ type Row = {
   /** Missing until the profile_links_rate migration is in. */
   links?: string[] | null;
   rate?: string | null;
+  /** Their pasted songs and recorded clips. Missing until the public_profile_clips migration is in. */
+  clips?: string[] | null;
 };
 
 const anon = () => createClient(SUPABASE_URL, SUPABASE_ANON_KEY, { auth: { persistSession: false, autoRefreshToken: false } });
@@ -52,7 +55,7 @@ export const getPublicPage = cache(async (username: string): Promise<PublicPage 
   if (!isSupabaseConfigured) {
     const person = findMusician(name);
     return person
-      ? { person, projects: SAMPLE_PROJECTS[name] ?? [], instruments: [person.instrument], openTo: SAMPLE_OPEN_TO[name] ?? [], highlights: SAMPLE_HIGHLIGHTS[name] ?? [], links: SAMPLE_LINKS[name] ?? [], rate: SAMPLE_RATE[name] }
+      ? { person, projects: SAMPLE_PROJECTS[name] ?? [], instruments: [person.instrument], openTo: SAMPLE_OPEN_TO[name] ?? [], highlights: SAMPLE_HIGHLIGHTS[name] ?? [], links: SAMPLE_LINKS[name] ?? [], rate: SAMPLE_RATE[name], clips: (SAMPLE_CLIPS[name] ?? []).flatMap((u) => parseClip(u) ?? []) }
       : null;
   }
 
@@ -91,6 +94,7 @@ export const getPublicPage = cache(async (username: string): Promise<PublicPage 
     highlights: sortHighlights((r.highlights ?? []).map(fromHighlightRow)),
     links: (r.links ?? []).filter((u) => u.startsWith("https://")).slice(0, LINKS_MAX),
     rate: r.rate?.trim() || undefined,
+    clips: (r.clips ?? []).flatMap((u) => parseClip(u) ?? []),
   };
 });
 

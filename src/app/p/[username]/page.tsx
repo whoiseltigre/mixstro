@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArtistAvatar } from "@/components/artist-avatar";
+import { ClipCard } from "@/components/clip-card";
 import { PersonPhoto } from "@/components/person-photo";
 import { ProjectList } from "@/components/project-list";
 import { HighlightList, OpenToChips, ProfileLinks } from "@/components/profile-extras";
@@ -53,7 +54,7 @@ export default async function PublicProfile({ params }: Params) {
   const { username } = await params;
   const page = await getPublicPage(username);
   if (!page) notFound();
-  const { person: m, projects, instruments, openTo, highlights, links, rate } = page;
+  const { person: m, projects, instruments, openTo, highlights, links, rate, clips } = page;
   const first = callName(m);
   const origin = await requestOrigin();
   const join = "/";
@@ -116,6 +117,18 @@ export default async function PublicProfile({ params }: Params) {
             </ButtonLink>
             <SharePage username={m.username} firstName={first} mine={false} url={`${origin}/@${m.username}`} className="shrink-0 md:px-6" />
           </div>
+
+          {/* Their songs and clips first: what someone opening a shared link wants to hear. */}
+          {clips.length > 0 && (
+            <section className="flex flex-col gap-2.5 pt-2">
+              <h2 className="text-body-lg font-semibold">Songs and clips</h2>
+              <div className="hscroll flex gap-2.5 -mx-5 px-5 md:mx-0 md:px-0 md:flex-wrap items-start">
+                {clips.map((c) => (
+                  <ClipCard key={c.url} clip={c} />
+                ))}
+              </div>
+            </section>
+          )}
 
           {projects.length > 0 ? (
             <div className="pt-2">
