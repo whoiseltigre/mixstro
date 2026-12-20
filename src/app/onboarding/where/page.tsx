@@ -19,7 +19,7 @@ export default function Where() {
   const placeOk = draft.neighborhood.trim().length > 1;
   const ok = placeOk && draft.adultConfirmedAt;
 
-  // Only asked when the sign-in screen's checkbox didn't carry over, e.g. an email link opened in another browser.
+  // Asked once, here, for every new account (the welcome screen has no box, so people coming back sign straight in).
   useEffect(() => {
     if (ready) setAskAdult(!draft.adultConfirmedAt);
     // Decided once on load, so the box doesn't vanish the moment it's ticked.

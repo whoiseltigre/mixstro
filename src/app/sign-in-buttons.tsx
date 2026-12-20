@@ -1,42 +1,30 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { AdultCheck } from "@/components/adult-check";
 import { AppleIcon, Button, ButtonLink, GoogleButton } from "@/components/ui";
 import { NATIVE_AUTH_CALLBACK, isNativeApp, nativeAppleSignIn, nativePlatform, openInSafari } from "@/lib/native";
-import { adultConfirmed, confirmAdult } from "@/lib/onboarding";
 import { createClient } from "@/lib/supabase/client";
 
 // Apple sign-in needs a paid Apple Developer membership; it stays hidden until the provider is set up.
 const APPLE_ENABLED = process.env.NEXT_PUBLIC_APPLE_SIGN_IN === "on";
 
+/**
+ * The welcome screen's buttons. They work straight away, like LinkedIn's and Spotify's, so someone
+ * coming back just signs in. New accounts tick the "I'm 18 or older" box during signup, on the
+ * "Where are you based?" step, before their profile is saved.
+ */
 export function SignInButtons() {
   const router = useRouter();
   const [error, setError] = useState<string>();
-  const [adult, setAdult] = useState(false);
-  const [nudge, setNudge] = useState(false);
   const [native, setNative] = useState<"ios" | "android" | null>(null);
 
   useEffect(() => {
-    setAdult(adultConfirmed());
     setNative(isNativeApp() ? (nativePlatform() === "android" ? "android" : "ios") : null);
   }, []);
 
-  function tick(on: boolean) {
-    setAdult(on);
-    confirmAdult(on);
-  }
-
-  /** Until the box is ticked the buttons stay tappable but only point at the box. */
-  function gate() {
-    if (adult) return true;
-    setNudge(true);
-    return false;
-  }
-
   async function oauth(provider: "apple" | "google") {
-    if (!gate()) return;
     const supabase = createClient();
     if (!supabase) {
       router.push("/onboarding/who");
@@ -85,29 +73,22 @@ export function SignInButtons() {
   // and Android, Apple goes through Supabase's web OAuth, so it waits for NEXT_PUBLIC_APPLE_SIGN_IN.
   const showApple = native === "ios" || APPLE_ENABLED;
 
-  // Full strength always: a faded button reads as broken. Tapping one before the box is ticked points at the box.
-  const dim = "";
-
   return (
     <div className="flex flex-col gap-2.5">
-      <AdultCheck checked={adult} onChange={tick} nudge={nudge} />
       {showApple && (
-        <Button onClick={() => oauth("apple")} aria-disabled={!adult} className={dim}>
+        <Button onClick={() => oauth("apple")}>
           <AppleIcon /> Continue with Apple
         </Button>
       )}
-      <GoogleButton onClick={() => oauth("google")} aria-disabled={!adult} className={dim} />
-      <ButtonLink
-        variant="glass"
-        href="/auth/email"
-        aria-disabled={!adult}
-        className={dim}
-        onClick={(e) => {
-          if (!gate()) e.preventDefault();
-        }}
-      >
+      <GoogleButton onClick={() => oauth("google")} />
+      <ButtonLink variant="glass" href="/auth/email">
         Continue with email
       </ButtonLink>
+      <p className="pt-1 text-center text-caption leading-[1.45] text-smoke text-pretty">
+        By continuing, you agree to the Mixstro{" "}
+        <Link href="/terms" className="text-paper underline underline-offset-2">Terms</Link> and{" "}
+        <Link href="/privacy" className="text-paper underline underline-offset-2">Privacy Policy</Link>.
+      </p>
       {error && (
         <p role="alert" className="text-center text-footnote text-danger">
           {error}

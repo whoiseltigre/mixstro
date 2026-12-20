@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import { useLocalDay } from "@/lib/local-day";
 import { InstrumentIcon } from "@/components/instrument-icon";
 import { BackButton, Button, Chip, Field, TextArea, ToggleRow } from "@/components/ui";
 import { KINDS, type BoardKind } from "@/lib/board-kinds";
@@ -36,7 +37,7 @@ export function NewPostForm({ neighborhood, signedIn, myRole }: { neighborhood: 
   const [error, setError] = useState<string>();
   const [pending, start] = useTransition();
   const hint = HINTS[kind];
-  const today = new Date().toISOString().slice(0, 10);
+  const today = useLocalDay();
 
   function submit(e: React.FormEvent) {
     e.preventDefault();
