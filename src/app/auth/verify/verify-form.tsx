@@ -6,10 +6,9 @@ import { StepFooter, StepHeader, StepTitle } from "@/components/step-header";
 import { Button } from "@/components/ui";
 import { createClient } from "@/lib/supabase/client";
 
-// Sign-in emails carry an 8-digit code (Supabase's setting); the App Review account's fixed code
-// is 6 digits. Any length in between works: 8 checks itself, shorter ones go with Verify.
-// The screen always shows 8 boxes, the code everyone gets, so nothing grows while you type.
-const LENGTH = 8;
+// Sign-in emails carry a 6-digit code (Supabase's "Email OTP length" setting, 6 since Dec 2026),
+// the same length as the App Review account's fixed code. A full code checks itself.
+const LENGTH = 6;
 const MIN_LENGTH = 6;
 
 export function VerifyForm() {
