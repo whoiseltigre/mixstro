@@ -120,7 +120,7 @@ export function FindMyMusic({ onAdd, disabled }: { onAdd: (urls: string[]) => vo
       ) : looking ? (
         <p className="text-footnote text-smoke px-1">Looking for {term}&apos;s music…</p>
       ) : exhausted ? (
-        <p className="text-footnote text-smoke px-1">We couldn&apos;t find that name. Paste a link instead, or record 30 seconds below.</p>
+        <p className="text-footnote text-smoke px-1">We couldn&apos;t find that name. Paste a link instead, or record a short clip below.</p>
       ) : null}
     </div>
   );

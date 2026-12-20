@@ -97,7 +97,7 @@ export default async function PublicProfile({ params }: Params) {
         <div className="relative -mt-24 md:mt-0 px-5 md:px-0 flex flex-col gap-5">
           <div className="flex flex-col gap-2">
             <span className="text-caption font-semibold tracking-[0.16em] uppercase text-smoke">
-              {[plays(instruments.slice(0, 2)), m.genres !== "Open to anything" ? m.genres : "", m.neighborhood].filter(Boolean).join(" · ")}
+              {[plays(instruments.slice(0, 2)), m.genres, m.neighborhood].filter(Boolean).join(" · ")}
             </span>
             <h1 className="headline text-display-lg md:text-[64px] leading-[0.95] flex items-center gap-2">
               {m.name}

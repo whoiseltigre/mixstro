@@ -46,7 +46,7 @@ export function AnswerForm({
           <span className="flex-1 min-w-0 flex flex-col">
             <span className="text-callout font-semibold">{me.name}</span>
             <span className="text-footnote text-smoke truncate">
-              {me.instrument} · {me.genres} · {me.neighborhood}
+              {[me.instrument, me.genres, me.neighborhood].filter(Boolean).join(" · ")}
             </span>
           </span>
         </div>

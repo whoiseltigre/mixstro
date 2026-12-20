@@ -122,7 +122,7 @@ function PersonRow({ person: m, note, at }: { person: Musician; note: string | n
           <TimeAgo iso={at} className="text-caption text-smoke" />
         </span>
         <span className="text-footnote text-smoke truncate">
-          {m.instrument} · {m.genres} · {m.neighborhood}
+          {[m.instrument, m.genres, m.neighborhood].filter(Boolean).join(" · ")}
           {m.distanceMi ? ` · ${m.distanceMi} mi` : ""}
         </span>
         {m.shared.length > 0 && (
