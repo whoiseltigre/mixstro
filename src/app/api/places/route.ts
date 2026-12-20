@@ -33,22 +33,39 @@ export async function GET(req: Request) {
     url.searchParams.set("lon", near.lng.toFixed(2));
   }
 
+  const photon = await fromPhoton(url);
+  const found = photon.places ?? (await fromOpenMeteo(q)).places ?? [];
+  const seen = new Set<string>();
+  const places = found.filter((p) => !seen.has(p.label) && seen.add(p.label)).slice(0, 5);
+  if (!places.length && !photon.places) return NextResponse.json({ places, upstream: photon.why }, { status: 502 });
+  return NextResponse.json({ places }, { headers: { "Cache-Control": "private, max-age=3600" } });
+}
+
+/** Photon: towns and neighborhoods, nearest first. `places` is undefined when it couldn't answer. */
+async function fromPhoton(url: URL): Promise<{ places?: Place[]; why?: string }> {
   try {
-    const res = await fetch(url, { headers: { "User-Agent": "Mixstro (https://app.mixstro.com)" }, signal: AbortSignal.timeout(4000) });
-    if (!res.ok) return NextResponse.json({ places: [] }, { status: 502 });
+    const res = await fetch(url, { headers: { "User-Agent": "Mixstro (https://app.mixstro.com)" }, signal: AbortSignal.timeout(3000) });
+    if (!res.ok) return { why: `photon ${res.status}` };
     const { features = [] } = (await res.json()) as { features?: PhotonFeature[] };
-    const seen = new Set<string>();
-    const places: Place[] = [];
-    for (const f of features) {
-      const place = toPlace(f);
-      if (!place || seen.has(place.label)) continue;
-      seen.add(place.label);
-      places.push(place);
-      if (places.length === 5) break;
-    }
-    return NextResponse.json({ places }, { headers: { "Cache-Control": "private, max-age=3600" } });
+    return { places: features.map(toPlace).filter((p): p is Place => p !== null) };
+  } catch (e) {
+    return { why: `photon ${(e as Error)?.name ?? "error"}` };
+  }
+}
+
+/** Open-Meteo's place search (GeoNames towns, biggest first), for when Photon is down or busy. */
+async function fromOpenMeteo(q: string): Promise<{ places?: Place[] }> {
+  try {
+    const res = await fetch(`https://geocoding-api.open-meteo.com/v1/search?count=8&language=en&format=json&name=${encodeURIComponent(q)}`, { signal: AbortSignal.timeout(3000) });
+    if (!res.ok) return {};
+    const { results = [] } = (await res.json()) as { results?: { name?: string; latitude?: number; longitude?: number; admin1?: string; country?: string; country_code?: string }[] };
+    return {
+      places: results.map((r) =>
+        toPlace({ geometry: { coordinates: [r.longitude ?? NaN, r.latitude ?? NaN] }, properties: { name: r.name, state: r.admin1, country: r.country, countrycode: r.country_code } }),
+      ).filter((p): p is Place => p !== null),
+    };
   } catch {
-    return NextResponse.json({ places: [] }, { status: 502 });
+    return {};
   }
 }
 
