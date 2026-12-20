@@ -23,7 +23,10 @@ export function LocationField({ draft, update }: { draft: Draft; update: (patch:
   // Suggestions for what's being typed, a moment after the typing stops. Only the newest answer counts.
   useEffect(() => {
     const q = draft.neighborhood.trim();
-    if (!typed || q.length < 2) return setPlaces([]);
+    if (!typed || q.length < 2) {
+      asked.current++; // an answer still on its way for longer text shouldn't bring the list back
+      return setPlaces([]);
+    }
     const n = ++asked.current;
     const t = setTimeout(async () => {
       try {
