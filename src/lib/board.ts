@@ -174,13 +174,20 @@ export type BoardView = {
   posts: BoardPost[];
   /** "Echo Park · within 25 mi", or a generic line in demo mode. */
   area: string;
+  /** "Austin", for "Nothing posted near Austin yet". */
+  place?: string;
+  /** Real open posts past your radius, nearest first: shown apart, with their distance, when your area is quiet. */
+  far: BoardPost[];
   demo: boolean;
 };
+
+/** How many farther-away posts the Board shows. */
+const FAR_SIZE = 8;
 
 /** Open posts near you (your radius; remote openings and posts whose distance we don't know yet stay in), newest first, then samples. */
 export async function getBoard(): Promise<BoardView> {
   const viewer = await getViewer();
-  if (!viewer) return { posts: samples(), area: "Los Angeles · within 25 mi", demo: true };
+  if (!viewer) return { posts: samples(), area: "Los Angeles · within 25 mi", far: [], demo: true };
   const today = new Date().toISOString().slice(0, 10);
   locate(viewer);
   const { data } = await viewer.supabase
@@ -193,13 +200,15 @@ export async function getBoard(): Promise<BoardView> {
     .limit(150);
   const radius = viewer.profile?.radius_mi ?? 25;
   const now = new Date().toISOString();
-  const posts = (await decorate(viewer, (data ?? []) as PostRow[]))
+  const open = (await decorate(viewer, (data ?? []) as PostRow[]))
     // An opening past its expiry is gone even before the 15-minute job marks it expired.
-    .filter((p) => !p.opening?.expiresAt || p.opening.expiresAt > now)
-    // Remote openings are for anyone, wherever they are.
-    .filter((p) => p.mine || p.opening?.remote || p.distanceMi === undefined || p.distanceMi <= radius);
+    .filter((p) => !p.opening?.expiresAt || p.opening.expiresAt > now);
+  // Remote openings are for anyone, wherever they are.
+  const near = (p: BoardPost) => p.mine || p.opening?.remote || p.distanceMi === undefined || p.distanceMi <= radius;
+  const posts = open.filter(near);
+  const far = open.filter((p) => !near(p)).sort((a, b) => (a.distanceMi ?? 0) - (b.distanceMi ?? 0)).slice(0, FAR_SIZE);
   const hood = viewer.profile?.neighborhood?.split(",")[0]?.trim();
-  return { posts: [...posts, ...samples(viewer)], area: hood ? `${hood} · within ${radius} mi` : `Within ${radius} mi`, demo: false };
+  return { posts: [...posts, ...samples(viewer)], area: hood ? `${hood} · within ${radius} mi` : `Within ${radius} mi`, place: hood || undefined, far, demo: false };
 }
 
 /** How many posts Home shows in "On the Board". */

@@ -189,7 +189,8 @@ function toMusician(row: ProfileRow, influences: InfluenceRow[], viewer: Viewer)
     sharedDays: row.play_days.filter((d) => viewer.profile?.play_days.includes(d)),
     lastActiveAt: row.last_active_at,
     verified: Boolean(row.verified_at),
-    lookingFor: LOOKING_FOR[row.goals[0]] ?? "Open to collaborating",
+    // Nothing made up: someone who picked no goal shows no line.
+    lookingFor: LOOKING_FOR[row.goals[0]] ?? "",
     instruments: row.instruments,
     genreList: row.genres,
     goals: row.goals,

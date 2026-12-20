@@ -99,8 +99,9 @@ export default function Me() {
         {origin && (
           <div className="flex gap-2.5">
             <SharePage username={handle} firstName={draft.firstName} mine url={`${origin}/@${handle}`} variant="solid" className="flex-1" />
-            <ButtonLink href={`/@${handle}`} variant="glass" size="md" className="shrink-0">
-              View page
+            {/* Your profile exactly as other musicians see it in the app, with what's still missing. */}
+            <ButtonLink href={`/m/${handle}`} variant="glass" size="md" className="shrink-0">
+              Preview
             </ButtonLink>
           </div>
         )}

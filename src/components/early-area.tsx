@@ -90,7 +90,7 @@ export function EarlyArea({ area, username, firstName }: { area: Area; username?
                     </span>
                     <span className="w-full text-footnote font-semibold truncate">{callName(m)}</span>
                     <span className="w-full text-caption text-smoke truncate">
-                      {m.instrument} · {m.distanceMi} mi
+                      {m.instrument} · {m.distanceMi?.toLocaleString("en-US")} mi
                     </span>
                   </Link>
                 </li>

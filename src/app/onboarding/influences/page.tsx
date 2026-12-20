@@ -11,7 +11,8 @@ import { haptic } from "@/lib/haptics";
 
 // A signup step ("Who do you sound like?"), and also reachable from the Profile tab (?from=profile).
 const GLOW = STEP_GLOW.influences;
-const MIN = 3;
+// One artist is enough to start: more picks help, but they shouldn't stand between you and the next step.
+const MIN = 1;
 const MAX = 10;
 
 export default function Influences() {
@@ -35,7 +36,8 @@ export default function Influences() {
 
   const picked = draft.influences;
   const pickedIds = new Set(picked.map((a) => a.id));
-  const results = useArtistSearch(q).filter((a) => !pickedIds.has(a.id));
+  const search = useArtistSearch(q);
+  const results = search.artists.filter((a) => !pickedIds.has(a.id));
   // Spotify-style: every artist you pick brings in a row of artists like them, newest first.
   const [groups, setGroups] = useState<{ from: Artist; artists: Artist[] }[]>([]);
   const asked = useRef(new Set<string>());
@@ -117,6 +119,17 @@ export default function Influences() {
             style={{ "--glow": GLOW } as React.CSSProperties}
           />
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" className="absolute left-4 top-[17px] text-smoke" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="M20 20l-4-4" /></svg>
+          {/* Searching and nothing to show yet: placeholder rows, so the list doesn't pop in from nothing. */}
+          {search.loading && results.length === 0 && (
+            <ul aria-busy="true" aria-label="Searching artists" className="absolute left-0 right-0 top-[58px] glass !bg-[rgb(26_24_22/0.92)] rounded-2xl p-1.5 flex flex-col shadow-[0_20px_50px_-10px_rgb(0_0_0/0.8)]">
+              {[0, 1, 2].map((i) => (
+                <li key={i} className="flex items-center gap-3 p-2">
+                  <span className="size-10 rounded-full bg-paper/8 skeleton-shimmer shrink-0" />
+                  <span className="h-3.5 rounded-full bg-paper/8 skeleton-shimmer" style={{ width: `${46 - i * 9}%` }} />
+                </li>
+              ))}
+            </ul>
+          )}
           {results.length > 0 && (
             <ul className="absolute left-0 right-0 top-[58px] glass !bg-[rgb(26_24_22/0.92)] rounded-2xl p-1.5 flex flex-col shadow-[0_20px_50px_-10px_rgb(0_0_0/0.8)]">
               {results.map((a) => (
@@ -297,5 +310,6 @@ function useArtistSearch(q: string) {
     };
   }, [term]);
 
-  return term ? found.artists : [];
+  // Still waiting on the answer for what's typed now (the last results stay up meanwhile).
+  return { artists: term ? found.artists : [], loading: Boolean(term) && found.q !== term };
 }
