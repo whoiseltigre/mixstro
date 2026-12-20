@@ -35,7 +35,7 @@ export async function GET(req: Request) {
 
   try {
     const res = await fetch(url, { headers: { "User-Agent": "Mixstro (https://app.mixstro.com)" }, signal: AbortSignal.timeout(4000) });
-    if (!res.ok) return NextResponse.json({ places: [] }, { status: 502 });
+    if (!res.ok) return NextResponse.json({ places: [], upstream: res.status }, { status: 502 });
     const { features = [] } = (await res.json()) as { features?: PhotonFeature[] };
     const seen = new Set<string>();
     const places: Place[] = [];
@@ -47,8 +47,8 @@ export async function GET(req: Request) {
       if (places.length === 5) break;
     }
     return NextResponse.json({ places }, { headers: { "Cache-Control": "private, max-age=3600" } });
-  } catch {
-    return NextResponse.json({ places: [] }, { status: 502 });
+  } catch (e) {
+    return NextResponse.json({ places: [], upstream: (e as Error)?.name ?? "error" }, { status: 502 });
   }
 }
 
