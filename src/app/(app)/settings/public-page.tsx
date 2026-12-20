@@ -93,3 +93,56 @@ export function VerifiedOnlyToggle() {
     </section>
   );
 }
+
+/**
+ * Off by default. On: you drop out of Today and search (like pausing on Hinge or snoozing on
+ * Bumble), for when you've found your band or you're on tour. Chats, bands and your public page
+ * keep working. Hidden until the database has the setting.
+ */
+export function PauseToggle() {
+  const [on, setOn] = useState<boolean | null>(null);
+  const [missing, setMissing] = useState(false);
+  const [error, setError] = useState(false);
+
+  useEffect(() => {
+    const supabase = createClient();
+    if (!supabase) return setMissing(true);
+    sessionUser(supabase).then(async (user) => {
+      if (!user) return;
+      const { data, error } = await supabase.from("profiles").select("paused_at").eq("id", user.id).maybeSingle<{ paused_at: string | null }>();
+      if (error) return setMissing(true);
+      setOn(Boolean(data?.paused_at));
+    });
+  }, []);
+
+  async function flip() {
+    const next = !on;
+    setOn(next);
+    setError(false);
+    const supabase = createClient();
+    if (!supabase) return;
+    const { data: { user } } = await supabase.auth.getUser();
+    const { error } = user ? await supabase.from("profiles").update({ paused_at: next ? new Date().toISOString() : null }).eq("id", user.id) : { error: true };
+    if (error) {
+      setOn(!next);
+      setError(true);
+    }
+  }
+
+  if (missing) return null;
+  return (
+    <section className="flex items-center gap-3 p-4 rounded-card bg-stage">
+      <span className="flex-1 flex flex-col gap-0.5">
+        <span className="text-callout font-semibold">Pause my profile</span>
+        <span className="text-footnote text-smoke text-pretty">
+          {error
+            ? "That didn't save. Try again."
+            : on
+              ? "You're paused: new musicians won't see you on Today or in search. Your chats, bands and public page still work."
+              : "Found your band, or on tour? Pause to stop showing up on Today and in search. Your chats and bands keep working."}
+        </span>
+      </span>
+      <Toggle on={Boolean(on)} onChange={flip} label="Pause my profile" disabled={on === null} />
+    </section>
+  );
+}

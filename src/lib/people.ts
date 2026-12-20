@@ -1,3 +1,4 @@
+import { cleanPrompts } from "./prompts";
 import { cache } from "react";
 import { after } from "next/server";
 import { expandRoles, fillsRole } from "./instruments";
@@ -111,6 +112,8 @@ type ProfileRow = {
   onboarded_at: string | null;
   /** Only on single-profile reads ("About me"). */
   bio?: string | null;
+  /** Up to three prompt answers (src/lib/prompts.ts). */
+  prompts?: unknown;
 };
 
 type InfluenceRow = { profile_id: string; artist_id: string; artist_name: string; image_url: string | null; rank: number };
@@ -123,6 +126,11 @@ export type ConnectionRow = {
   created_at: string;
   /** The short note sent with the Connect. */
   note?: string | null;
+  /** The prompt answer the Connect was about ("question: answer"), quoted above the note. */
+  about?: string | null;
+  /** When each side last opened the chat ("Seen"). */
+  from_read_at?: string | null;
+  to_read_at?: string | null;
 };
 
 /** A Connect nobody answered within a week quietly closes for both people (#3). */
@@ -138,7 +146,7 @@ export type Viewer = {
 };
 
 const PROFILE_COLUMNS =
-  "id, first_name, username, avatar_url, instruments, main_instrument, genres, goals, commitment, neighborhood, radius_mi, play_days, last_active_at, verified_at, onboarded_at";
+  "id, first_name, username, avatar_url, instruments, main_instrument, genres, goals, commitment, neighborhood, radius_mi, play_days, last_active_at, verified_at, onboarded_at, prompts";
 
 /** The signed-in musician, or null in demo mode or when signed out. */
 // cache(): one lookup per request, however many loaders on the page ask (Today asks twice).
@@ -186,6 +194,7 @@ function toMusician(row: ProfileRow, influences: InfluenceRow[], viewer: Viewer)
     genreList: row.genres,
     goals: row.goals,
     bio: row.bio?.trim() || undefined,
+    prompts: cleanPrompts(row.prompts),
     bands: [],
   };
 }
@@ -282,7 +291,7 @@ const withinRadius = (viewer: Viewer) => (m: Musician) => m.distanceMi === undef
 export const myConnections = cache(async (viewer: Viewer): Promise<ConnectionRow[]> => {
   const { data } = await viewer.supabase
     .from("connections")
-    .select("id, from_id, to_id, status, created_at, note")
+    .select("id, from_id, to_id, status, created_at, note, about, from_read_at, to_read_at")
     .or(`from_id.eq.${viewer.id},to_id.eq.${viewer.id}`);
   return (data ?? []) as ConnectionRow[];
 });
@@ -327,6 +336,8 @@ export type Today = {
   incoming: string[];
   /** The note each of them sent, by their id. */
   notes?: Record<string, string>;
+  /** What each Connect was about (a prompt answer), by their id. */
+  abouts?: Record<string, string>;
   demo: boolean;
   /** How busy your area is, for the "you're one of the first here" card. Signed-in only. */
   area?: Area;
@@ -436,6 +447,7 @@ export const getTodayDeck = cache(async (): Promise<TodayDeck> => {
       near(a) - near(b),
   );
   const notes = Object.fromEntries(connections.filter((c) => incoming.includes(c.from_id) && c.note).map((c) => [c.from_id, c.note as string]));
+  const abouts = Object.fromEntries(connections.filter((c) => incoming.includes(c.from_id) && c.about).map((c) => [c.from_id, c.about as string]));
   const radius = viewer.profile?.radius_mi ?? 25;
   const area: Area = {
     place: viewer.profile?.neighborhood?.split(",")[0]?.trim() || null,
@@ -448,7 +460,7 @@ export const getTodayDeck = cache(async (): Promise<TodayDeck> => {
     alertRoles: (await alertRoles).roles,
   };
   const deck = withSamples(people, TODAY_SIZE, viewer);
-  return { people: deck, incoming, notes, demo: false, yourTurn: await yourTurn, area };
+  return { people: deck, incoming, notes, abouts, demo: false, yourTurn: await yourTurn, area };
 });
 
 /**
@@ -597,6 +609,8 @@ export type ChatMessage = {
   clientId?: string | null;
   /** A clip this message points at, and the moment in it. */
   clip?: ChatClip | null;
+  /** The prompt answer a Connect note was about, quoted above it. */
+  about?: string | null;
 };
 
 /** A clip in a chat. `available` is false once the clip was removed: the reply stays readable. */
@@ -618,7 +632,7 @@ export const CHAT_PAGE = 150;
 
 export type ChatView =
   | { kind: "demo"; person: Musician }
-  | { kind: "live"; person: Musician; connectionId: number; messages: ChatMessage[]; jams: Jam[]; more: boolean; clips: ClipOption[] }
+  | { kind: "live"; person: Musician; connectionId: number; messages: ChatMessage[]; jams: Jam[]; more: boolean; clips: ClipOption[]; theirReadAt: string | null }
   | { kind: "not-connected"; person: Musician; connection: ConnectionRow | null; viewerId: string };
 
 /** The conversation with one musician. Messages only exist inside an accepted connection. */
@@ -635,7 +649,9 @@ export const getChat = cache(async (username: string): Promise<ChatView | null> 
     getJams(supabase, view.connection.id, view.viewerId),
     chatClipOptions(supabase, view.viewerId, view.person.id),
   ]);
-  return { kind: "live", person: view.person, connectionId: view.connection.id, jams, clips, ...page };
+  const c = view.connection;
+  const theirReadAt = (c.from_id === view.viewerId ? c.to_read_at : c.from_read_at) ?? null;
+  return { kind: "live", person: view.person, connectionId: c.id, jams, clips, theirReadAt, ...page };
 });
 
 type ChatRow = {
@@ -648,6 +664,7 @@ type ChatRow = {
   client_id?: string | null;
   clip_id?: number | null;
   clip_at?: number | null;
+  about?: string | null;
 };
 type ClipRow = { id: number; profile_id: string; url: string; provider: ClipProvider | null; duration_s?: number | null };
 
@@ -704,6 +721,7 @@ async function toChatMessages(supabase: Viewer["supabase"], rows: ChatRow[], vie
     createdAt: m.created_at,
     clientId: m.client_id ?? null,
     clip: m.clip_id ? toChatClip(m.clip_id, m.clip_at ?? null, clipsById.get(m.clip_id), viewerId) : null,
+    about: m.about ?? null,
   }));
 }
 

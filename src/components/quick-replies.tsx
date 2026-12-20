@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { quickReply } from "@/app/(app)/actions";
+import { AboutQuote } from "@/components/prompt-cards";
 
 /** #3 One-tap answers to a Connect, so a polite no is as easy as a yes. */
 export function QuickReplies({
@@ -9,6 +10,7 @@ export function QuickReplies({
   username,
   first,
   note,
+  about,
   onClosed,
 }: {
   otherId: string;
@@ -16,6 +18,8 @@ export function QuickReplies({
   first: string;
   /** The note they sent with their Connect, shown above the answers. */
   note?: string | null;
+  /** The answer of yours their Connect was about, quoted above the note. */
+  about?: string | null;
   onClosed?: () => void;
 }) {
   const [pending, start] = useTransition();
@@ -41,6 +45,7 @@ export function QuickReplies({
   const chip = "h-9 px-3.5 rounded-full text-subhead font-medium border transition disabled:opacity-50 whitespace-nowrap";
   return (
     <div className="flex flex-col gap-1.5">
+      {about && <AboutQuote about={about} className="self-start max-w-full" />}
       {note && (
         <p className="self-start max-w-full rounded-tile rounded-bl-[6px] bg-paper/10 border border-paper/12 px-3.5 py-2.5 text-callout leading-[1.4] mb-1">
           <span className="sr-only">{first} wrote: </span>

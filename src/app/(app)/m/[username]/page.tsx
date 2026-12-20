@@ -19,6 +19,7 @@ import { MutualsRow } from "@/components/network";
 import { QuickReplies } from "@/components/quick-replies";
 import { isExpired } from "@/lib/people";
 import { ConnectButton } from "./connect-button";
+import { PromptCards } from "@/components/prompt-cards";
 import { SharePage } from "@/components/share-page";
 import { requestOrigin } from "@/lib/origin";
 
@@ -101,7 +102,7 @@ export default async function Profile({ params }: { params: Promise<{ username: 
         <OpenToChips ids={extras.openTo} rate={extras.rate} />
         <ProfileLinks links={extras.links} />
         <MutualsRow mutuals={mutuals} first={first} />
-        {status === "asked" && <QuickReplies otherId={m.id} username={m.username} first={first} note={connection?.note} />}
+        {status === "asked" && <QuickReplies otherId={m.id} username={m.username} first={first} note={connection?.note} about={connection?.about} />}
         {status === "expired" && <p className="text-subhead text-smoke">{first} didn&apos;t answer within a week, so that Connect closed. No hard feelings.</p>}
         {status === "declined" && <p className="text-subhead text-smoke">{first} said it&apos;s not the right fit this time. Good luck out there.</p>}
         <div className="flex gap-2.5">
@@ -133,6 +134,12 @@ export default async function Profile({ params }: { params: Promise<{ username: 
               ))}
             </div>
           </section>
+        )}
+
+        {m.prompts && m.prompts.length > 0 && (
+          <div className="pt-3 lg:pt-0">
+            <PromptCards prompts={m.prompts} person={m} canConnect={status === "none" && m.id !== viewerId && !m.sample} />
+          </div>
         )}
 
         {projects.length > 0 && (

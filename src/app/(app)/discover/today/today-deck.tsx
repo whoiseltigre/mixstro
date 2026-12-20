@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { ConnectSheet } from "@/components/connect-sheet";
 import { announceConnect } from "@/components/push-prompt";
 import { toast } from "@/components/toast";
@@ -25,12 +26,14 @@ export function TodayDeck({
   people,
   incoming,
   notes = {},
+  abouts = {},
   early,
 }: {
   people: Musician[];
   incoming: string[];
   /** The note each person who asked you sent, by their id. */
   notes?: Record<string, string>;
+  abouts?: Record<string, string>;
   /** Few real musicians near you yet: the end of Today says so and offers invites. */
   early?: Early;
 }) {
@@ -103,6 +106,7 @@ export function TodayDeck({
                 priority={i < 2}
                 asked={incoming.includes(m.id)}
                 note={notes[m.id]}
+                about={abouts[m.id]}
                 sent={sent.includes(m.id)}
                 sampleNote={sampleNote === m.id}
                 showSampleTag={m.sample === true && !onlySamples}
@@ -147,6 +151,7 @@ function LineupCard({
   priority,
   asked,
   note,
+  about,
   sent,
   sampleNote,
   showSampleTag,
@@ -158,6 +163,7 @@ function LineupCard({
   priority: boolean;
   asked: boolean;
   note?: string;
+  about?: string;
   sent: boolean;
   sampleNote: boolean;
   showSampleTag: boolean;
@@ -193,6 +199,12 @@ function LineupCard({
 
       <div className="flex-1 p-4 pt-3 flex flex-col gap-3.5">
         <p className="text-callout leading-[1.4] text-paper/85 text-pretty">{why}</p>
+        {m.prompts?.[0] && (
+          <Link href={`/m/${m.username}`} className="rounded-tile bg-paper/6 border border-paper/10 px-3.5 py-3 flex flex-col gap-0.5 transition hover:border-paper/30">
+            <span className="text-caption font-semibold text-smoke">{m.prompts[0].q}</span>
+            <span className="text-callout font-semibold leading-[1.35] text-pretty">{m.prompts[0].a}</span>
+          </Link>
+        )}
 
         {artists.length > 0 && (
           <div className="flex flex-col gap-2">
@@ -208,7 +220,7 @@ function LineupCard({
           </div>
         )}
 
-        {asked && !sent && <QuickReplies otherId={m.id} username={m.username} first={first} note={note} onClosed={onClosed} />}
+        {asked && !sent && <QuickReplies otherId={m.id} username={m.username} first={first} note={note} about={about} onClosed={onClosed} />}
 
         <div className="mt-auto pt-0.5">
           {sampleNote ? (

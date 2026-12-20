@@ -1,3 +1,4 @@
+import type { Prompt } from "./prompts";
 import { CATALOG } from "./artists";
 import type { Artist } from "./onboarding";
 
@@ -36,6 +37,8 @@ export type Musician = {
   lookingFor: string;
   /** "About me": a short line in their own words. */
   bio?: string;
+  /** Prompt answers ("The song I could play forever…"), up to three. */
+  prompts?: Prompt[];
   /** For search filters. Samples fall back to `instrument` and `genres`. */
   instruments?: string[];
   genreList?: string[];
@@ -64,6 +67,10 @@ export const MUSICIANS: Musician[] = [
     commitment: "Gigs monthly",
     sameCommitment: true,
     lookingFor: "Looking for a bassist",
+    prompts: [
+      { q: "The song I could play forever", a: "\u201cMarquee Moon.\u201d Ten minutes of two guitars talking to each other." },
+      { q: "I'm looking for someone who", a: "Shows up with the parts learned and isn't afraid to say a song isn't working." },
+    ],
     bands: [{ name: "Night Shift", years: "2022 to now", role: "Guitar, vocals", photo: "/photos/rock-red.jpg" }],
   },
   {
@@ -72,6 +79,7 @@ export const MUSICIANS: Musician[] = [
     username: "maya",
     name: "Maya Torres",
     bio: "Bass player, ten years in. Pocket first, solos never. Looking for a drummer who listens.",
+    prompts: [{ q: "The record that changed how I play", a: "Voodoo by D\u2019Angelo. Pino Palladino taught me to play behind the beat." }],
     instrument: "Bass",
     genres: "Neo-soul, funk",
     neighborhood: "Echo Park",

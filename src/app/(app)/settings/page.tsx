@@ -6,7 +6,7 @@ import { BackButton, Button, ChevronRight, GoogleIcon, VerifiedMark } from "@/co
 import { deleteAccount, signOut } from "@/lib/safety";
 import { createClient } from "@/lib/supabase/client";
 import { useVerification } from "@/lib/verification";
-import { PublicPageToggle, VerifiedOnlyToggle } from "./public-page";
+import { PauseToggle, PublicPageToggle, VerifiedOnlyToggle } from "./public-page";
 
 export default function Settings() {
   const [confirming, setConfirming] = useState(false);
@@ -73,6 +73,7 @@ export default function Settings() {
         {linkError && <p role="alert" className="text-footnote text-danger">{linkError}</p>}
       </section>
 
+      <PauseToggle />
       <PublicPageToggle />
       <VerifiedOnlyToggle />
 
