@@ -5,6 +5,7 @@ import { ClaimButton, RemoveLink, SeatList } from "@/components/band-claim";
 import type { UnclaimedBand } from "@/lib/band-claim";
 import { possessive } from "@/lib/band-shared";
 import { Toaster } from "@/components/toast";
+import { BandBack } from "./back";
 
 /**
  * A band page nobody in the band has claimed yet: only public facts (name, city, genres, the
@@ -23,9 +24,13 @@ export function UnclaimedBandView({ band, signedIn }: { band: UnclaimedBand; sig
       <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-[420px] -z-10 bg-gradient-to-b from-ink/30 to-ink" />
       <div className="w-full mx-auto max-w-[560px] md:max-w-[1000px] px-5 md:px-10 pb-32 md:pb-20">
         <header className="pt-safe mt-3 md:mt-6 flex items-center justify-between">
-          <Link href={signedIn ? "/discover" : "/"} aria-label="Mixstro home">
-            <Wordmark size={24} />
-          </Link>
+          {signedIn ? (
+            <BandBack />
+          ) : (
+            <Link href="/" aria-label="Mixstro home">
+              <Wordmark size={24} />
+            </Link>
+          )}
           {!signedIn && (
             <ButtonLink href="/" variant="glass" className="h-10 !w-auto px-4 text-subhead">
               Join Mixstro

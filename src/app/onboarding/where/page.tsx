@@ -35,7 +35,7 @@ export default function Where() {
 
   return (
     <main className="min-h-dvh flex flex-col isolate">
-      <StepHeader step={nav.number} total={nav.total} back={nav.back} glow={STEP_GLOW.where} />
+      <StepHeader step={nav.number} total={nav.total} back={nav.back} next={nav.next} glow={STEP_GLOW.where} />
       <StepTitle eyebrow="Your scene" color={STEP_GLOW.where} title="Where are you based?" sub="So musicians and gigs near you show up first." />
       <div className="px-5 pt-7 flex flex-col gap-5">
         <LocationField draft={draft} update={update} />

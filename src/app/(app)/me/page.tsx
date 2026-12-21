@@ -64,7 +64,7 @@ export default function Me() {
       }
     />
     <PageGlow photo={draft.avatarUrl} />
-    <main className="pt-5 md:pt-6 px-5 md:px-0 pb-tabbar md:pb-16 flex flex-col gap-6 md:grid md:grid-cols-[minmax(280px,360px)_1fr] md:gap-x-10 lg:gap-x-14 md:items-start">
+    <main className="pt-7 md:pt-6 px-5 md:px-0 pb-tabbar md:pb-16 flex flex-col gap-6 md:grid md:grid-cols-[minmax(280px,360px)_1fr] md:gap-x-10 lg:gap-x-14 md:items-start">
       {/* Your profile the way other musicians see it. Every part you can change has a pencil on it;
           Settings is the gear. From 768px the photo and basics stay pinned on the left. */}
       <div className="flex flex-col gap-5 md:sticky md:top-[96px]">

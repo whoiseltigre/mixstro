@@ -1,9 +1,8 @@
-import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { PersonPhoto } from "@/components/person-photo";
 import { TimeAgo } from "@/components/time-ago";
-import { PayTag } from "@/components/post-card";
+import { PayTag, PostCover } from "@/components/post-card";
 import { BackButton, ButtonLink } from "@/components/ui";
 import { PageGlow } from "@/components/page-glow";
 import { SafetyMenu } from "@/components/safety-menu";
@@ -77,13 +76,10 @@ function PostHeader({ post }: { post: BoardPost }) {
   const color = KIND_COLOR[post.kind] ?? COLOR.tungsten;
   return (
     <section className="rounded-sheet overflow-hidden bg-stage">
-      {post.photo && (
-        <div className="relative h-[180px] md:h-[220px]">
-          <Image src={post.photo} alt={post.alt ?? ""} fill sizes="680px" className="object-cover" />
-        </div>
-      )}
+      {/* The same Spotlight cover as its card on the Board, so the post you tapped is the post you land on. */}
+      <PostCover post={post} className="h-[180px] md:h-[220px]" />
       <div className="p-5 md:p-6 flex flex-col gap-3" style={{ background: `radial-gradient(120% 120% at 0% 0%, ${color}24, transparent 60%)` }}>
-        <span className="self-start h-6 px-2.5 rounded-full text-caption font-bold tracking-[0.08em] uppercase text-ink flex items-center" style={{ background: color }}>
+        <span className="self-start h-7 px-2.5 rounded-full text-caption font-semibold tracking-[0.06em] uppercase text-ink flex items-center" style={{ background: color }}>
           {post.kind}
         </span>
         <h1 className="headline text-title-lg md:text-display leading-[1.1]">{post.title}</h1>
@@ -92,11 +88,11 @@ function PostHeader({ post }: { post: BoardPost }) {
           {[post.meta, post.distanceMi !== undefined ? `${post.distanceMi} mi away` : null].filter(Boolean).join(" · ")}
         </p>
         {post.details && <p className="text-body leading-[1.5] whitespace-pre-line">{post.details}</p>}
-        <div className="pt-1 flex items-center justify-between gap-3 text-footnote text-smoke">
+        <div className="-mb-1.5 flex items-center justify-between gap-3 text-footnote text-smoke">
           {post.mine ? (
             <span>Your post</span>
           ) : (
-            <Link href={`/m/${post.author.username}`} className="flex items-center gap-2.5 hover:text-paper transition">
+            <Link href={`/m/${post.author.username}`} className="min-h-11 flex items-center gap-2.5 hover:text-paper transition">
               <span className="relative size-8 rounded-full overflow-hidden shrink-0">
                 <PersonPhoto person={post.author} sizes="32px" initialsSize={12} />
               </span>

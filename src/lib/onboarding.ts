@@ -151,6 +151,11 @@ function seedBandFromGenerator(local: Draft): Draft | null {
   return next;
 }
 
+/** The answers saved on this device, read at once (no database round trip). Empty on the server. */
+export function localDraft(): Draft {
+  return typeof window === "undefined" ? EMPTY_DRAFT : read();
+}
+
 /** Onboarding answers, persisted to localStorage so a reload or a quit resumes where you left off. */
 export function useDraft() {
   const [draft, setDraft] = useState<Draft>(EMPTY_DRAFT);

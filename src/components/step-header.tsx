@@ -1,10 +1,14 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import { useEffect } from "react";
 import { BackButton } from "./ui";
 
-export function StepHeader({ step, total, back, glow }: { step?: number; total?: number; back?: string; glow?: string }) {
+export function StepHeader({ step, total, back, glow, next }: { step?: number; total?: number; back?: string; glow?: string; /** The step Continue goes to: fetched ahead so the tap moves at once. */ next?: string }) {
   const router = useRouter();
+  useEffect(() => {
+    if (next) router.prefetch(next);
+  }, [next, router]);
   return (
     <div className="relative pt-safe px-5 flex items-center gap-3.5 h-[calc(max(env(safe-area-inset-top),16px)+48px)]">
       {glow && (

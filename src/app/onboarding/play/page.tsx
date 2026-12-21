@@ -45,7 +45,7 @@ export default function Play() {
 
   return (
     <main className="min-h-dvh flex flex-col isolate">
-      <StepHeader step={nav.number} total={nav.total} back={nav.back} glow={STEP_GLOW.play} />
+      <StepHeader step={nav.number} total={nav.total} back={nav.back} next={nav.next} glow={STEP_GLOW.play} />
       <StepTitle eyebrow="Your sound" color={STEP_GLOW.play} title="What do you play?" sub="Tap a family, then pick exactly what you play. Pick as many as you like." />
       <div className="px-5 pt-6 flex flex-col gap-6">
         <div className="grid grid-cols-2 gap-2.5">
@@ -64,7 +64,7 @@ export default function Play() {
                 }}
                 style={{ "--hue": f.hue, animationDelay: `${i * 25}ms` } as React.CSSProperties}
                 className={cx(
-                  "press rise-in relative min-h-[96px] p-3.5 rounded-card-lg flex flex-col items-start justify-between gap-3 text-left border-[1.5px] hover:-translate-y-0.5",
+                  "press rise-in relative min-h-[96px] p-3.5 rounded-card-lg flex flex-col items-start justify-start gap-3 text-left border-[1.5px] hover:-translate-y-0.5",
                   on
                     ? "border-[var(--hue)] bg-[color-mix(in_srgb,var(--hue)_16%,var(--color-stage))] shadow-[0_10px_30px_-12px_var(--hue)]"
                     : "border-paper/6 bg-stage hover:border-paper/20",

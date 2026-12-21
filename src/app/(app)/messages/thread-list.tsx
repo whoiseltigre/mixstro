@@ -20,7 +20,7 @@ export function ThreadList({ threads, bands = [], asks = 0, sent = [] }: { threa
   return (
     <>
     <TabHeader title="Messages" />
-    <div className="pt-5 md:pt-5 px-5 md:px-3 pb-tabbar md:pb-4 flex flex-col gap-5 md:gap-3 md:h-full md:overflow-y-auto">
+    <div className="pt-7 md:pt-5 px-5 md:px-3 pb-tabbar md:pb-4 flex flex-col gap-5 md:gap-3 md:h-full md:overflow-y-auto">
       <h1 className="hidden md:block md:px-2 headline text-title-lg">Messages</h1>
       {asks > 0 && (
         <Link href="/discover" className="press-card flex items-center gap-3.5 p-4 rounded-card-lg bg-stage border border-gel-teal/40">

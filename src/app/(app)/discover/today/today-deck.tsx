@@ -10,7 +10,7 @@ import { ArtistAvatar } from "@/components/artist-avatar";
 import { EarlyArea } from "@/components/early-area";
 import { HeroLink } from "@/components/hero";
 import { PersonPhoto } from "@/components/person-photo";
-import { Button, ButtonLink, CheckIcon, LogoMark, VerifiedMark } from "@/components/ui";
+import { BackButton, Button, ButtonLink, CheckIcon, LogoMark, VerifiedMark } from "@/components/ui";
 import { artistTint } from "@/lib/artists";
 import type { Musician } from "@/lib/mock";
 import type { Area } from "@/lib/people";
@@ -86,7 +86,11 @@ export function TodayDeck({
         />
       )}
       <main className="pt-safe md:pt-6 pb-tabbar md:pb-16 flex flex-col gap-5 md:gap-7">
-        <header className="mt-3 md:mt-0 px-5 md:px-0 flex flex-col gap-1.5">
+        <header className="mt-2 md:mt-0 px-5 md:px-0 flex flex-col gap-1.5">
+          {/* A level below Home, so it gets Back like every other deeper screen. */}
+          <span className="md:hidden mb-2.5">
+            <BackButton href="/discover" />
+          </span>
           <span className="eyebrow text-gel-peach">
             {lineup.length} {lineup.length === 1 ? "musician" : "musicians"} today
           </span>

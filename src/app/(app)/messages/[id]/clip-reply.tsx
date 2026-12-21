@@ -64,8 +64,8 @@ export function ClipBubble({ clip, body, mine, first, faded }: { clip: ChatClip;
         <div
           className={
             mine
-              ? "px-3.5 py-2.5 rounded-[20px_20px_6px_20px] bubble-own text-callout leading-[1.4] whitespace-pre-wrap break-words"
-              : "px-3.5 py-2.5 rounded-[20px_20px_20px_6px] bg-stage text-callout leading-[1.4] whitespace-pre-wrap break-words"
+              ? "px-3.5 py-2.5 rounded-[20px_20px_6px_20px] bubble-own text-callout leading-[1.4] text-pretty whitespace-pre-wrap break-words"
+              : "px-3.5 py-2.5 rounded-[20px_20px_20px_6px] bg-stage text-callout leading-[1.4] text-pretty whitespace-pre-wrap break-words"
           }
         >
           {body}

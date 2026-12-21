@@ -249,8 +249,13 @@ body {
 }
 
 :focus-visible {
-  outline: 2px solid var(--color-tungsten);
+  outline: 2px solid color-mix(in srgb, var(--color-paper) 80%, transparent);
   outline-offset: 2px;
+}
+/* Text fields mark focus with their own brighter border (or sit inside a pill, like the chat
+   composer); a second ring around them looked doubled on every tap. */
+:where(input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"]), textarea, select):focus-visible {
+  outline: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
