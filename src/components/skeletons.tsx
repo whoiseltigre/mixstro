@@ -70,20 +70,29 @@ export function HomeSkeleton() {
   );
 }
 
-/** Today: one big photo card with the name and buttons at the bottom. */
+/** Today's lineup: Back, the title and line, then the first musician cards. */
 export function TodaySkeleton() {
   return (
-    <main aria-busy="true" aria-label="Loading Today" className="relative h-dvh md:h-auto md:min-h-[calc(100dvh-88px)] overflow-hidden md:pt-6">
-      <div className="absolute md:relative inset-x-0 top-0 h-[71%] md:h-[420px] md:max-w-[560px] md:rounded-sheet bg-stage skeleton-shimmer" />
-      <div className="absolute md:relative inset-x-0 bottom-0 md:mt-6 pb-[calc(max(env(safe-area-inset-bottom),16px)+96px)] md:pb-16 px-5 md:px-0 flex flex-col gap-3 md:max-w-[560px]">
+    <main aria-busy="true" aria-label="Loading Today" className="pt-safe md:pt-6 pb-32 md:pb-16 px-5 md:px-0 flex flex-col gap-5 overflow-hidden md:max-w-[560px]">
+      <div className="mt-2 md:mt-0 flex flex-col gap-1.5">
+        <Bone className="md:hidden mb-2.5 size-10" />
         <Bone className="h-3.5 w-32" />
-        <Bone className="h-12 w-56 rounded-field" />
+        <Bone className="h-9 w-56 rounded-control" />
         <Bone className="h-4 w-4/5" />
-        <div className="flex gap-3 pt-4">
-          <Bone className="size-[54px] shrink-0" />
-          <Bone className="h-[51px] flex-1" />
-        </div>
+        <Bone className="h-4 w-2/3" />
       </div>
+      {[0, 1].map((i) => (
+        <div key={i} className="rounded-sheet overflow-hidden bg-stage">
+          <div className="h-[260px] bg-paper/5 skeleton-shimmer" />
+          <div className="p-4 flex flex-col gap-3">
+            <Bone className="h-4 w-3/4" />
+            <div className="flex gap-2.5 pt-1">
+              <Bone className="h-12 flex-1" />
+              <Bone className="h-12 w-24" />
+            </div>
+          </div>
+        </div>
+      ))}
     </main>
   );
 }
