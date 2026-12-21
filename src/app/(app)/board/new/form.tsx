@@ -8,6 +8,7 @@ import { KINDS, type BoardKind } from "@/lib/board-kinds";
 import { FAMILIES } from "@/lib/instruments";
 import { createPost } from "../actions";
 
+import { Icon, type IconName } from "@/components/icon";
 const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 const RADII = [5, 10, 15, 25];
 /** How far they can be: miles, or anywhere ("remote"). */
@@ -110,9 +111,7 @@ export function NewPostForm({ neighborhood, signedIn, myRole }: { neighborhood: 
                   style={{ borderColor: on ? c.hue : "rgb(245 241 236 / 0.1)", background: `linear-gradient(120deg, color-mix(in srgb, ${c.hue} ${on ? 26 : 14}%, var(--color-stage)), var(--color-stage) 70%)` }}
                 >
                   <span className="size-14 rounded-card flex items-center justify-center shrink-0 text-ink" style={{ background: c.hue }}>
-                    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                      {c.icon}
-                    </svg>
+                    <Icon name={c.icon} size={26} />
                   </span>
                   <span className="flex-1 flex flex-col gap-0.5">
                     <span className="text-body-lg font-semibold">{c.title}</span>
@@ -234,38 +233,23 @@ export function NewPostForm({ neighborhood, signedIn, myRole }: { neighborhood: 
   );
 }
 
-const CHOICES: Record<BoardKind, { title: string; sub: string; hue: string; icon: React.ReactNode }> = {
+const CHOICES: Record<BoardKind, { title: string; sub: string; hue: string; icon: IconName }> = {
   band_seeking: {
     title: "A band member",
     sub: "Your band has an open spot: a drummer, a singer, a sub.",
     hue: "var(--color-gel-blue)",
-    icon: (
-      <>
-        <circle cx="9" cy="8" r="3.2" />
-        <path d="M3 19c.6-3.2 3-5 6-5s5.4 1.800 6 5M17 8v6M14 11h6" />
-      </>
-    ),
+    icon: "user-plus",
   },
   session: {
     title: "Someone for a session or gig",
     sub: "A date, a studio day, a paid show. One job, then done.",
     hue: "var(--color-gel-teal)",
-    icon: (
-      <>
-        <rect x="4" y="5" width="16" height="15" rx="3" />
-        <path d="M4 10h16M9 3v4M15 3v4" />
-      </>
-    ),
+    icon: "calendar-blank",
   },
   collab: {
     title: "Someone to write with",
     sub: "Co-writes, features, remote collabs. No band needed.",
     hue: "var(--color-gel-pink)",
-    icon: (
-      <>
-        <path d="M4 20h4L19 9l-4-4L4 16z" />
-        <path d="M13.5 6.5l4 4" />
-      </>
-    ),
+    icon: "pencil-simple",
   },
 };

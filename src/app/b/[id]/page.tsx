@@ -19,6 +19,7 @@ import { SeatList } from "@/components/band-claim";
 import { UnclaimedBandView } from "./unclaimed";
 import { BandBack } from "./back";
 
+import { Icon } from "@/components/icon";
 /**
  * A band's page: its photo, bio, genres and status, everyone who confirmed they played in
  * it (each confirmation is a bandmate vouching for the others), open spots, upcoming shows,
@@ -244,9 +245,7 @@ export default async function BandPageView({ params }: Params) {
                   <li key={t.id}>
                     <a href={t.url ?? "#"} target="_blank" rel="noopener noreferrer" className="flex items-center gap-3 px-4 py-3.5 transition hover:bg-paper/4">
                       <span className="size-10 rounded-full bg-paper text-ink flex items-center justify-center shrink-0" aria-hidden="true">
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
-                          <path d="M7 4.5v15l13-7.5z" />
-                        </svg>
+                        <Icon name="play" size={14} solid />
                       </span>
                       <span className="flex-1 min-w-0 flex flex-col">
                         <span className="text-callout font-semibold truncate">{t.title || `${PROVIDER_LABEL[t.provider]} track`}</span>
@@ -378,9 +377,7 @@ function MemberGrid({ members, spots, signedIn, sample, bandId, isMember }: { me
           <li key={`spot-${s.id}`}>
             <Link href={spotHref(s, signedIn, bandId, sample)} className="group flex flex-col gap-2.5" aria-label={`Open spot: ${s.role}`}>
               <span className="relative aspect-[4/5] rounded-card-lg border-[1.5px] border-dashed border-tungsten/55 flex flex-col items-center justify-center gap-1 text-tungsten transition group-hover:bg-tungsten/6">
-                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
-                  <path d="M12 5v14M5 12h14" />
-                </svg>
+                <Icon name="plus" size={26} />
                 <span className="text-subhead font-semibold">{s.role}</span>
               </span>
               <span className="flex flex-col gap-0.5 px-0.5">

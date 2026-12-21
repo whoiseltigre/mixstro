@@ -8,6 +8,7 @@ import { aboutPrompt, type Prompt } from "@/lib/prompts";
 import { AboutQuote } from "@/components/prompt-cards";
 import { localDraft } from "@/lib/onboarding";
 
+import { Icon } from "@/components/icon";
 const MAX = 280;
 
 /** What the sheet needs to know about the person you're connecting with. */
@@ -80,7 +81,7 @@ export function ConnectSheet({ person, about, onClose, onSent }: { person: Conne
             {ready === null ? <span className="block h-6 w-44 rounded-full bg-paper/8 skeleton-shimmer" aria-label="Loading" /> : ready === false ? "Add a song first" : `Say hi to ${first}`}
           </h2>
           <button type="button" onClick={onClose} aria-label="Close" className="size-11 shrink-0 rounded-full bg-paper/8 flex items-center justify-center hover:bg-paper/14">
-            <svg width="14" height="14" viewBox="0 0 14 14" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M2 2l10 10M12 2L2 12" /></svg>
+            <Icon name="x" size={14} />
           </button>
         </div>
 

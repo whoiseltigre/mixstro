@@ -8,6 +8,7 @@ import { LINKS_MAX, LINK_LABEL, cleanLink, linkHost, linkKind } from "@/lib/prof
 export { PAID_OPEN_TO } from "@/lib/profile-links";
 import { createClient, sessionUser } from "@/lib/supabase/client";
 
+import { Icon } from "@/components/icon";
 const LOCAL = "mixstro:links";
 
 type Mine = { links: string[]; rate: string };
@@ -115,7 +116,7 @@ export function MyLinks() {
                   onClick={() => save({ links: mine.links.filter((u) => u !== url) })}
                   className="press size-11 rounded-full flex items-center justify-center text-smoke hover:text-paper"
                 >
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+                  <Icon name="x" size={14} />
                 </button>
               </li>
             );
@@ -159,7 +160,7 @@ export function MyLinks() {
       ) : (
         mine.links.length < LINKS_MAX && (
           <button type="button" onClick={() => setAdding(true)} className="press h-11 self-start px-4 rounded-full border border-paper/25 text-subhead inline-flex items-center gap-1.5">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+            <Icon name="plus" size={14} />
             Add a link
           </button>
         )

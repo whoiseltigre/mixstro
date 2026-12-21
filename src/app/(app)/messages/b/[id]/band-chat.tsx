@@ -16,6 +16,7 @@ import { markBandRead, sendBandMessage, sendBandVoice } from "../../../bands/act
 import { ChatSafetyButton, useReportHold } from "./report";
 import { VoiceBubble, clock, uploadVoice, useVoiceRecorder, type Recording } from "../../[id]/voice";
 
+import { Icon } from "@/components/icon";
 /** The band chat: members talk, and the band's updates (new show, someone asked about the open spot) land here too. */
 export function BandChatView({ chat }: { chat: BandChat }) {
   const router = useRouter();
@@ -155,9 +156,7 @@ export function BandChatView({ chat }: { chat: BandChat }) {
         {voice.recording ? (
           <>
             <button type="button" onClick={voice.cancel} aria-label="Cancel voice note" className="size-11 -ml-[9px] rounded-full bg-riser flex items-center justify-center shrink-0">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" aria-hidden="true">
-                <path d="M6 6l12 12M18 6L6 18" />
-              </svg>
+              <Icon name="x" size={14} />
             </button>
             <span className="flex-1 flex items-center gap-2.5" aria-live="polite">
               <span className="size-2.5 rounded-full bg-danger animate-pulse" aria-hidden="true" />
@@ -196,10 +195,7 @@ export function BandChatView({ chat }: { chat: BandChat }) {
                 aria-label="Record a voice note"
                 className="hit-slop relative size-10 rounded-full bg-paper text-ink flex items-center justify-center"
               >
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
-                  <rect x="9" y="3" width="6" height="11" rx="3" />
-                  <path d="M5 11a7 7 0 0014 0M12 18v3" />
-                </svg>
+                <Icon name="microphone" size={18} />
               </button>
             )}
           </>
@@ -211,9 +207,7 @@ export function BandChatView({ chat }: { chat: BandChat }) {
 
 function Arrow() {
   return (
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M12 19V5M5 12l7-7 7 7" />
-    </svg>
+    <Icon name="arrow-up" size={18} />
   );
 }
 

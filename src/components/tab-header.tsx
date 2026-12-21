@@ -5,6 +5,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { useDraft } from "@/lib/onboarding";
 import { cx } from "./ui";
 
+import { Icon } from "@/components/icon";
 /**
  * The top of every tab on phones, laid out like Apple Music: the tab's name as a large title with
  * your photo (or the tab's own buttons) on the right. Once the title scrolls away a frosted bar
@@ -87,10 +88,7 @@ export function ProfileButton({ tabIndex }: { tabIndex?: number }) {
       ) : draft.firstName ? (
         draft.firstName[0].toUpperCase()
       ) : (
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
-          <circle cx="12" cy="9.5" r="3.5" />
-          <path d="M5.5 19c1.3-2.8 3.7-4.2 6.5-4.2s5.2 1.4 6.5 4.2" />
-        </svg>
+        <Icon name="user" size={20} />
       )}
     </Link>
   );
@@ -112,9 +110,7 @@ export function HeaderButton({ label, href, onClick, children }: { label: string
 }
 
 export const PlusIcon = () => (
-  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" aria-hidden="true">
-    <path d="M12 5v14M5 12h14" />
-  </svg>
+  <Icon name="plus" size={20} />
 );
 
 /** Shown only inside the iPhone/Android app (the browser's own tab bar already has a +). */

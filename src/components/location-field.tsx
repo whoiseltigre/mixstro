@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { Field } from "@/components/ui";
 import { STEP_GLOW, type Draft } from "@/lib/onboarding";
 
+import { Icon } from "@/components/icon";
 const GLOW = STEP_GLOW.where;
 
 type Place = { label: string; detail: string; lat: number; lng: number };
@@ -85,7 +86,7 @@ export function LocationField({ draft, update }: { draft: Draft; update: (patch:
           {places.map((p) => (
             <li key={p.label}>
               <button type="button" onClick={() => pick(p)} className="w-full min-h-11 flex items-center gap-3 px-2.5 py-2 rounded-xl hover:bg-paper/5 text-left">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="shrink-0 text-smoke" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z" /><circle cx="12" cy="9.5" r="2.5" /></svg>
+                <Icon name="map-pin" size={16} className="shrink-0 text-smoke" />
                 <span className="flex-1 min-w-0 flex flex-col">
                   <span className="text-callout truncate">{p.label}</span>
                   {p.detail && <span className="text-caption text-smoke truncate">{p.detail}</span>}
@@ -102,7 +103,7 @@ export function LocationField({ draft, update }: { draft: Draft; update: (patch:
         className="press self-start h-11 px-4 rounded-full font-semibold text-subhead border-[1.5px] inline-flex items-center gap-2 disabled:opacity-60"
         style={{ borderColor: GLOW, background: `color-mix(in srgb, ${GLOW} 18%, var(--color-stage))` }}
       >
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z" /><circle cx="12" cy="9.5" r="2.5" /></svg>
+        <Icon name="map-pin" size={14} />
         {locating ? "Finding you…" : "Use my location"}
       </button>
     </div>

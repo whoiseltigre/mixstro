@@ -8,6 +8,7 @@ import { SharePage } from "@/components/share-page";
 import { nounFor } from "@/lib/instruments";
 import type { Area } from "@/lib/people";
 
+import { Icon } from "@/components/icon";
 const and = (xs: string[]) => (xs.length < 2 ? xs.join("") : `${xs.slice(0, -1).join(", ")} or ${xs.at(-1)}`);
 
 /**
@@ -64,10 +65,7 @@ export function EarlyArea({ area, username, firstName }: { area: Area; username?
           className="flex items-center gap-3 p-3 rounded-tile bg-ink/40 border border-paper/8 transition hover:border-paper/25"
         >
           <span className="size-10 rounded-control bg-gel-peach/15 text-gel-peach flex items-center justify-center shrink-0" aria-hidden="true">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M6 9a6 6 0 1 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9Z" />
-              <path d="M10 20a2.2 2.2 0 0 0 4 0" />
-            </svg>
+            <Icon name="bell" size={20} />
           </span>
           <span className="flex-1 min-w-0 flex flex-col">
             <span className="text-subhead font-semibold leading-tight text-pretty">

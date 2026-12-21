@@ -9,14 +9,11 @@ import { PROVIDER_LABEL, parseClip } from "@/lib/clips";
 import { boundClipAt, clipTime, parseClipTime } from "@/lib/clip-reply";
 import type { ChatClip, ClipOption } from "@/lib/people";
 
+import { Icon } from "@/components/icon";
 export type Attachment = { id: number; at: number | null };
 
 const NOTE = (
-  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-    <path d="M9 18V5l11-2v13" />
-    <circle cx="6" cy="18" r="3" />
-    <circle cx="17" cy="16" r="3" />
-  </svg>
+  <Icon name="music-notes" size={16} />
 );
 
 /**
@@ -43,9 +40,7 @@ export function ClipBubble({ clip, body, mine, first, faded }: { clip: ChatClip;
           <span className="relative size-14 rounded-xl overflow-hidden shrink-0 bg-stage flex items-center justify-center">
             {parsed?.thumb ? <FadeImg src={parsed.thumb} alt="" className="absolute inset-0 size-full object-cover" /> : <span className="text-gel-teal">{NOTE}</span>}
             <span className="relative glass size-8 rounded-full flex items-center justify-center">
-              <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                <path d="M7 4l13 8-13 8z" />
-              </svg>
+              <Icon name="play" size={11} solid />
             </span>
           </span>
           <span className="min-w-0 flex flex-col gap-0.5">
@@ -83,9 +78,7 @@ export function AttachmentChip({ option, at, first, onRemove }: { option: ClipOp
       <span className="font-semibold">{option.mine ? "Your clip" : `${first}'s clip`}</span>
       {at != null && <span className="text-smoke tabular-nums">at {clipTime(at)}</span>}
       <button type="button" onClick={onRemove} aria-label="Remove clip" className="hit-slop relative size-7 rounded-full bg-paper/12 flex items-center justify-center">
-        <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" aria-hidden="true">
-          <path d="M6 6l12 12M18 6L6 18" />
-        </svg>
+        <Icon name="x" size={10} />
       </button>
     </div>
   );

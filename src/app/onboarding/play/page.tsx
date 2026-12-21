@@ -11,6 +11,7 @@ import { STEP_GLOW, stepNav, toggle, useDraft, type Draft } from "@/lib/onboardi
 import { haptic } from "@/lib/haptics";
 
 
+import { Icon } from "@/components/icon";
 /** A tiny tap you can feel on phones that support it. */
 const tick = () => {
   try {
@@ -293,8 +294,6 @@ function FamilySheet({
 
 function StarIcon() {
   return (
-    <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-      <path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z" />
-    </svg>
+    <Icon name="star" size={13} solid />
   );
 }

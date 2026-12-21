@@ -12,6 +12,7 @@ import { FadeImg } from "@/components/fade-image";
 import { familyOf, nounFor } from "@/lib/instruments";
 import { nameWash } from "@/lib/projects";
 
+import { Icon } from "@/components/icon";
 const WITHIN = [5, 10, 25, 50];
 /** Close enough to rehearse with: listed before people farther away. */
 const NEAR_MI = 60;
@@ -128,7 +129,7 @@ export function SearchList({ people, bands = [], plays = [], initialTab = "peopl
           aria-controls="filters"
           className={`h-11 shrink-0 rounded-full border px-4 text-subhead font-semibold flex items-center gap-2 transition ${active ? "bg-paper text-ink border-paper" : "bg-stage border-paper/12 hover:border-paper/40"}`}
         >
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4" /></svg>
+          <Icon name="funnel-simple" size={16} />
           Filters{active ? ` · ${active}` : ""}
         </button>}
       </div>

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { ComponentProps, ReactNode } from "react";
 
+import { Icon } from "@/components/icon";
 export function cx(...parts: (string | false | null | undefined)[]) {
   return parts.filter(Boolean).join(" ");
 }
@@ -203,14 +204,9 @@ export function PlayButton({
 /** The play/pause mark on its own, for places where the whole row is the button. */
 export function PlayGlyph({ playing, size = 14 }: { playing?: boolean; size?: number }) {
   return playing ? (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-      <rect x="5" y="4" width="5" height="16" rx="1.5" />
-      <rect x="14" y="4" width="5" height="16" rx="1.5" />
-    </svg>
+    <Icon name="pause" size={size} solid />
   ) : (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style={{ marginLeft: size * 0.08 }}>
-      <path d="M7 4.5v15a1 1 0 0 0 1.5.86l12.5-7.5a1 1 0 0 0 0-1.72L8.5 3.64A1 1 0 0 0 7 4.5z" />
-    </svg>
+    <Icon name="play" size={size} solid />
   );
 }
 
@@ -232,19 +228,13 @@ export function TextArea({ label, hint, id, className, ...props }: ComponentProp
 /** The gear that opens Settings; lives top right on your own profile. */
 export function GearIcon({ size = 20 }: { size?: number }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <circle cx="12" cy="12" r="3.2" />
-      <path d="M19.4 14.6a1.6 1.6 0 0 0 .32 1.76l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.6 1.6 0 0 0-1.76-.32 1.6 1.6 0 0 0-.97 1.46V20.5a2 2 0 1 1-4 0v-.09a1.6 1.6 0 0 0-1.05-1.46 1.6 1.6 0 0 0-1.76.32l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.6 1.6 0 0 0 .32-1.76 1.6 1.6 0 0 0-1.46-.97H3.5a2 2 0 1 1 0-4h.09a1.6 1.6 0 0 0 1.46-1.05 1.6 1.6 0 0 0-.32-1.76l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.6 1.6 0 0 0 1.76.32h.08a1.6 1.6 0 0 0 .97-1.46V3.5a2 2 0 1 1 4 0v.09a1.6 1.6 0 0 0 .97 1.46 1.6 1.6 0 0 0 1.76-.32l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.6 1.6 0 0 0-.32 1.76v.08a1.6 1.6 0 0 0 1.46.97h.09a2 2 0 1 1 0 4h-.09a1.6 1.6 0 0 0-1.46.97z" />
-    </svg>
+    <Icon name="gear-six" size={size} />
   );
 }
 
 export function PencilIcon({ size = 16 }: { size?: number }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M4 20h4L19 9l-4-4L4 16v4z" />
-      <path d="M13.5 6.5l4 4" />
-    </svg>
+    <Icon name="pencil-simple" size={size} />
   );
 }
 
@@ -339,25 +329,19 @@ export function BackButton({ href, onClick }: { href?: string; onClick?: () => v
 
 export function ChevronLeft({ size = 20 }: { size?: number }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M15 5l-7 7 7 7" />
-    </svg>
+    <Icon name="caret-left" size={size} />
   );
 }
 
 export function ChevronRight({ size = 18 }: { size?: number }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M9 5l7 7-7 7" />
-    </svg>
+    <Icon name="caret-right" size={size} />
   );
 }
 
 export function CheckIcon({ size = 16 }: { size?: number }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M5 12l5 5 9-10" />
-    </svg>
+    <Icon name="check" size={size} />
   );
 }
 
@@ -384,13 +368,7 @@ export function GoogleIcon({ size = 18 }: { size?: number }) {
 /** The verified check (#10). Shown next to a name once the profile is tied to a Google account. */
 export function VerifiedMark({ size = 18, className }: { size?: number; className?: string }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 24 24" role="img" aria-label="Verified" className={cx("shrink-0", className)}>
-      <path
-        fill="currentColor"
-        d="M12 1.5l2.4 1.9 3-.3 1 2.9 2.7 1.5-.6 3 1.5 2.6-2.2 2.1-.2 3-3 .6L15 21.6l-3-1-3 1-1.6-2.8-3-.6-.2-3-2.2-2.1 1.5-2.6-.6-3L5.6 6l1-2.9 3 .3z"
-      />
-      <path d="M8 12.3l2.6 2.6L16.2 9.3" fill="none" stroke="var(--color-ink)" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
+    <Icon name="seal-check" size={size} solid className={cx("shrink-0", className)} label="Verified" />
   );
 }
 

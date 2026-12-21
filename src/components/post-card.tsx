@@ -5,6 +5,7 @@ import type { BoardPost } from "@/lib/board";
 import { familyOf } from "@/lib/instruments";
 import { COLOR, POST_KIND_GEL } from "@/lib/tokens";
 
+import { Icon } from "@/components/icon";
 const KIND_COLOR = POST_KIND_GEL;
 
 /** Who the post is looking for, as an instrument family ("Drums"), from its role or its title. */
@@ -88,9 +89,7 @@ export function PostCard({ post: p }: { post: BoardPost }) {
 export function PayTag({ label, className = "" }: { label: string; className?: string }) {
   return (
     <span className={`self-start inline-flex items-center gap-1.5 h-6 px-2.5 rounded-full bg-gel-teal/15 text-gel-teal text-footnote font-semibold max-w-full ${className}`}>
-      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="shrink-0">
-        <path d="M12 3v18M16.5 7.5C16.5 5.6 14.5 5 12 5s-4.5 1-4.5 3 2 2.6 4.5 3 4.5 1 4.5 3-2 3-4.5 3-4.5-.6-4.5-2.5" />
-      </svg>
+      <Icon name="currency-dollar" size={12} className="shrink-0" />
       <span className="truncate">{label}</span>
     </span>
   );

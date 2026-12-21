@@ -10,6 +10,7 @@ import { useUnread } from "@/lib/use-unread";
 import { Wordmark, cx } from "./ui";
 import { AREA_GEL, COLOR } from "@/lib/tokens";
 
+import { Icon } from "@/components/icon";
 // Each tab's stage-spill color, the same gels the phone screens use.
 const GLOW = AREA_GEL;
 
@@ -65,14 +66,11 @@ export function TopBar() {
               aria-haspopup="dialog"
               className="h-11 px-4 rounded-full bg-tungsten text-ink text-callout font-semibold flex items-center gap-1.5 hover:brightness-105 transition"
             >
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+              <Icon name="plus" size={16} />
               Create
             </button>
             <Link href="/search" aria-label="Search" className="glass size-11 rounded-full flex items-center justify-center hover:bg-paper/10 transition">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
-                <circle cx="11" cy="11" r="6.5" />
-                <path d="M16 16l4.5 4.5" />
-              </svg>
+              <Icon name="magnifying-glass" size={20} />
             </Link>
             <Link href="/settings" aria-label="Settings" className="size-11 rounded-full overflow-hidden bg-riser border border-paper/12 flex items-center justify-center text-callout font-semibold">
               {draft.avatarUrl ? (
