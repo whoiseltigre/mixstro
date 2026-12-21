@@ -5,6 +5,7 @@ import { logEvent } from "@/app/(app)/pmf-actions";
 import { BRAND_PATHS } from "./brand-icons";
 import { Sheet, SheetCloser } from "./sheet";
 
+import { Icon } from "@/components/icon";
 type Props = {
   username: string;
   firstName: string;
@@ -125,7 +126,7 @@ export function SharePage({ username, firstName, mine, url, className = "", labe
                 {mine ? "Share your music page" : `Share ${firstName}'s page`}
               </h2>
               <button type="button" onClick={close} aria-label="Close" className="hit-slop relative size-9 rounded-full bg-paper/8 flex items-center justify-center hover:bg-paper/14">
-                <svg width="14" height="14" viewBox="0 0 14 14" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M2 2l10 10M12 2L2 12" /></svg>
+                <Icon name="x" size={14} />
               </button>
             </div>
 
@@ -164,7 +165,7 @@ export function SharePage({ username, firstName, mine, url, className = "", labe
               <li>
                 <button type="button" onClick={copy} className="w-full flex flex-col items-center gap-1.5 group">
                   <span className="size-12 rounded-full bg-paper/8 flex items-center justify-center transition group-hover:bg-paper/16">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7" /><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7" /></svg>
+                    <Icon name="link" size={20} />
                   </span>
                   <span className="text-caption text-smoke" aria-live="polite">{copied ? "Copied" : "Copy link"}</span>
                 </button>
@@ -206,9 +207,6 @@ function Mark({ id, size }: { id: keyof typeof BRAND_PATHS; size: number }) {
 
 function ShareIcon() {
   return (
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M12 3v12M7 8l5-5 5 5" />
-      <path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6" />
-    </svg>
+    <Icon name="export" size={18} />
   );
 }

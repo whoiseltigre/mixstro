@@ -5,6 +5,7 @@ import { PROVIDER_LABEL, type ParsedClip } from "@/lib/clips";
 import { FadeImg } from "@/components/fade-image";
 import { useDetails } from "@/components/player";
 
+import { Icon } from "@/components/icon";
 const SIZE = { wide: "w-[260px] aspect-video", tall: "w-[150px] aspect-[9/16]", square: "w-[200px] aspect-square" };
 const AUTOPLAY = new Set(["youtube", "tiktok"]);
 /** Links that come with no picture of their own: we look up the cover art and the song's name. */
@@ -47,7 +48,7 @@ export function ClipCard({ clip, onRemove }: { clip: ParsedClip; onRemove?: () =
           )}
           {details?.title && <span aria-hidden="true" className="absolute inset-0 bg-[linear-gradient(180deg,transparent_45%,rgb(15_13_11/0.85)_100%)]" />}
           <span className="relative glass size-12 rounded-full flex items-center justify-center">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4l13 8-13 8z" /></svg>
+            <Icon name="play" size={16} solid />
           </span>
           {details?.title ? (
             <span className="absolute inset-x-3 bottom-2.5 flex flex-col text-left">
@@ -65,7 +66,7 @@ export function ClipCard({ clip, onRemove }: { clip: ParsedClip; onRemove?: () =
       )}
       {onRemove && (
         <button type="button" onClick={onRemove} aria-label="Remove clip" className="hit-slop absolute right-2 top-2 glass size-7 rounded-full flex items-center justify-center">
-          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+          <Icon name="x" size={12} />
         </button>
       )}
     </div>

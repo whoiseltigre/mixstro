@@ -6,6 +6,7 @@ import { REPORT_REASONS, type ReportReason, blockUser, reportUser } from "@/lib/
 import { Sheet, SheetCloser } from "./sheet";
 import { Button } from "./ui";
 
+import { Icon } from "@/components/icon";
 type View = "closed" | "menu" | "block" | "report" | "reported";
 
 /**
@@ -26,9 +27,7 @@ export function SafetyMenu(props: SafetyProps) {
   return (
     <>
       <button type="button" aria-label={props.about ? `More options for ${props.about.label}` : `More options for ${first}`} onClick={() => setOpen(true)} className="hit-slop relative glass size-10 rounded-full flex items-center justify-center shrink-0">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-          <circle cx="5" cy="12" r="1.8" /><circle cx="12" cy="12" r="1.8" /><circle cx="19" cy="12" r="1.8" />
-        </svg>
+        <Icon name="dots-three" size={20} />
       </button>
       {open && <SafetySheet {...props} onClose={() => setOpen(false)} />}
     </>

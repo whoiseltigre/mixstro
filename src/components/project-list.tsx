@@ -10,6 +10,7 @@ import { parseClip } from "@/lib/clips";
 import { FadeImg } from "@/components/fade-image";
 import { PlayGlyph } from "@/components/ui";
 
+import { Icon } from "@/components/icon";
 const playRequest = (track: Track, project: Project): PlayRequest => ({
   id: track.id,
   url: track.url!,
@@ -52,9 +53,7 @@ export function ProjectList({
 
   const playingId = player?.now && (player.playing || player.now.mode !== "audio") ? player.now.id : undefined;
   const plus = (
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
-      <path d="M12 5v14M5 12h14" />
-    </svg>
+    <Icon name="plus" size={18} />
   );
 
   return (
@@ -115,7 +114,7 @@ function RecordShelf({ projects, playingId, onPlay, addHref }: { projects: Proje
           <li className="snap-start shrink-0 w-[164px] md:w-[188px]">
             <Link href={addHref} className="press-card flex flex-col gap-2.5">
               <span className="w-full aspect-square rounded-card border border-dashed border-paper/25 flex items-center justify-center text-smoke">
-                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+                <Icon name="plus" size={26} />
               </span>
               <span className="text-callout font-semibold">Add a project</span>
             </Link>
@@ -187,9 +186,7 @@ function ProjectRow({ project: p, first, onEdit }: { project: Project; first: bo
         {p.bandmates && p.bandmates.length > 0 && <PlayedWith mates={p.bandmates} linked={false} />}
       </div>
       <button type="button" onClick={onEdit} aria-label={`Edit ${p.name}`} className="glass size-11 rounded-full flex items-center justify-center shrink-0">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-          <path d="M4 20h4L19 9l-4-4L4 16z" />
-        </svg>
+        <Icon name="pencil-simple" size={16} />
       </button>
     </div>
   );
@@ -247,7 +244,7 @@ function TrackRow({ n, track, on, onPlay }: { n: number; track: Track; on: boole
       <a href={track.url} target="_blank" rel="noopener noreferrer" className={cls}>
         {text}
         <span className="size-8 rounded-full bg-paper/12 flex items-center justify-center shrink-0">
-          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8" /></svg>
+          <Icon name="arrow-up-right" size={11} />
         </span>
       </a>
     );
@@ -294,9 +291,9 @@ function SignatureTrack({ track, project }: { track: Track; project: Project }) 
           className="press size-12 rounded-full bg-paper text-ink flex items-center justify-center shrink-0"
         >
           {playing ? (
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 5h4v14H6zM14 5h4v14h-4z" /></svg>
+            <Icon name="pause" size={16} solid />
           ) : (
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" className="ml-0.5"><path d="M7 4l13 8-13 8z" /></svg>
+            <Icon name="play" size={16} solid className="ml-0.5" />
           )}
         </button>
       </div>

@@ -16,6 +16,7 @@ import type { FoundProfile, FoundSong } from "@/lib/profile-finder";
 import { TRACKS_MAX, thisYear, type Track } from "@/lib/projects";
 import { useMyProjects } from "@/lib/projects-store";
 
+import { Icon } from "@/components/icon";
 /**
  * "Build my profile": paste one link (or type your name) and the whole
  * profile comes back filled in: photo, songs, bands with years, influences and a highlight. One
@@ -415,9 +416,7 @@ export default function BuildProfile() {
                   <span className="text-footnote text-smoke truncate">{s.detail}</span>
                 </span>
                 <span aria-hidden="true" className="size-6 rounded-full bg-paper text-ink flex items-center justify-center shrink-0">
-                  <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                    <path d="M2 6.5l2.5 2.5L10 3" />
-                  </svg>
+                  <Icon name="check" size={12} />
                 </span>
               </div>
             ))}
@@ -468,9 +467,7 @@ function SongPick({ song, on, onToggle }: { song: FoundSong; on: boolean; onTogg
         <Cover src={song.thumb} size={112} className={cx("transition", !on && "opacity-40")} />
         <span aria-hidden="true" className={cx("absolute top-1.5 right-1.5 size-6 rounded-full flex items-center justify-center", on ? "bg-paper text-ink" : "glass")}>
           {on && (
-            <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M2 6.5l2.5 2.5L10 3" />
-            </svg>
+            <Icon name="check" size={12} />
           )}
         </span>
       </span>
@@ -490,9 +487,7 @@ function PickRow({ on, onToggle, art, title, sub }: { on: boolean; onToggle: () 
       </span>
       <span aria-hidden="true" className={cx("size-6 rounded-full flex items-center justify-center shrink-0 transition", on ? "bg-paper text-ink" : "border-[1.5px] border-paper/30")}>
         {on && (
-          <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M2 6.5l2.5 2.5L10 3" />
-          </svg>
+          <Icon name="check" size={12} />
         )}
       </span>
     </button>

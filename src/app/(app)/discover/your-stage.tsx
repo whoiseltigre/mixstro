@@ -9,6 +9,7 @@ import type { Stage } from "@/lib/people";
 import { useDraft } from "@/lib/onboarding";
 import { profileComplete } from "@/lib/rating";
 
+import { Icon, type IconName } from "@/components/icon";
 /** The top of Home: the "Home" title and your photo, like Apple Music (components/tab-header.tsx). */
 export function HomeHeader() {
   return (
@@ -43,7 +44,7 @@ function HomeGreeting() {
 
 const HIDE_KEY = "mx_stage_hidden";
 
-type Step = { id: string; done: boolean; title: string; sub: string; hue: string; href?: string; icon: React.ReactNode };
+type Step = { id: string; done: boolean; title: string; sub: string; hue: string; href?: string; icon: IconName };
 
 /**
  * What makes your page worth sharing, as one slim row on Home: a progress ring, the next step,
@@ -81,13 +82,7 @@ export function YourStage({ stage }: { stage: Stage }) {
       title: "Add a song",
       sub: "Musicians hear you before they reply. Paste a link or record a short clip.",
       hue: "#FFB245",
-      icon: (
-        <>
-          <path d="M9 18V5l11-2v13" />
-          <circle cx="6" cy="18" r="3" />
-          <circle cx="17" cy="16" r="3" />
-        </>
-      ),
+      icon: "music-notes",
     },
     {
       id: "project",
@@ -96,12 +91,7 @@ export function YourStage({ stage }: { stage: Stage }) {
       title: "Add a band or past project",
       sub: "Your musical journey, old songs included. Tag bandmates to confirm.",
       hue: "#B5C5FF",
-      icon: (
-        <>
-          <rect x="3" y="6" width="18" height="14" rx="3" />
-          <path d="M8 6V4h8v2" />
-        </>
-      ),
+      icon: "vinyl-record",
     },
     {
       id: "photo",
@@ -110,13 +100,7 @@ export function YourStage({ stage }: { stage: Stage }) {
       title: "Add a photo",
       sub: "A real photo, ideally with your instrument.",
       hue: "#FFACBA",
-      icon: (
-        <>
-          <rect x="3" y="6" width="18" height="14" rx="3" />
-          <circle cx="12" cy="13" r="3.5" />
-          <path d="M9 6l1.5-2h3L15 6" />
-        </>
-      ),
+      icon: "camera",
     },
     {
       id: "share",
@@ -124,12 +108,7 @@ export function YourStage({ stage }: { stage: Stage }) {
       title: "Share your page",
       sub: "A story card for Instagram, a link for your band chat.",
       hue: "#67E2DA",
-      icon: (
-        <>
-          <path d="M12 3v12M7 8l5-5 5 5" />
-          <path d="M5 13v6a2 2 0 002 2h10a2 2 0 002-2v-6" />
-        </>
-      ),
+      icon: "export",
     },
   ];
   const done = steps.filter((s) => s.done).length + 1; // + the signup itself
@@ -195,9 +174,7 @@ export function YourStage({ stage }: { stage: Stage }) {
             <li className="border-b border-paper/8">
               <Link href="/me/build" className="w-full flex items-center gap-3 px-3 py-3 transition hover:bg-paper/5">
                 <span className="size-10 rounded-field bg-gel-pink/15 text-gel-pink flex items-center justify-center shrink-0">
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                    <path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1" />
-                  </svg>
+                  <Icon name="sparkle" size={20} />
                 </span>
                 <span className="flex-1 flex flex-col gap-0.5 text-left min-w-0">
                   <span className="text-callout font-semibold">Do it all in one step</span>
@@ -211,9 +188,7 @@ export function YourStage({ stage }: { stage: Stage }) {
             const inner = (
               <>
                 <span className="size-10 rounded-field flex items-center justify-center shrink-0" style={{ background: `color-mix(in srgb, ${s.hue} 16%, transparent)`, color: s.hue }}>
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                    {s.icon}
-                  </svg>
+                  <Icon name={s.icon} size={20} />
                 </span>
                 <span className="flex-1 flex flex-col gap-0.5 text-left min-w-0">
                   <span className="text-callout font-semibold">{s.title}</span>

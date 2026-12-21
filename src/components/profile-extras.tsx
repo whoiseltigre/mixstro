@@ -4,6 +4,7 @@ import { openToLabels } from "@/lib/open-to";
 import { LINK_LABEL, PAID_OPEN_TO, linkHost, linkKind, type LinkKind } from "@/lib/profile-links";
 import { BRAND_PATHS } from "./brand-icons";
 
+import { Icon, type IconName } from "@/components/icon";
 /** "Open to: Joining a band · Session work", as soft colored chips under the name. */
 export function OpenToChips({ ids, rate, className = "" }: { ids: string[]; rate?: string; className?: string }) {
   const items = openToLabels(ids);
@@ -53,10 +54,7 @@ export function ProfileLinks({ links, className = "" }: { links: string[]; class
 export function LinkMark({ kind, size = 18 }: { kind: LinkKind; size?: number }) {
   if (kind === "website")
     return (
-      <svg width={size - 2} height={size - 2} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" aria-hidden="true">
-        <circle cx="12" cy="12" r="9" />
-        <path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z" />
-      </svg>
+      <Icon name="globe" size={size - 2} />
     );
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
@@ -88,9 +86,7 @@ export function HighlightList({ items, title = "Highlights" }: { items: Highligh
                 <span className="text-footnote text-smoke">{[kind.label, h.detail, h.year].filter(Boolean).join(" · ")}</span>
               </span>
               {h.url && (
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-smoke shrink-0" aria-hidden="true">
-                  <path d="M7 17 17 7M8 7h9v9" />
-                </svg>
+                <Icon name="arrow-up-right" size={16} className="text-smoke shrink-0" />
               )}
             </>
           );
@@ -112,41 +108,7 @@ export function HighlightList({ items, title = "Highlights" }: { items: Highligh
 }
 
 export function KindIcon({ kind }: { kind: Highlight["kind"] }) {
-  const p = { width: 18, height: 18, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 2, strokeLinecap: "round" as const, strokeLinejoin: "round" as const };
-  switch (kind) {
-    case "release":
-      return (
-        <svg {...p}>
-          <circle cx="12" cy="12" r="9" />
-          <circle cx="12" cy="12" r="2.5" />
-        </svg>
-      );
-    case "show":
-      return (
-        <svg {...p}>
-          <path d="M4 20h16M6 20V9l6-5 6 5v11" />
-          <path d="M10 20v-5h4v5" />
-        </svg>
-      );
-    case "press":
-      return (
-        <svg {...p}>
-          <path d="M5 4h11v16H5zM16 8h3v10a2 2 0 0 1-2 2" />
-          <path d="M8 8h5M8 12h5M8 16h3" />
-        </svg>
-      );
-    case "award":
-      return (
-        <svg {...p}>
-          <circle cx="12" cy="9" r="5" />
-          <path d="m9 13-1.5 8L12 19l4.5 2L15 13" />
-        </svg>
-      );
-    default:
-      return (
-        <svg {...p}>
-          <path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.6 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z" />
-        </svg>
-      );
-  }
+  const names: Record<string, IconName> = { release: "vinyl-record", show: "ticket", press: "newspaper", award: "medal" };
+  return <Icon name={names[kind] ?? "star"} size={18} />;
 }
+

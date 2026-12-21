@@ -7,6 +7,7 @@ import { useState } from "react";
 import { REASONS, STEP_GLOW, saveProfile, useDraft } from "@/lib/onboarding";
 import { haptic } from "@/lib/haptics";
 
+import { Icon, type IconName } from "@/components/icon";
 /** "What are you here for?", from "Finish your profile" (no longer a signup step). */
 
 export default function Why() {
@@ -93,33 +94,7 @@ export default function Why() {
 }
 
 function ReasonIcon({ id }: { id: string }) {
-  const paths: Record<string, React.ReactNode> = {
-    // A spotlight on you.
-    showcase: (
-      <>
-        <path d="M12 3l2.4 4.9 5.4.8-3.9 3.8.9 5.4L12 15.4l-4.8 2.5.9-5.4-3.9-3.8 5.4-.8z" />
-        <path d="M5 21h14" />
-      </>
-    ),
-    // People to play with.
-    bandmates: (
-      <>
-        <circle cx="8.5" cy="8" r="3" />
-        <circle cx="16.5" cy="9" r="2.5" />
-        <path d="M3 19c.5-3.3 2.7-5 5.5-5s5 1.7 5.5 5M14.5 14.2c.6-.2 1.3-.2 2-.2 2.4 0 4.1 1.5 4.5 4" />
-      </>
-    ),
-    // A ticket for the next show.
-    network: (
-      <>
-        <path d="M4 7h16v3.2a2 2 0 0 0 0 3.6V17H4v-3.2a2 2 0 0 0 0-3.6z" />
-        <path d="M14 7v10" strokeDasharray="1.6 2" />
-      </>
-    ),
-  };
-  return (
-    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      {paths[id]}
-    </svg>
-  );
+  // A spotlight on you, people to play with, a ticket for the next show.
+  const names: Record<string, IconName> = { showcase: "star", bandmates: "users", network: "ticket" };
+  return <Icon name={names[id] ?? "star"} size={24} />;
 }

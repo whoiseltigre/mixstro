@@ -7,6 +7,7 @@ import { type PushState, currentPushState, enablePush } from "@/lib/push-client"
 import { Sheet, SheetCloser } from "./sheet";
 import { Button } from "./ui";
 
+import { Icon } from "@/components/icon";
 const ASKED = "mixstro:push-asked";
 const SYNCED = "mixstro:push-synced";
 export const CONNECTED_EVENT = "mixstro:connected";
@@ -137,18 +138,12 @@ export function PushPrompt() {
 
 function BellIcon() {
   return (
-    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M6 9a6 6 0 1 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9" />
-      <path d="M10 20a2.2 2.2 0 0 0 4 0" />
-    </svg>
+    <Icon name="bell" size={24} />
   );
 }
 
 export function ShareIcon() {
   return (
-    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="inline -mt-1 text-paper" aria-label="Share icon">
-      <path d="M12 3v12M7 8l5-5 5 5" />
-      <path d="M5 12v8h14v-8" />
-    </svg>
+    <Icon name="export" size={14} className="inline -mt-1 text-paper" />
   );
 }

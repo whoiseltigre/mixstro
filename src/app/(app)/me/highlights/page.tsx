@@ -7,6 +7,7 @@ import { BackButton, Button, Field, cx } from "@/components/ui";
 import { useMyExtras, type HighlightInput } from "@/lib/extras-store";
 import { HIGHLIGHTS_MAX, HIGHLIGHT_KINDS, type Highlight, type HighlightKind } from "@/lib/highlights";
 
+import { Icon } from "@/components/icon";
 const thisYear = new Date().getFullYear();
 const blank = (): HighlightInput & { id?: string } => ({ kind: "release", title: "", detail: "", year: thisYear, url: "" });
 
@@ -136,9 +137,7 @@ function Row({ h, onEdit, onRemove }: { h: Highlight; onEdit: () => void; onRemo
         Edit
       </button>
       <button type="button" onClick={onRemove} aria-label={`Remove ${h.title}`} className="hit-slop relative size-9 rounded-full flex items-center justify-center text-smoke hover:text-paper hover:bg-paper/8">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
-          <path d="M6 6l12 12M18 6 6 18" />
-        </svg>
+        <Icon name="x" size={16} />
       </button>
     </li>
   );

@@ -7,11 +7,9 @@ import { CHECKIN_AFTER_MS, type Jam } from "@/lib/jams";
 import { askForRatingAfter } from "@/lib/rating";
 import { answerJam, checkInJam, proposeJam } from "../../actions";
 
+import { Icon } from "@/components/icon";
 const CAL = (
-  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FFB245" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
-    <rect x="3" y="5" width="18" height="16" rx="3" />
-    <path d="M3 10h18M8 3v4M16 3v4" />
-  </svg>
+  <Icon name="calendar-blank" size={18} />
 );
 
 /** "Thu, Nov 6 · 7:00 PM" in the viewer's own timezone. */

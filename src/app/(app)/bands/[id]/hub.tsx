@@ -17,6 +17,7 @@ import { createClient, sessionUser } from "@/lib/supabase/client";
 import { answerBandRequest, bandLink, findBandmates, inviteBandmate, type Candidate } from "../../me/projects/band-actions";
 import { addShow, answerBill, answerRehearsal, closeSpot, findBands, planRehearsal, postFillIn, postSpot, removeRehearsal, removeSetlist, removeShow, saveBandDetails, saveSetlist } from "../actions";
 
+import { Icon, type IconName } from "@/components/icon";
 type Panel = "add" | "edit" | "show" | "spot" | "invite" | "rehearsal" | "setlist" | "fillin" | null;
 
 const SHEET =
@@ -72,14 +73,14 @@ export function BandHubView({ hub }: { hub: BandHub }) {
       {/* Wide screens: the cards flow into two columns under the cover instead of one phone-width stack. */}
       <div className="px-5 md:px-0 pt-4 flex flex-col gap-4 lg:block lg:columns-2 lg:gap-6 lg:pt-6 lg:[&>*]:break-inside-avoid lg:[&>*]:mb-5 lg:[&>*]:w-full">
         <nav aria-label="Band actions" className="grid grid-cols-4 gap-2">
-          <Action href={`/messages/b/${band.id}`} hue="#C9B6FF" solid badge={hub.chat?.unread} label="Chat" icon={<path d="M4 5.5h16a1 1 0 011 1v10a1 1 0 01-1 1h-9l-4.5 3.5v-3.5H4a1 1 0 01-1-1v-10a1 1 0 011-1z" />} />
+          <Action href={`/messages/b/${band.id}`} hue="#C9B6FF" solid badge={hub.chat?.unread} label="Chat" icon="chat-circle" />
           {hub.rehearsals ? (
-            <Action onClick={() => setPanel("rehearsal")} hue="#67E2DA" label="Rehearse" icon={<><circle cx="12" cy="12" r="8" /><path d="M12 8v4l3 2" /></>} />
+            <Action onClick={() => setPanel("rehearsal")} hue="#67E2DA" label="Rehearse" icon="clock" />
           ) : (
-            <Action onClick={() => setPanel("show")} hue="#F7BF77" label="Add a show" icon={<><rect x="4" y="5" width="16" height="15" rx="2" /><path d="M4 10h16M9 3v4M15 3v4" /></>} />
+            <Action onClick={() => setPanel("show")} hue="#F7BF77" label="Add a show" icon="calendar-blank" />
           )}
-          <Action onClick={() => setPanel("invite")} hue="#FFACBA" label="Invite" icon={<><circle cx="10" cy="8" r="3.5" /><path d="M3.5 19c.8-3.2 3.4-5 6.5-5s5.7 1.8 6.5 5M18 8v6M15 11h6" /></>} />
-          <Action onClick={() => setPanel("add")} hue="#B5C5FF" label="More" icon={<path d="M12 5v14M5 12h14" />} />
+          <Action onClick={() => setPanel("invite")} hue="#FFACBA" label="Invite" icon="user-plus" />
+          <Action onClick={() => setPanel("add")} hue="#B5C5FF" label="More" icon="plus" />
         </nav>
 
         {done < list.length && (
@@ -245,13 +246,11 @@ export function BandHubView({ hub }: { hub: BandHub }) {
 }
 
 /** One of the four round shortcuts under the band photo. */
-function Action({ href, onClick, hue, solid, icon, label, badge }: { href?: string; onClick?: () => void; hue: string; solid?: boolean; icon: React.ReactNode; label: string; badge?: number }) {
+function Action({ href, onClick, hue, solid, icon, label, badge }: { href?: string; onClick?: () => void; hue: string; solid?: boolean; icon: IconName; label: string; badge?: number }) {
   const body = (
     <>
       <span className="relative size-14 rounded-full flex items-center justify-center" style={solid ? { background: hue, color: "var(--color-ink)" } : { background: `color-mix(in srgb, ${hue} 16%, var(--color-stage))`, color: hue }}>
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-          {icon}
-        </svg>
+        <Icon name={icon} size={22} />
         {badge ? <span className="absolute -top-0.5 -right-0.5 min-w-5 h-5 px-1.5 rounded-full bg-paper text-ink text-caption2 font-semibold flex items-center justify-center">{badge}</span> : null}
       </span>
       <span className="text-footnote text-paper/80">{label}</span>
@@ -278,9 +277,7 @@ function Section({ title, onAdd, addLabel, empty, children }: { title: string; o
       <div className="flex items-center justify-between">
         <h2 className="text-title4 font-semibold tracking-[-0.01em]">{title}</h2>
         <button type="button" onClick={onAdd} aria-label={addLabel} className="hit-slop relative size-8 rounded-full bg-paper/8 text-paper flex items-center justify-center hover:bg-paper/14">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
-            <path d="M12 5v14M5 12h14" />
-          </svg>
+          <Icon name="plus" size={16} />
         </button>
       </div>
       {has ? (
@@ -297,21 +294,19 @@ function Section({ title, onAdd, addLabel, empty, children }: { title: string; o
 function RemoveButton({ label, onClick }: { label: string; onClick: () => void }) {
   return (
     <button type="button" onClick={onClick} aria-label={label} className="hit-slop relative size-8 rounded-full flex items-center justify-center text-smoke hover:text-paper hover:bg-paper/8">
-      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true">
-        <path d="M6 6l12 12M18 6L6 18" />
-      </svg>
+      <Icon name="x" size={14} />
     </button>
   );
 }
 
 /** "More": everything else you can add, as one sheet instead of a wall of rows on the page. */
 function AddMenu({ hub, pick }: { hub: BandHub; pick: (p: Exclude<Panel, "add" | null>) => void }) {
-  const items: { p: Exclude<Panel, "add" | null>; hue: string; title: string; sub: string; icon: React.ReactNode }[] = [
-    { p: "fillin", hue: "#FFB245", title: "Need a fill-in", sub: "A sub for one date. Players nearby get an alert", icon: <path d="M12 4v16M4 12h16" /> },
-    { p: "spot", hue: "#C9B6FF", title: "Post an open spot", sub: "Shows on your page, the Board and Search", icon: <><circle cx="12" cy="12" r="8" /><circle cx="12" cy="12" r="3" /></> },
-    { p: "show", hue: "#F7BF77", title: "Add a show", sub: "Date, venue, ticket link", icon: <><rect x="4" y="5" width="16" height="15" rx="2" /><path d="M4 10h16M9 3v4M15 3v4" /></> },
-    ...(hub.setlists ? [{ p: "setlist" as const, hue: "#B5C5FF", title: "New setlist", sub: "One song per line, shared with the band", icon: <path d="M5 6h14M5 12h14M5 18h9" /> }] : []),
-    { p: "edit", hue: "#A8A49E", title: "Edit band details", sub: "Photo, bio, city, genres, status", icon: <path d="M4 20h4L19 9l-4-4L4 16z" /> },
+  const items: { p: Exclude<Panel, "add" | null>; hue: string; title: string; sub: string; icon: IconName }[] = [
+    { p: "fillin", hue: "#FFB245", title: "Need a fill-in", sub: "A sub for one date. Players nearby get an alert", icon: "plus" },
+    { p: "spot", hue: "#C9B6FF", title: "Post an open spot", sub: "Shows on your page, the Board and Search", icon: "target" },
+    { p: "show", hue: "#F7BF77", title: "Add a show", sub: "Date, venue, ticket link", icon: "calendar-blank" },
+    ...(hub.setlists ? [{ p: "setlist" as const, hue: "#B5C5FF", title: "New setlist", sub: "One song per line, shared with the band", icon: "list" as const }] : []),
+    { p: "edit", hue: "#A8A49E", title: "Edit band details", sub: "Photo, bio, city, genres, status", icon: "pencil-simple" },
   ];
   return (
     <div className="flex flex-col gap-3">
@@ -321,9 +316,7 @@ function AddMenu({ hub, pick }: { hub: BandHub; pick: (p: Exclude<Panel, "add" |
           <li key={it.p}>
             <button type="button" onClick={() => pick(it.p)} className="w-full flex items-center gap-3.5 py-3 text-left">
               <span className="size-[38px] rounded-field flex items-center justify-center shrink-0" style={{ background: `color-mix(in srgb, ${it.hue} 18%, transparent)`, color: it.hue }}>
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                  {it.icon}
-                </svg>
+                <Icon name={it.icon} size={18} />
               </span>
               <span className="flex-1 min-w-0 flex flex-col">
                 <span className="text-body font-semibold">{it.title}</span>

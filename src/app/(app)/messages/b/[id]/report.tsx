@@ -5,6 +5,7 @@ import { SafetySheet, type ReportAbout } from "@/components/safety-menu";
 import { Sheet, SheetCloser } from "@/components/sheet";
 import { tapHaptic } from "@/lib/native";
 
+import { Icon } from "@/components/icon";
 type Person = { username: string; name: string };
 
 /**
@@ -52,9 +53,7 @@ export function ChatSafetyButton({ bandId, members }: { bandId: string; members:
   return (
     <>
       <button type="button" aria-label="More options" onClick={() => setPicking(true)} className="hit-slop relative glass size-[34px] rounded-full flex items-center justify-center shrink-0">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-          <circle cx="5" cy="12" r="1.8" /><circle cx="12" cy="12" r="1.8" /><circle cx="19" cy="12" r="1.8" />
-        </svg>
+        <Icon name="dots-three" size={18} />
       </button>
       {picking && (
         <Sheet onClose={() => setPicking(false)} label="Report someone" center={false} scrimClassName="bg-ink/60" className="max-w-[440px] glass rounded-t-sheet px-5 pt-5 pb-safe flex flex-col gap-3">
