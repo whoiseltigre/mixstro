@@ -4,6 +4,8 @@ import { useEffect, useState } from "react";
 import { createClient, sessionUser } from "@/lib/supabase/client";
 import { Toggle } from "@/components/ui";
 
+/* Each toggle is one row of the Privacy list on Settings (an iPhone-style grouped list). */
+
 /** On by default: your music page opens for anyone with the link, signed in or not. */
 export function PublicPageToggle() {
   const [on, setOn] = useState<boolean | null>(null);
@@ -34,7 +36,7 @@ export function PublicPageToggle() {
   }
 
   return (
-    <section className="flex items-center gap-3 p-4 rounded-card bg-stage">
+    <li className="flex items-center gap-3 px-4 py-3.5">
       <span className="flex-1 flex flex-col gap-0.5">
         <span className="text-callout font-semibold">Public music page</span>
         <span className="text-footnote text-smoke text-pretty">
@@ -42,7 +44,7 @@ export function PublicPageToggle() {
         </span>
       </span>
       <Toggle on={Boolean(on)} onChange={flip} label="Public music page" disabled={on === null} />
-    </section>
+    </li>
   );
 }
 
@@ -82,7 +84,7 @@ export function VerifiedOnlyToggle() {
 
   if (missing) return null;
   return (
-    <section className="flex items-center gap-3 p-4 rounded-card bg-stage">
+    <li className="flex items-center gap-3 px-4 py-3.5">
       <span className="flex-1 flex flex-col gap-0.5">
         <span className="text-callout font-semibold">Only verified musicians can Connect</span>
         <span className="text-footnote text-smoke text-pretty">
@@ -90,7 +92,7 @@ export function VerifiedOnlyToggle() {
         </span>
       </span>
       <Toggle on={Boolean(on)} onChange={flip} label="Only verified musicians can Connect" disabled={on === null} />
-    </section>
+    </li>
   );
 }
 
@@ -131,7 +133,7 @@ export function PauseToggle() {
 
   if (missing) return null;
   return (
-    <section className="flex items-center gap-3 p-4 rounded-card bg-stage">
+    <li className="flex items-center gap-3 px-4 py-3.5">
       <span className="flex-1 flex flex-col gap-0.5">
         <span className="text-callout font-semibold">Pause my profile</span>
         <span className="text-footnote text-smoke text-pretty">
@@ -143,6 +145,6 @@ export function PauseToggle() {
         </span>
       </span>
       <Toggle on={Boolean(on)} onChange={flip} label="Pause my profile" disabled={on === null} />
-    </section>
+    </li>
   );
 }
