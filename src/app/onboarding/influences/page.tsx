@@ -222,7 +222,7 @@ export default function Influences() {
           {saving
             ? "Saving…"
             : picked.length < MIN
-              ? `Pick ${MIN - picked.length} more`
+              ? picked.length === 0 ? "Pick an artist to continue" : `Pick ${MIN - picked.length} more`
               : `${fromProfile ? "Save" : "Continue"} · ${picked.length} picked`}
         </Button>
       </StepFooter>

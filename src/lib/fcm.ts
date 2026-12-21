@@ -26,16 +26,25 @@ export function fcmConfigured() {
   return account() !== null;
 }
 
-/** Whether Google accepts our Firebase key right now (it hands out a sign-in token), so app notifications can go out. */
-export async function fcmReady(): Promise<boolean> {
+/**
+ * Whether Google accepts our Firebase key right now, so app notifications can go out: true, or a
+ * short reason it can't ("not set", "unreadable", "Google said 400", "no answer"). Never the key.
+ */
+export async function fcmReady(): Promise<true | string> {
+  const raw = process.env.FIREBASE_SERVICE_ACCOUNT;
+  if (!raw) return "not set";
   const a = account();
-  if (!a) return false;
+  if (!a) return "unreadable";
   try {
-    return (await accessToken(a)) !== null;
-  } catch {
-    return false;
+    lastTokenError = "";
+    return (await accessToken(a)) !== null ? true : lastTokenError || "no token";
+  } catch (e) {
+    const name = e instanceof Error ? e.name : "Error";
+    return name === "TimeoutError" ? "no answer" : `failed (${name})`;
   }
 }
+
+let lastTokenError = "";
 
 const enc = new TextEncoder();
 const b64url = (bytes: Uint8Array) => {
@@ -77,6 +86,7 @@ async function accessToken(a: ServiceAccount): Promise<string | null> {
   });
   if (!res.ok) {
     console.error("fcm: token", res.status);
+    lastTokenError = `Google said ${res.status}`;
     return null;
   }
   const { access_token } = (await res.json()) as { access_token: string };
