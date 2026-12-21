@@ -6,6 +6,7 @@ import { connect, connectReady } from "@/app/(app)/actions";
 import { type Musician, callName } from "@/lib/mock";
 import { aboutPrompt, type Prompt } from "@/lib/prompts";
 import { AboutQuote } from "@/components/prompt-cards";
+import { localDraft } from "@/lib/onboarding";
 
 const MAX = 280;
 
@@ -47,13 +48,15 @@ function addSongHref(username: string) {
  */
 export function ConnectSheet({ person, about, onClose, onSent }: { person: ConnectPerson; about?: Prompt; onClose: () => void; onSent: () => void }) {
   const first = callName(person);
-  const [ready, setReady] = useState<boolean | null>(null);
+  // A song already on your profile means you can Connect: open straight onto the openers instead of
+  // a "One sec…" that then swaps title and height. The server still has the final say on send.
+  const [ready, setReady] = useState<boolean | null>(() => (localDraft().clips.length > 0 ? true : null));
   const [own, setOwn] = useState("");
   const [error, setError] = useState("");
   const [pending, start] = useTransition();
 
   useEffect(() => {
-    connectReady().then((r) => setReady(r.hasMusic), () => setReady(true));
+    connectReady().then((r) => setReady((was) => (was && !r.hasMusic ? was : r.hasMusic)), () => setReady(true));
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
@@ -70,18 +73,26 @@ export function ConnectSheet({ person, about, onClose, onSent }: { person: Conne
 
   return (
     <div className="fixed inset-0 z-50 flex items-end md:items-center justify-center" role="dialog" aria-modal="true" aria-labelledby="connect-title">
-      <button type="button" aria-label="Close" onClick={onClose} className="absolute inset-0 bg-ink/70 backdrop-blur-sm" />
-      <div className="relative w-full md:max-w-[480px] max-h-[92dvh] overflow-y-auto rounded-t-sheet md:rounded-sheet bg-stage border border-paper/10 px-5 pt-5 pb-[max(20px,env(safe-area-inset-bottom))] flex flex-col gap-4">
+      <button type="button" aria-label="Close" onClick={onClose} className="sheet-scrim absolute inset-0 bg-ink/70 backdrop-blur-sm" />
+      <div className="sheet-up relative w-full md:max-w-[480px] max-h-[92dvh] overflow-y-auto rounded-t-sheet md:rounded-sheet bg-stage border border-paper/10 px-5 pt-5 pb-[max(20px,env(safe-area-inset-bottom))] flex flex-col gap-4">
         <div className="flex items-center justify-between gap-3">
           <h2 id="connect-title" className="text-title3 font-semibold">
-            {ready === false ? "Add a song first" : `Say hi to ${first}`}
+            {ready === null ? <span className="block h-6 w-44 rounded-full bg-paper/8 skeleton-shimmer" aria-label="Loading" /> : ready === false ? "Add a song first" : `Say hi to ${first}`}
           </h2>
           <button type="button" onClick={onClose} aria-label="Close" className="size-11 shrink-0 rounded-full bg-paper/8 flex items-center justify-center hover:bg-paper/14">
             <svg width="14" height="14" viewBox="0 0 14 14" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M2 2l10 10M12 2L2 12" /></svg>
           </button>
         </div>
 
-        {ready === null && <p className="text-subhead text-smoke py-6">One sec…</p>}
+        {ready === null && (
+          // Same height as what comes next, so the sheet doesn't jump when it fills in.
+          <div aria-hidden="true" className="flex flex-col gap-2.5 pt-1">
+            <span className="block h-4 w-full rounded-full bg-paper/8 skeleton-shimmer" />
+            <span className="block h-4 w-11/12 rounded-full bg-paper/8 skeleton-shimmer" />
+            <span className="block h-4 w-2/3 rounded-full bg-paper/8 skeleton-shimmer" />
+            <span className="mt-2 block h-12 w-full rounded-full bg-paper/8 skeleton-shimmer" />
+          </div>
+        )}
 
         {ready === false && (
           <>
