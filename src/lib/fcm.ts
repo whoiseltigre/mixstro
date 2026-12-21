@@ -10,16 +10,35 @@
 
 type ServiceAccount = { project_id: string; client_email: string; private_key: string };
 
+/**
+ * The key as pasted into the host's settings, read forgivingly: the file as is, the file with its
+ * line breaks turned into real ones (plain JSON refuses those inside the key; the key reader ignores spaces), or the file in base64.
+ */
+function parseAccount(raw: string): { account: ServiceAccount | null; problem?: string } {
+  const tries = [raw.trim(), raw.trim().replace(/\r?\n/g, " ")];
+  try {
+    tries.push(atob(raw.trim()));
+  } catch {}
+  let fields: string[] | null = null;
+  for (const t of tries) {
+    try {
+      const a = JSON.parse(t) as Partial<ServiceAccount> & Record<string, unknown>;
+      if (a && typeof a === "object") {
+        if (a.project_id && a.client_email && a.private_key) return { account: a as ServiceAccount };
+        fields = Object.keys(a);
+      }
+    } catch {}
+  }
+  // Field names only, never values: enough to tell a wrong file (say google-services.json) from a broken paste.
+  return { account: null, problem: fields ? `wrong file (has ${fields.slice(0, 6).join(", ") || "nothing"})` : "not JSON" };
+}
+
 function account(): ServiceAccount | null {
   const raw = process.env.FIREBASE_SERVICE_ACCOUNT;
   if (!raw) return null;
-  try {
-    const a = JSON.parse(raw) as ServiceAccount;
-    return a.project_id && a.client_email && a.private_key ? a : null;
-  } catch {
-    console.error("fcm: FIREBASE_SERVICE_ACCOUNT isn't valid JSON");
-    return null;
-  }
+  const { account: a, problem } = parseAccount(raw);
+  if (!a) console.error(`fcm: FIREBASE_SERVICE_ACCOUNT is unreadable: ${problem}`);
+  return a;
 }
 
 export function fcmConfigured() {
@@ -33,8 +52,8 @@ export function fcmConfigured() {
 export async function fcmReady(): Promise<true | string> {
   const raw = process.env.FIREBASE_SERVICE_ACCOUNT;
   if (!raw) return "not set";
-  const a = account();
-  if (!a) return "unreadable";
+  const { account: a, problem } = parseAccount(raw);
+  if (!a) return `unreadable: ${problem}`;
   try {
     lastTokenError = "";
     return (await accessToken(a)) !== null ? true : lastTokenError || "no token";
