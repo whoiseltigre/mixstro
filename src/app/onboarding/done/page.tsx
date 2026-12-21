@@ -129,7 +129,7 @@ export default function Done() {
           <p className="text-callout leading-[1.45] text-smoke text-pretty">
             {state === "saved"
               ? "Share it with the musicians you know. They see your music first, and every one who joins makes Mixstro better near you."
-              : "Saving your profile."}
+              : "Putting your page together so musicians near you can find it."}
           </p>
           {state === "saved" && username && (
             <a href={pageLink} target="_blank" rel="noreferrer" className="self-center text-subhead font-semibold text-paper underline underline-offset-4 decoration-paper/40">

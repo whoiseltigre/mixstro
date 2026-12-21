@@ -150,7 +150,7 @@ export function BandChatView({ chat }: { chat: BandChat }) {
 
       <form
         onSubmit={submit}
-        className="glass fixed md:absolute z-20 left-1/2 -translate-x-1/2 md:translate-x-0 md:left-4 md:right-4 w-[calc(min(100%,440px)-24px)] md:w-auto bottom-[max(env(safe-area-inset-bottom),16px)] md:bottom-4 h-[54px] rounded-sheet flex items-center gap-2 pl-4 pr-[7px]"
+        className="glass fixed md:absolute z-20 left-1/2 -translate-x-1/2 md:translate-x-0 md:left-4 md:right-4 w-[calc(min(100%,440px)-24px)] md:w-auto bottom-[max(env(safe-area-inset-bottom),16px)] md:bottom-4 h-[54px] rounded-sheet flex items-center gap-2 pl-4 pr-[7px] ring-1 ring-transparent focus-within:ring-paper/40 transition-shadow"
       >
         {voice.recording ? (
           <>
@@ -297,8 +297,8 @@ function Item({ m, bandId, showName, demo }: { m: BandChatMessage; bandId: strin
     <div
       className={
         m.mine
-          ? "max-w-[78%] px-3.5 py-2.5 rounded-[20px_20px_6px_20px] bubble-own text-callout leading-[1.4] whitespace-pre-wrap break-words"
-          : "max-w-[100%] px-3.5 py-2.5 rounded-[20px_20px_20px_6px] bg-stage text-callout leading-[1.4] whitespace-pre-wrap break-words"
+          ? "max-w-[78%] px-3.5 py-2.5 rounded-[20px_20px_6px_20px] bubble-own text-callout leading-[1.4] text-pretty whitespace-pre-wrap break-words"
+          : "max-w-[100%] px-3.5 py-2.5 rounded-[20px_20px_20px_6px] bg-stage text-callout leading-[1.4] text-pretty whitespace-pre-wrap break-words"
       }
       style={m.id < 0 ? { opacity: 0.6 } : undefined}
     >

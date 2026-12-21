@@ -16,8 +16,12 @@ export function TabHeader({
   actions,
   profile = true,
   desktop,
+  stacked = false,
 }: {
   title: string;
+  /** The parent is a flex column with gap-7 (Home, Board): cancel that gap above the title so the
+   * title sits in the same spot on every tab. */
+  stacked?: boolean;
   /** Round glass buttons beside the photo, e.g. Create. */
   actions?: ReactNode;
   /** Your photo on the right, as on every Apple Music tab. Off on Profile itself. */
@@ -45,7 +49,9 @@ export function TabHeader({
         data-own-bar=""
         aria-hidden={!collapsed}
         className={cx(
-          "md:hidden sticky top-0 z-30 -mb-11 pt-safe-bar border-b transition-[background-color,border-color] duration-(--duration-base) ease-standard",
+          "md:hidden sticky top-0 z-30 pt-safe-bar border-b",
+          stacked ? "-mb-18" : "-mb-11",
+          "transition-[background-color,border-color] duration-(--duration-base) ease-standard",
           collapsed ? "bar-glass border-paper/8" : "border-transparent pointer-events-none",
         )}
       >

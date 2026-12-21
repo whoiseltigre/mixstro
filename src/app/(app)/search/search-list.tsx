@@ -118,7 +118,7 @@ export function SearchList({ people, bands = [], plays = [], initialTab = "peopl
           autoFocus
           value={q}
           onChange={(e) => setQ(e.target.value)}
-          placeholder={tab === "bands" ? "Band, genre or city" : "Name, instrument or influence"}
+          placeholder={tab === "bands" ? "Band, genre or city" : "Search musicians"}
           className="field-search flex-1 min-w-0 h-11 px-4 text-body"
         />
         {tab === "people" && <button
@@ -255,7 +255,7 @@ function BandResults({ bands, plays, q }: { bands: BandCard[]; plays: string[]; 
                   </span>
                   <span className="flex flex-col px-0.5">
                     <span className="text-callout font-semibold truncate">{b.name}</span>
-                    <span className="text-caption text-smoke truncate">{[b.genres[0], b.miles !== undefined ? `${b.miles} mi` : b.city?.split(",")[0]].filter(Boolean).join(" · ")}</span>
+                    <span className="text-caption text-smoke truncate">{[b.genres[0], b.miles !== undefined ? `${b.miles.toLocaleString("en-US")} mi` : b.city?.split(",")[0]].filter(Boolean).join(" · ")}</span>
                   </span>
                 </Link>
               </li>
@@ -277,7 +277,7 @@ function BandResults({ bands, plays, q }: { bands: BandCard[]; plays: string[]; 
                   <span className="flex-1 min-w-0 flex flex-col gap-0.5">
                     <span className="text-body font-semibold truncate">{b.name}</span>
                     <span className="text-footnote text-smoke truncate">
-                      {[b.genres[0], b.city?.split(",")[0], b.miles !== undefined ? `${b.miles} mi` : null, `${b.members} ${b.members === 1 ? "member" : "members"}`].filter(Boolean).join(" · ")}
+                      {[b.genres[0], b.city?.split(",")[0], b.miles !== undefined ? `${b.miles.toLocaleString("en-US")} mi` : null, `${b.members} ${b.members === 1 ? "member" : "members"}`].filter(Boolean).join(" · ")}
                     </span>
                   </span>
                   {b.openRoles.length > 0 && <span className="h-6 px-2.5 rounded-full bg-tungsten/16 text-tungsten text-caption font-semibold flex items-center shrink-0">Open spot</span>}

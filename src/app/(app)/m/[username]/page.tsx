@@ -184,8 +184,8 @@ export default async function Profile({ params }: { params: Promise<{ username: 
                     </span>
                   </span>
                   <span className="flex flex-col items-center w-full">
-                    <span className="text-footnote font-semibold truncate max-w-full">{a.name}</span>
-                    <span className="text-caption text-smoke">{shared ? "Shared" : "Artist"}</span>
+                    <span className="text-footnote font-semibold text-center leading-tight line-clamp-2 max-w-full">{a.name}</span>
+                    {shared && <span className="mt-0.5 text-caption text-smoke">Shared</span>}
                   </span>
                 </div>
               );

@@ -1,4 +1,5 @@
 import { cleanPrompts } from "./prompts";
+import { tidyPlace } from "./place";
 import { cache } from "react";
 import { after } from "next/server";
 import { expandRoles, fillsRole } from "./instruments";
@@ -179,7 +180,7 @@ function toMusician(row: ProfileRow, influences: InfluenceRow[], viewer: Viewer)
     name: row.first_name,
     instrument,
     genres: row.genres.slice(0, 2).join(", "), // empty when they picked none; screens leave it out
-    neighborhood: row.neighborhood ?? "Nearby",
+    neighborhood: row.neighborhood ? tidyPlace(row.neighborhood) : "Nearby",
     photo: row.avatar_url,
     photoAlt: `${row.first_name}'s photo`,
     influences: theirs,

@@ -95,7 +95,7 @@ export default function Influences() {
 
   return (
     <main className="min-h-dvh flex flex-col isolate">
-      {fromProfile ? <StepHeader back="/me" glow={GLOW} /> : <StepHeader step={nav.number} total={nav.total} back={nav.back} glow={GLOW} />}
+      {fromProfile ? <StepHeader back="/me" glow={GLOW} /> : <StepHeader step={nav.number} total={nav.total} back={nav.back} next={nav.next} glow={GLOW} />}
       <StepTitle
         eyebrow="Your influences"
         color={GLOW}
