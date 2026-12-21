@@ -23,6 +23,7 @@ import { savePhoto, useDraft } from "@/lib/onboarding";
 import { shrinkPhoto } from "@/lib/photo";
 import { useVerification } from "@/lib/verification";
 
+import { Icon, type IconName } from "@/components/icon";
 export default function Me() {
   const { draft, update, ready } = useDraft();
   const { verified } = useVerification();
@@ -126,14 +127,14 @@ export default function Me() {
             </div>
           </section>
         ) : (
-          <AddSlot href="/onboarding/sound" hue="var(--color-tungsten)" title="Add a song" sub="Musicians listen before they reply. Paste a link or record a short clip." icon={<path d="M9 18V5l11-2v13M9 18a3 3 0 11-6 0 3 3 0 016 0zm11-2a3 3 0 11-6 0 3 3 0 016 0z" />} />
+          <AddSlot href="/onboarding/sound" hue="var(--color-tungsten)" title="Add a song" sub="Musicians listen before they reply. Paste a link or record a short clip." icon="music-notes" />
         )}
 
         {projects.ready && (
           <ProjectList
             projects={projects.projects}
             editHref="/me/projects"
-            empty={<AddSlot href="/me/projects" hue="var(--color-gel-blue)" title="Show what you've played in" sub="Every band and project, old or new. Type your artist name and we'll find your releases." icon={<><circle cx="12" cy="12" r="9" /><circle cx="12" cy="12" r="2.5" /></>} />}
+            empty={<AddSlot href="/me/projects" hue="var(--color-gel-blue)" title="Show what you've played in" sub="Every band and project, old or new. Type your artist name and we'll find your releases." icon="vinyl-record" />}
           />
         )}
 
@@ -144,7 +145,7 @@ export default function Me() {
               <EditDot href="/me/highlights" label="Edit highlights" className="absolute right-0 -top-2" />
             </div>
           ) : (
-            <AddSlot href="/me/highlights" hue="var(--color-gel-peach)" title="Add your highlights" sub="A release, a show you're proud of, press, an award. What you'd want someone to know first." icon={<path d="M12 3l2.6 5.6 6 .8-4.4 4.2 1.1 6L12 16.8 6.7 19.6l1.1-6L3.4 9.4l6-.8z" />} />
+            <AddSlot href="/me/highlights" hue="var(--color-gel-peach)" title="Add your highlights" sub="A release, a show you're proud of, press, an award. What you'd want someone to know first." icon="star" />
           ))}
 
         {draft.influences.length > 0 ? (
@@ -160,11 +161,11 @@ export default function Me() {
             </div>
           </section>
         ) : (
-          <AddSlot href="/onboarding/influences?from=profile" hue="var(--color-gel-violet)" title="Add your influences" sub="So we can introduce musicians who love the same artists." icon={<path d="M12 20s-7-4.4-7-9.5A4 4 0 0112 8a4 4 0 017 2.5C19 15.6 12 20 12 20z" />} />
+          <AddSlot href="/onboarding/influences?from=profile" hue="var(--color-gel-violet)" title="Add your influences" sub="So we can introduce musicians who love the same artists." icon="heart" />
         )}
 
         {draft.goals.length === 0 && (
-          <AddSlot href="/onboarding/why" hue="var(--color-gel-teal)" title="Say what you're here for" sub="Finding bandmates, gigs, or showing off your music." icon={<><circle cx="12" cy="12" r="8.5" /><circle cx="12" cy="12" r="4" /><circle cx="12" cy="12" r="0.8" /></>} />
+          <AddSlot href="/onboarding/why" hue="var(--color-gel-teal)" title="Say what you're here for" sub="Finding bandmates, gigs, or showing off your music." icon="target" />
         )}
 
         <Link href="/me/network" className="flex items-center gap-3 p-4 rounded-card-lg bg-stage border border-paper/8 transition hover:border-paper/40">
@@ -204,36 +205,32 @@ function BuildCard() {
     <Link href="/me/build" className="press-card relative overflow-hidden flex items-center gap-3.5 p-4 rounded-card-lg bg-stage border border-paper/8 transition hover:border-paper/40">
       <span aria-hidden="true" className="absolute -left-10 -top-10 size-36 rounded-full bg-gel-pink/15 blur-2xl" />
       <span className="relative size-12 rounded-field bg-gel-pink/15 text-gel-pink flex items-center justify-center shrink-0">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-          <path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1" />
-        </svg>
+        <Icon name="sparkle" size={22} />
       </span>
       <span className="relative flex-1 flex flex-col gap-0.5 min-w-0">
         <span className="text-callout font-semibold">Fill your profile in one step</span>
         <span className="text-footnote text-smoke text-pretty">Paste one link, like your YouTube or Spotify. We&apos;ll add your songs, bands and influences.</span>
       </span>
       <span className="relative size-8 rounded-full bg-paper text-ink flex items-center justify-center shrink-0" aria-hidden="true">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M9 6l6 6-6 6" /></svg>
+        <Icon name="caret-right" size={14} />
       </span>
     </Link>
   );
 }
 
 /** A part of your profile that's still empty, shown where it will live. One place per gap, no separate to-do list. */
-function AddSlot({ href, hue, title, sub, icon }: { href: string; hue: string; title: string; sub: string; icon: React.ReactNode }) {
+function AddSlot({ href, hue, title, sub, icon }: { href: string; hue: string; title: string; sub: string; icon: IconName }) {
   return (
     <Link href={href} className="press-card flex items-center gap-3.5 p-4 rounded-card-lg border border-dashed border-paper/25 transition hover:border-paper/50">
       <span className="size-12 rounded-field flex items-center justify-center shrink-0" style={{ background: `color-mix(in srgb, ${hue} 16%, transparent)`, color: hue }}>
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-          {icon}
-        </svg>
+        <Icon name={icon} size={22} />
       </span>
       <span className="flex-1 flex flex-col gap-0.5 min-w-0">
         <span className="text-callout font-semibold">{title}</span>
         <span className="text-footnote text-smoke text-pretty">{sub}</span>
       </span>
       <span className="size-8 rounded-full bg-paper/10 flex items-center justify-center shrink-0" aria-hidden="true">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round"><path d="M12 5v14M5 12h14" /></svg>
+        <Icon name="plus" size={14} />
       </span>
     </Link>
   );
@@ -312,7 +309,7 @@ function PhotoPicker({ url, name, onSaved }: { url?: string; name: string; onSav
         disabled={busy}
         className="press absolute left-3 top-3 glass-thick h-11 px-4 rounded-full flex items-center gap-2 text-subhead font-semibold"
       >
-        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z" /><circle cx="12" cy="13" r="3.5" /></svg>
+        <Icon name="camera" size={17} />
         {busy ? "Saving…" : url ? "Change photo" : "Add a photo"}
       </button>
       {error && <span role="alert" className="absolute left-3 top-[60px] glass-thick px-3 py-1.5 rounded-full text-footnote">{error}</span>}

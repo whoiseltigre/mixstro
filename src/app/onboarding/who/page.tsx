@@ -6,32 +6,22 @@ import { Button, CheckIcon, cx } from "@/components/ui";
 import { type Draft, STEP_GLOW, stepNav, useDraft } from "@/lib/onboarding";
 import { haptic } from "@/lib/haptics";
 
+import { Icon, type IconName } from "@/components/icon";
 /** The first question: just you, or you and your band. Band signups get a band step and a band page. */
-const CHOICES: { id: NonNullable<Draft["signupAs"]>; title: string; sub: string; hue: string; icon: React.ReactNode }[] = [
+const CHOICES: { id: NonNullable<Draft["signupAs"]>; title: string; sub: string; hue: string; icon: IconName }[] = [
   {
     id: "solo",
     title: "Just me",
     sub: "Show off your music, find people to play with, land gigs.",
     hue: "#FFB245",
-    icon: (
-      <>
-        <circle cx="12" cy="8" r="3.6" />
-        <path d="M4.5 20c.7-3.9 3.6-6 7.5-6s6.8 2.1 7.5 6" />
-      </>
-    ),
+    icon: "user",
   },
   {
     id: "band",
     title: "Me and my band",
     sub: "Your profile plus a page for the band, with its music and members.",
     hue: "#FFACBA",
-    icon: (
-      <>
-        <circle cx="8" cy="8.5" r="3" />
-        <circle cx="16.5" cy="8" r="2.6" />
-        <path d="M2.5 19.5c.5-3.4 2.6-5.3 5.5-5.3s5 1.9 5.5 5.3M14.6 14c.6-.2 1.2-.2 1.9-.2 2.6 0 4.4 1.7 4.9 4.6" />
-      </>
-    ),
+    icon: "users",
   },
 ];
 
@@ -73,9 +63,7 @@ export default function Who() {
                   on ? "bg-[var(--hue)] text-ink" : "bg-[color-mix(in_srgb,var(--hue)_16%,transparent)] text-[var(--hue)]",
                 )}
               >
-                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                  {c.icon}
-                </svg>
+                <Icon name={c.icon} size={28} />
               </span>
               <span className="flex-1 flex flex-col gap-1">
                 <span className="text-title4 font-medium">{c.title}</span>

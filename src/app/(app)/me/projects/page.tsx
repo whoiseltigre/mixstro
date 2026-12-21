@@ -14,6 +14,7 @@ import { FadeImg } from "@/components/fade-image";
 import { findBands } from "../../bands/actions";
 import Link from "next/link";
 
+import { Icon } from "@/components/icon";
 type Form = { id?: string; name: string; role: string; startYear: number; endYear: number; current: boolean; tracks: Track[]; bandmates: Bandmate[] };
 
 /** A new project starts as "I still play with them" only if nothing on your list is current yet:
@@ -255,7 +256,7 @@ function ProjectSheet({
                 aria-label={`Remove ${t.title || "track"}`}
                 className="hit-slop relative size-8 rounded-full flex items-center justify-center text-smoke hover:text-paper"
               >
-                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+                <Icon name="x" size={12} />
               </button>
             </div>
           ))}
@@ -459,7 +460,7 @@ function SongSearch({ onPick }: { onPick: (hit: SongHit) => void }) {
   return (
     <div className="flex flex-col gap-2 pt-1">
       <div className="h-12 rounded-full bg-ink border border-paper/12 flex items-center gap-2 px-4 focus-within:border-paper/50">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" className="text-smoke shrink-0" aria-hidden="true"><circle cx="11" cy="11" r="6.5" /><path d="M20 20l-4-4" /></svg>
+        <Icon name="magnifying-glass" size={16} className="text-smoke shrink-0" />
         <label htmlFor="song-q" className="sr-only">Search by song or album name</label>
         <input id="song-q" value={q} onChange={(e) => setQ(e.target.value)} autoComplete="off" enterKeyHint="search" placeholder="Or search: artist and song name" className="flex-1 min-w-0 bg-transparent text-callout outline-none placeholder:text-smoke/85" />
       </div>
@@ -504,7 +505,7 @@ function YearStepper({ id, label, value, min, max, onChange }: { id: string; lab
       </label>
       <div className="field field-inset h-[52px] flex items-center px-1">
         <button type="button" aria-label={`${label}: one year earlier`} disabled={value <= min} onClick={() => onChange(clamp(value - 1))} className={btn}>
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M5 12h14" /></svg>
+          <Icon name="minus" size={16} />
         </button>
         <input
           id={id}
@@ -520,7 +521,7 @@ function YearStepper({ id, label, value, min, max, onChange }: { id: string; lab
           className="flex-1 min-w-0 bg-transparent text-center text-body-lg font-semibold tabular-nums outline-none"
         />
         <button type="button" aria-label={`${label}: one year later`} disabled={value >= max} onClick={() => onChange(clamp(value + 1))} className={btn}>
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+          <Icon name="plus" size={16} />
         </button>
       </div>
     </div>

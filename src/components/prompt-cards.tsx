@@ -7,6 +7,7 @@ import { announceConnect } from "@/components/push-prompt";
 import { successHaptic } from "@/lib/native";
 import type { Prompt } from "@/lib/prompts";
 
+import { Icon } from "@/components/icon";
 /**
  * Prompt answers on a profile, Hinge style: the question small, the answer big. When you can
  * Connect, each answer has its own Connect, and the note arrives with that answer quoted on
@@ -30,10 +31,7 @@ export function PromptCards({ prompts, person, canConnect }: { prompts: Prompt[]
               aria-label={`Connect with ${first} about this answer`}
               className="absolute right-3 bottom-3 size-11 rounded-full bg-paper/10 border border-paper/15 flex items-center justify-center transition hover:bg-paper/20"
             >
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                <path d="M21 12a8 8 0 01-11.6 7.1L4 20l1-4.6A8 8 0 1121 12z" />
-                <path d="M12 9v6M9 12h6" />
-              </svg>
+              <Icon name="chat-circle-dots" size={18} />
             </button>
           )}
         </figure>

@@ -20,6 +20,7 @@ import { JamCard, PlanJamSheet } from "./jam";
 import { AboutQuote } from "@/components/prompt-cards";
 import { VoiceBubble, clock, uploadVoice, useVoiceRecorder, type Recording } from "./voice";
 
+import { Icon } from "@/components/icon";
 /**
  * A real conversation. New messages arrive over Supabase Realtime. Each send gets its own id
  * (kept across retries) and shows straight away; the server answers with the stored message,
@@ -366,9 +367,7 @@ export function LiveChat({
               aria-label="Cancel voice note"
               className="size-11 -ml-[9px] rounded-full bg-riser flex items-center justify-center shrink-0"
             >
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" aria-hidden="true">
-                <path d="M6 6l12 12M18 6L6 18" />
-              </svg>
+              <Icon name="x" size={14} />
             </button>
             <span className="flex-1 flex items-center gap-2.5" aria-live="polite">
               <span className="size-2.5 rounded-full bg-danger animate-pulse" aria-hidden="true" />
@@ -381,19 +380,7 @@ export function LiveChat({
               aria-label="Send voice note"
               className="hit-slop relative size-10 rounded-full bg-tungsten text-ink flex items-center justify-center shrink-0"
             >
-              <svg
-                width="18"
-                height="18"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2.4"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                aria-hidden="true"
-              >
-                <path d="M12 19V5M5 12l7-7 7 7" />
-              </svg>
+              <Icon name="arrow-up" size={18} />
             </button>
           </>
         ) : (
@@ -417,28 +404,12 @@ export function LiveChat({
                 aria-label="Reply to a clip"
                 className={`hit-slop relative size-9 rounded-full flex items-center justify-center shrink-0 ${attached ? "bg-tungsten text-ink" : "bg-paper/12 text-paper"}`}
               >
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                  <path d="M9 18V5l11-2v13" />
-                  <circle cx="6" cy="18" r="3" />
-                  <circle cx="17" cy="16" r="3" />
-                </svg>
+                <Icon name="music-notes" size={16} />
               </button>
             )}
             {canSend ? (
               <button type="submit" aria-label="Send" className="hit-slop relative size-10 rounded-full bg-paper text-ink flex items-center justify-center">
-                <svg
-                  width="18"
-                  height="18"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2.4"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  aria-hidden="true"
-                >
-                  <path d="M12 19V5M5 12l7-7 7 7" />
-                </svg>
+                <Icon name="arrow-up" size={18} />
               </button>
             ) : (
               <button
@@ -450,10 +421,7 @@ export function LiveChat({
                 aria-label="Record a voice note"
                 className="hit-slop relative size-10 rounded-full bg-paper text-ink flex items-center justify-center"
               >
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
-                  <rect x="9" y="3" width="6" height="11" rx="3" />
-                  <path d="M5 11a7 7 0 0014 0M12 18v3" />
-                </svg>
+                <Icon name="microphone" size={18} />
               </button>
             )}
           </>

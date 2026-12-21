@@ -8,6 +8,7 @@ import { STEP_GLOW, stepNav, useDraft } from "@/lib/onboarding";
 import { shrinkPhoto } from "@/lib/photo";
 import { createClient } from "@/lib/supabase/client";
 
+import { Icon } from "@/components/icon";
 const USERNAME = /^[a-z0-9_.]{3,24}$/;
 
 export default function Basics() {
@@ -100,7 +101,7 @@ export default function Basics() {
               // eslint-disable-next-line @next/next/no-img-element
               <img src={draft.avatarUrl} alt="Your photo" referrerPolicy="no-referrer" className="size-full object-cover" />
             ) : (
-              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="text-smoke" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z" /><circle cx="12" cy="13" r="3.5" /></svg>
+              <Icon name="camera" size={28} className="text-smoke" />
             )}
           </span>
           <span className="flex flex-col gap-1">

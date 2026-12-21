@@ -10,6 +10,7 @@ import { type Draft, STEP_GLOW, stepNav, useDraft } from "@/lib/onboarding";
 import type { FoundArtist } from "@/lib/music-finder";
 import { haptic } from "@/lib/haptics";
 
+import { Icon } from "@/components/icon";
 const GLOW = STEP_GLOW.band;
 
 /** Band signups only: the band's name, since when, your part in it, and one link to its music. Becomes its band page. */
@@ -71,7 +72,7 @@ export default function Band() {
         />
         <div className="rounded-card p-4 flex items-center gap-3" style={{ background: `color-mix(in srgb, ${GLOW} 10%, var(--color-stage))` }}>
           <span className="size-9 rounded-full flex items-center justify-center text-ink shrink-0" style={{ background: GLOW }} aria-hidden="true">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M12 5v14M5 12h14" /></svg>
+            <Icon name="plus" size={18} />
           </span>
           <p className="text-footnote text-smoke text-pretty">
             <span className="text-paper">Bandmates confirm their own spot.</span> You&apos;ll get an invite link to send them once you&apos;re in.

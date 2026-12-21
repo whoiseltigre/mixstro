@@ -9,6 +9,7 @@ import { searchArtists } from "@/lib/artists";
 import { type Artist, type Draft, STEP_GLOW, saveProfile, stepNav, useDraft } from "@/lib/onboarding";
 import { haptic } from "@/lib/haptics";
 
+import { Icon } from "@/components/icon";
 // A signup step ("Who do you sound like?"), and also reachable from the Profile tab (?from=profile).
 const GLOW = STEP_GLOW.influences;
 // One artist is enough to start: more picks help, but they shouldn't stand between you and the next step.
@@ -118,7 +119,7 @@ export default function Influences() {
             className="field h-[52px] w-full pl-11 pr-3 text-body focus:border-[var(--glow)]"
             style={{ "--glow": GLOW } as React.CSSProperties}
           />
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" className="absolute left-4 top-[17px] text-smoke" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="M20 20l-4-4" /></svg>
+          <Icon name="magnifying-glass" size={18} className="absolute left-4 top-[17px] text-smoke" />
           {/* Searching and nothing to show yet: placeholder rows, so the list doesn't pop in from nothing. */}
           {search.loading && results.length === 0 && (
             <ul aria-busy="true" aria-label="Searching artists" className="absolute left-0 right-0 top-[58px] glass !bg-[rgb(26_24_22/0.92)] rounded-2xl p-1.5 flex flex-col shadow-[0_20px_50px_-10px_rgb(0_0_0/0.8)]">
@@ -238,7 +239,7 @@ function OwnBand({ draft, update }: { draft: Draft; update: ReturnType<typeof us
     <section className="rise-in rounded-card-lg p-4 flex flex-col gap-3 border-[1.5px] border-tungsten/60 bg-[color-mix(in_srgb,#FFB245_10%,var(--color-stage))]">
       <div className="flex items-start gap-3">
         <span className="size-10 rounded-[13px] bg-tungsten text-ink flex items-center justify-center shrink-0" aria-hidden="true">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M12 3l2.4 4.9 5.4.8-3.9 3.8.9 5.4L12 15.4l-4.8 2.5.9-5.4-3.9-3.8 5.4-.8z" /></svg>
+          <Icon name="star" size={20} />
         </span>
         <span className="flex-1 flex flex-col gap-0.5">
           <span className="text-callout">

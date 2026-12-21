@@ -7,6 +7,7 @@ import { Sheet, useSheetClose } from "@/components/sheet";
 import { toast } from "@/components/toast";
 import { Button, cx } from "@/components/ui";
 
+import { Icon } from "@/components/icon";
 /**
  * The buttons under a band's name. Members get the band chat and Your band; everyone else
  * can write to the band (it lands in their chat with your profile) and share the page.
@@ -61,19 +62,14 @@ function ShareButton({ name, url }: { name: string; url: string }) {
   }
   return (
     <button type="button" onClick={share} aria-label={`Share ${name}`} className="press glass size-12 rounded-full flex items-center justify-center shrink-0 hover:bg-paper/10">
-      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-        <path d="M12 15V3M7.5 7.5L12 3l4.5 4.5" />
-        <path d="M8 10.5H6.5A1.5 1.5 0 005 12v7.5A1.5 1.5 0 006.5 21h11a1.5 1.5 0 001.5-1.5V12a1.5 1.5 0 00-1.5-1.5H16" />
-      </svg>
+      <Icon name="export" size={19} />
     </button>
   );
 }
 
 function ChatIcon() {
   return (
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" aria-hidden="true">
-      <path d="M4 5.5h16a1 1 0 011 1v10a1 1 0 01-1 1h-9l-4.5 3.5v-3.5H4a1 1 0 01-1-1v-10a1 1 0 011-1z" />
-    </svg>
+    <Icon name="chat-circle" size={18} />
   );
 }
 

@@ -7,7 +7,8 @@ import { SharePage } from "./share-page";
 import { Sheet } from "./sheet";
 import { COLOR, GEL } from "@/lib/tokens";
 
-type Action = { id: string; href?: string; title: string; sub: string; hue: string; icon: React.ReactNode };
+import { Icon, type IconName } from "@/components/icon";
+type Action = { id: string; href?: string; title: string; sub: string; hue: string; icon: IconName };
 
 const ACTIONS: Action[] = [
   {
@@ -16,12 +17,7 @@ const ACTIONS: Action[] = [
     title: "Looking for someone",
     sub: "Post a role, a gig or a jam to the Board",
     hue: COLOR.tungsten,
-    icon: (
-      <>
-        <rect x="3.5" y="6.5" width="17" height="13.5" rx="2.5" />
-        <path d="M12 6.5V4M7.5 11.5h5M7.5 15.5h9" />
-      </>
-    ),
+    icon: "push-pin",
   },
   {
     id: "song",
@@ -29,13 +25,7 @@ const ACTIONS: Action[] = [
     title: "Add a song or clip",
     sub: "New release, old demo, a quick phone take",
     hue: GEL.pink,
-    icon: (
-      <>
-        <path d="M9 18V5l11-2v13" />
-        <circle cx="6" cy="18" r="3" />
-        <circle cx="17" cy="16" r="3" />
-      </>
-    ),
+    icon: "music-notes",
   },
   {
     id: "project",
@@ -43,24 +33,14 @@ const ACTIONS: Action[] = [
     title: "Add a band or project",
     sub: "Your journey, old bands too. Bandmates confirm.",
     hue: GEL.blue,
-    icon: (
-      <>
-        <rect x="3" y="5" width="18" height="16" rx="3" />
-        <path d="M3 10h18M8 3v4M16 3v4" />
-      </>
-    ),
+    icon: "vinyl-record",
   },
   {
     id: "share",
     title: "Share my page",
     sub: "Story card, link, or your band's group chat",
     hue: GEL.teal,
-    icon: (
-      <>
-        <path d="M12 3v12M7 8l5-5 5 5" />
-        <path d="M5 13v6a2 2 0 002 2h10a2 2 0 002-2v-6" />
-      </>
-    ),
+    icon: "export",
   },
   {
     id: "invite",
@@ -68,12 +48,7 @@ const ACTIONS: Action[] = [
     title: "Invite a bandmate",
     sub: "Tag them on a band so they confirm your spot",
     hue: GEL.peach,
-    icon: (
-      <>
-        <circle cx="9" cy="8" r="3.4" />
-        <path d="M3 20c.6-3.6 3-5.6 6-5.6s5.4 2 6 5.6M19 8v6M16 11h6" />
-      </>
-    ),
+    icon: "user-plus",
   },
 ];
 
@@ -107,9 +82,7 @@ export function CreateSheet({ open, onClose }: { open: boolean; onClose: () => v
                     className="size-12 rounded-field flex items-center justify-center shrink-0"
                     style={i === 0 ? { background: a.hue, color: "#0F0D0B" } : { background: `color-mix(in srgb, ${a.hue} 16%, transparent)`, color: a.hue }}
                   >
-                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                      {a.icon}
-                    </svg>
+                    <Icon name={a.icon} size={24} />
                   </span>
                   <span className="flex flex-col gap-0.5 text-left">
                     <span className="text-body font-semibold">{a.title}</span>

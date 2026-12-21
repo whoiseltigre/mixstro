@@ -11,6 +11,7 @@ import { TRACKS_MAX, thisYear, type Track } from "@/lib/projects";
 import { mergeReleases, SOURCE_LABEL, type JourneyAct, type JourneyArtist, type JourneyRelease } from "@/lib/journey-types";
 import { mbJourney, mbSearch } from "@/lib/musicbrainz";
 
+import { Icon } from "@/components/icon";
 /**
  * "We found your music": type the name you release under, confirm it's you, and your
  * releases land on a timeline by year with the bands you were in suggested as projects.
@@ -389,7 +390,7 @@ function ActBlock({ act, picked, toggle }: { act: JourneyAct; picked: Set<string
                     <Cover src={r.artwork} size={44} />
                     {PICK_STYLE === "badge" && r.url && picked.has(r.id) && (
                       <span aria-hidden="true" className="absolute -right-1.5 -bottom-1.5 size-[18px] rounded-full bg-tungsten text-ink flex items-center justify-center ring-2 ring-ink">
-                        <svg width="9" height="9" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M2 6.5l2.5 2.5L10 3" /></svg>
+                        <Icon name="check" size={10} />
                       </span>
                     )}
                   </span>
@@ -439,7 +440,7 @@ function MatchRow({ artist, bandcamp, load, onPick }: { artist: JourneyArtist; b
         {preview && <span className="text-footnote text-paper/80 truncate">{preview === "…" ? <span className="text-smoke">Loading songs…</span> : preview}</span>}
         <FoundOn artist={artist} withBandcamp={Boolean(bandcamp)} />
       </span>
-      <svg aria-hidden="true" width="8" height="14" viewBox="0 0 8 14" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="text-paper/40 shrink-0"><path d="M1 1l6 6-6 6" /></svg>
+      <Icon name="caret-right" size={12} className="text-paper/40 shrink-0" />
     </button>
   );
 }

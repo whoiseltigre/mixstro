@@ -8,6 +8,7 @@ import { trackPlayer } from "@/lib/projects";
 import { FadeImg } from "@/components/fade-image";
 import { PlayButton } from "@/components/ui";
 
+import { Icon } from "@/components/icon";
 /**
  * The Mixstro player: one look for every song on Mixstro, whatever service it lives on.
  * Songs play a 30-second preview in our own player (Apple Music or Deezer previews, found
@@ -231,7 +232,7 @@ function MiniPlayer() {
         )}
         {now.mode === "loading" && <span aria-hidden="true" className="size-10 rounded-full border-2 border-paper/20 border-t-tungsten animate-spin shrink-0" />}
         <button type="button" onClick={p.close} aria-label="Close player" className="hit-slop relative size-9 rounded-full bg-paper/12 flex items-center justify-center shrink-0">
-          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+          <Icon name="x" size={12} />
         </button>
       </div>
 

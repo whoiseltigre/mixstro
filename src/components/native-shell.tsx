@@ -6,6 +6,7 @@ import { Sheet, SheetCloser } from "./sheet";
 import { testRatingFromUrl } from "@/lib/rating";
 import { APP_SCHEME, listen, type ListenerSub, closeSafari, isNativeApp, isTabbedScreen, mixstroNative, nativeMenu, nativePlatform, nativePush, openInSafari, plugin, shareLink, tapHaptic } from "@/lib/native";
 
+import { Icon } from "@/components/icon";
 type AppPlugin = { addListener: (e: "appUrlOpen", cb: (d: { url: string }) => void) => ListenerSub };
 type StatusBarPlugin = { setStyle: (o: { style: "DARK" | "LIGHT" | "DEFAULT" }) => Promise<void> };
 type SplashPlugin = { hide: () => Promise<void> };
@@ -289,9 +290,7 @@ function PullToRefresh({ path, onRefresh }: { path: string; onRefresh: () => voi
   return (
     <div aria-hidden="true" className="fixed z-[60] inset-x-0 flex justify-center pointer-events-none" style={{ top: `calc(env(safe-area-inset-top) + ${pull - 36}px)`, transition: pull === 0 || busy ? "top 200ms ease" : undefined }}>
       <span className="glass-thick size-9 rounded-full flex items-center justify-center shadow-[0_8px_24px_-10px_rgb(0_0_0/0.8)]">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" className={busy ? "animate-spin" : undefined} style={busy ? undefined : { transform: `rotate(${pull * 3}deg)`, opacity: ready ? 1 : 0.6 }}>
-          <path d="M20 12a8 8 0 11-2.34-5.66M20 4v5h-5" />
-        </svg>
+        <Icon name="arrow-clockwise" size={18} className={busy ? "animate-spin" : undefined} />
       </span>
     </div>
   );
