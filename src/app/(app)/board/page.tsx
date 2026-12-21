@@ -57,6 +57,7 @@ export default async function Board() {
     <main className="md:pt-6 pb-tabbar md:pb-16 flex flex-col gap-7 md:gap-9">
       <TabHeader
         title="Board"
+        stacked
         actions={
           <HeaderButton label="Post on the Board" href="/board/new">
             <PlusIcon />

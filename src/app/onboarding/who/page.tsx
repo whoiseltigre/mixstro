@@ -42,7 +42,7 @@ export default function Who() {
 
   return (
     <main className="min-h-dvh flex flex-col isolate">
-      <StepHeader step={nav.number} total={nav.total} back={nav.back} glow={STEP_GLOW.who} />
+      <StepHeader step={nav.number} total={nav.total} back={nav.back} next={nav.next} glow={STEP_GLOW.who} />
       <StepTitle eyebrow="Welcome" color={STEP_GLOW.who} title="Who's joining Mixstro?" sub="Bands are run by their members, so everyone gets their own profile. We'll set up the band page with you." />
       <div className="px-5 pt-7 flex flex-col gap-3">
         {CHOICES.map((c, i) => {

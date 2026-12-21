@@ -34,7 +34,7 @@ export default function Band() {
 
   return (
     <main className="min-h-dvh flex flex-col isolate">
-      <StepHeader step={nav.number} total={nav.total} back={nav.back} glow={GLOW} />
+      <StepHeader step={nav.number} total={nav.total} back={nav.back} next={nav.next} glow={GLOW} />
       <StepTitle eyebrow="Your band" color={GLOW} title="Tell us about the band" sub="Type the name and we'll look for your music. This becomes your band's page, and you can invite bandmates from it." />
       <div className="px-5 pt-7 flex flex-col gap-5">
         <Field id="band-name" label="Band name" placeholder="The Midnight Static" value={band.name} onChange={(e) => set({ name: e.target.value })} maxLength={80} />

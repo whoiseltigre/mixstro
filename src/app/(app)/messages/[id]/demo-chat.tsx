@@ -21,8 +21,8 @@ export function DemoChat({ person: m }: { person: Musician }) {
           </div>
           <span className="text-caption font-medium">0:31</span>
         </div>
-        <div className="self-start max-w-[78%] px-3.5 py-2.5 rounded-[20px_20px_20px_6px] bg-stage text-callout leading-[1.4]">Ha, that riff is very Big Thief. I love it.</div>
-        <div className="self-start max-w-[78%] px-3.5 py-2.5 rounded-[20px_20px_20px_6px] bg-stage text-callout leading-[1.4]">We have a rehearsal space in Silver Lake. Want to come play Thursday?</div>
+        <div className="self-start max-w-[78%] px-3.5 py-2.5 rounded-[20px_20px_20px_6px] bg-stage text-callout leading-[1.4] text-pretty">Ha, that riff is very Big Thief. I love it.</div>
+        <div className="self-start max-w-[78%] px-3.5 py-2.5 rounded-[20px_20px_20px_6px] bg-stage text-callout leading-[1.4] text-pretty">We have a rehearsal space in Silver Lake. Want to come play Thursday?</div>
         <div className="self-start w-[260px] rounded-card bg-stage p-3 flex flex-col gap-2.5 border border-paper/10">
           <div className="flex items-center gap-2">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FFB245" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3" /><path d="M3 10h18M8 3v4M16 3v4" /></svg>

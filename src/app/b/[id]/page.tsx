@@ -17,6 +17,7 @@ import { Toaster } from "@/components/toast";
 import { getOpenSeats, getUnclaimedBand } from "@/lib/band-claim";
 import { SeatList } from "@/components/band-claim";
 import { UnclaimedBandView } from "./unclaimed";
+import { BandBack } from "./back";
 
 /**
  * A band's page: its photo, bio, genres and status, everyone who confirmed they played in
@@ -89,9 +90,13 @@ export default async function BandPageView({ params }: Params) {
       )}
       <div className="w-full mx-auto max-w-[560px] md:max-w-[1000px] px-5 md:px-10 pb-32 md:pb-20">
         <header className="pt-safe mt-3 md:mt-6 flex items-center justify-between">
-          <Link href={signedIn ? "/discover" : "/"} aria-label="Mixstro home">
-            <Wordmark size={24} />
-          </Link>
+          {signedIn ? (
+            <BandBack />
+          ) : (
+            <Link href="/" aria-label="Mixstro home">
+              <Wordmark size={24} />
+            </Link>
+          )}
           {!signedIn && (
             <ButtonLink href="/" variant="glass" className="h-10 !w-auto px-4 text-subhead">
               Join Mixstro

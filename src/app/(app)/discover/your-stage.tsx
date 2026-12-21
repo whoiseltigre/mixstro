@@ -14,6 +14,7 @@ export function HomeHeader() {
   return (
     <TabHeader
       title="Home"
+      stacked
       actions={
         <NativeOnly>
           <CreateButton />

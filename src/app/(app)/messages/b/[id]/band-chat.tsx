@@ -297,8 +297,8 @@ function Item({ m, bandId, showName, demo }: { m: BandChatMessage; bandId: strin
     <div
       className={
         m.mine
-          ? "max-w-[78%] px-3.5 py-2.5 rounded-[20px_20px_6px_20px] bubble-own text-callout leading-[1.4] whitespace-pre-wrap break-words"
-          : "max-w-[100%] px-3.5 py-2.5 rounded-[20px_20px_20px_6px] bg-stage text-callout leading-[1.4] whitespace-pre-wrap break-words"
+          ? "max-w-[78%] px-3.5 py-2.5 rounded-[20px_20px_6px_20px] bubble-own text-callout leading-[1.4] text-pretty whitespace-pre-wrap break-words"
+          : "max-w-[100%] px-3.5 py-2.5 rounded-[20px_20px_20px_6px] bg-stage text-callout leading-[1.4] text-pretty whitespace-pre-wrap break-words"
       }
       style={m.id < 0 ? { opacity: 0.6 } : undefined}
     >

@@ -20,7 +20,7 @@ export default function NotificationSettings() {
       <p className="text-callout text-smoke text-pretty -mt-2">Pick what reaches you and how. You can change this any time.</p>
       <ThisDevice />
 
-      <div className="grid grid-cols-[1fr_auto_auto] items-center gap-x-4 text-caption font-semibold text-smoke px-1">
+      <div className="grid grid-cols-[1fr_auto_auto] items-center gap-x-4 text-caption font-semibold text-smoke px-4">
         <span />
         <span className="w-[51px] text-center">Push</span>
         <span className="w-[51px] text-center">Email</span>
@@ -73,7 +73,7 @@ function ThisDevice() {
   return (
     <section className="flex flex-col gap-3 p-4 rounded-card bg-stage border border-paper/8">
       <div className="flex items-center gap-3">
-      <span className={`size-2.5 rounded-full shrink-0 ${state === "on" ? "bg-success" : "bg-tungsten"}`} aria-hidden="true" />
+      <span className={`size-2.5 rounded-full shrink-0 ${state === "on" ? "bg-success" : state === "blocked" ? "bg-danger" : "bg-paper/30"}`} aria-hidden="true" />
       <span className="flex-1 flex flex-col gap-0.5 min-w-0">
         <span className="text-callout font-semibold">{c.title}</span>
         <span className="text-footnote text-smoke text-pretty">{c.sub}</span>
