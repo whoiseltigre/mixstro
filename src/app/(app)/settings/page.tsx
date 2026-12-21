@@ -73,9 +73,11 @@ export default function Settings() {
         {linkError && <p role="alert" className="text-footnote text-danger">{linkError}</p>}
       </section>
 
-      <PauseToggle />
-      <PublicPageToggle />
-      <VerifiedOnlyToggle />
+      <Group title="Privacy">
+        <PauseToggle />
+        <PublicPageToggle />
+        <VerifiedOnlyToggle />
+      </Group>
 
       <ul className="flex flex-col rounded-card bg-stage divide-y divide-paper/8">
         <Row href="/settings/notifications" title="Notifications" sub="Push and email, per type" />
@@ -86,17 +88,20 @@ export default function Settings() {
         <Row href="/terms" title="Terms" />
       </ul>
 
-      <section className="flex flex-col gap-3 pt-2">
-        <h2 className="text-footnote font-semibold text-smoke">Account</h2>
-        <button type="button" onClick={leave} disabled={signingOut} className="h-14 rounded-card bg-stage text-body font-semibold disabled:opacity-60">
-          {signingOut ? "Signing out…" : "Sign out"}
-        </button>
-        {error && !confirming && <p role="alert" className="text-footnote text-danger">{error}</p>}
-        {!confirming ? (
-          <button type="button" onClick={() => setConfirming(true)} className="h-14 rounded-card bg-stage text-body font-semibold text-danger">
-            Delete my account
-          </button>
-        ) : (
+      <section className="flex flex-col gap-2">
+        <h2 className="px-4 text-footnote font-semibold text-smoke">Account</h2>
+        {!confirming && (
+          <div className="flex flex-col rounded-card bg-stage divide-y divide-paper/8">
+            <button type="button" onClick={leave} disabled={signingOut} className="h-14 px-4 text-left text-callout font-semibold disabled:opacity-60">
+              {signingOut ? "Signing out…" : "Sign out"}
+            </button>
+            <button type="button" onClick={() => setConfirming(true)} className="h-14 px-4 text-left text-callout font-semibold text-danger-soft">
+              Delete my account
+            </button>
+          </div>
+        )}
+        {error && !confirming && <p role="alert" className="px-4 text-footnote text-danger-soft">{error}</p>}
+        {!confirming ? null : (
           <div className="flex flex-col gap-3 p-4 rounded-card bg-stage border border-danger/40">
             <p className="text-callout text-pretty">
               This deletes your profile, clips, connections and messages for good. Type <strong>delete</strong> to confirm.
@@ -119,6 +124,16 @@ export default function Settings() {
         )}
       </section>
     </main>
+  );
+}
+
+/** A titled, iPhone-style grouped list: one rounded box, a row per setting, thin lines between. */
+function Group({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <section className="flex flex-col gap-2">
+      <h2 className="px-4 text-footnote font-semibold text-smoke">{title}</h2>
+      <ul className="flex flex-col rounded-card bg-stage divide-y divide-paper/8">{children}</ul>
+    </section>
   );
 }
 
