@@ -38,7 +38,8 @@ export default async function Profile({ params }: { params: Promise<{ username: 
   const { person: m, connection, viewerId } = view;
   const first = m.name.split(" ")[0];
   const [projects, extras, mutuals] = await Promise.all([getProjects(m), getProfileExtras(m), getMutuals(m)]);
-  const sharedIds = new Set(m.shared.map((a) => a.id));
+  // Your own profile shares every artist with you: no "Shared" rings there.
+  const sharedIds = new Set(m.id === viewerId ? [] : m.shared.map((a) => a.id));
   const expired = connection?.status === "pending" && isExpired(connection.created_at);
   const status = !connection
     ? "none"
@@ -170,7 +171,7 @@ export default async function Profile({ params }: { params: Promise<{ username: 
         <section className="flex flex-col gap-2.5 pt-2">
           <div className="flex justify-between items-baseline">
             <h2 className="text-title3 font-semibold tracking-[-0.01em]">Influences</h2>
-            {m.shared.length > 0 && <span className="text-footnote text-smoke">{m.shared.length} shared</span>}
+            {sharedIds.size > 0 && <span className="text-footnote text-smoke">{sharedIds.size} shared</span>}
           </div>
           <div className="hscroll flex gap-4 -mx-5 px-5 lg:mx-0 lg:px-0 lg:flex-wrap">
             {m.influences.map((a) => {

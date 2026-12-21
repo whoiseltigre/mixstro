@@ -181,8 +181,9 @@ export type BoardView = {
   demo: boolean;
 };
 
-/** How many farther-away posts the Board shows. */
+/** How many farther-away posts the Board shows, and how far is still worth a look (a drive, not an ocean). */
 const FAR_SIZE = 8;
+const FAR_MAX_MI = 500;
 
 /** Open posts near you (your radius; remote openings and posts whose distance we don't know yet stay in), newest first, then samples. */
 export async function getBoard(): Promise<BoardView> {
@@ -206,7 +207,7 @@ export async function getBoard(): Promise<BoardView> {
   // Remote openings are for anyone, wherever they are.
   const near = (p: BoardPost) => p.mine || p.opening?.remote || p.distanceMi === undefined || p.distanceMi <= radius;
   const posts = open.filter(near);
-  const far = open.filter((p) => !near(p)).sort((a, b) => (a.distanceMi ?? 0) - (b.distanceMi ?? 0)).slice(0, FAR_SIZE);
+  const far = open.filter((p) => !near(p) && (p.distanceMi ?? Infinity) <= FAR_MAX_MI).sort((a, b) => (a.distanceMi ?? 0) - (b.distanceMi ?? 0)).slice(0, FAR_SIZE);
   const hood = viewer.profile?.neighborhood?.split(",")[0]?.trim();
   return { posts: [...posts, ...samples(viewer)], area: hood ? `${hood} · within ${radius} mi` : `Within ${radius} mi`, place: hood || undefined, far, demo: false };
 }
