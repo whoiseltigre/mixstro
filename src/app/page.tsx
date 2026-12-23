@@ -23,9 +23,14 @@ export const metadata: Metadata = {
   twitter: { card: "summary_large_image" },
 };
 
-export default async function Welcome({ searchParams }: { searchParams: Promise<{ code?: string; for?: string }> }) {
+const HEADLINE = "headline text-display-md md:text-hero lg:text-[60px]";
+
+export default async function Welcome({ searchParams }: { searchParams: Promise<{ code?: string; for?: string; band?: string }> }) {
   // If Supabase sends a sign-in back to the plain address, finish it like the normal callback does.
-  const { code, for: why } = await searchParams;
+  const { code, for: why, band: bandParam } = await searchParams;
+  // From "Claim <name>" in the band name generator: keep the name on screen through sign-in.
+  // (The middleware also saves it, so signup starts as that band.)
+  const band = typeof bandParam === "string" ? bandParam.replace(/[\u0000-\u001f\u007f<>]/g, "").replace(/\s+/g, " ").trim().slice(0, 80) : "";
   if (code && /^[\w-]{8,200}$/.test(code)) redirect(`/auth/callback?code=${code}`);
   // Already signed in: straight to the app, or to signup if there's no profile yet.
   const viewer = await getViewer();
@@ -45,14 +50,26 @@ export default async function Welcome({ searchParams }: { searchParams: Promise<
 
         <section className="mt-auto px-6 pb-safe flex flex-col gap-8 md:px-0 md:my-auto md:max-w-[420px]">
           <div className="flex flex-col gap-3.5">
-            <h1 className="headline text-display-md md:text-hero lg:text-[60px]">
-              Where musicians
-              <br />
-              meet.
-            </h1>
-            <p className="max-w-[320px] md:max-w-[400px] text-body md:text-body-lg leading-[1.45] text-smoke text-pretty">
-              Show off your whole musical journey, find the people to start or fill out a band, and meet the musicians and gigs near you.
-            </p>
+            {band ? (
+              <>
+                <p className="text-footnote font-semibold text-smoke">Claim your band name</p>
+                <h1 className={`${HEADLINE} text-balance [overflow-wrap:anywhere]`}>{band}</h1>
+                <p className="max-w-[320px] md:max-w-[400px] text-body md:text-body-lg leading-[1.45] text-smoke text-pretty">
+                  Sign in to save the name and give the band its own page. Then invite your bandmates or find the ones you&apos;re missing. Free.
+                </p>
+              </>
+            ) : (
+              <>
+                <h1 className={HEADLINE}>
+                  Where musicians
+                  <br />
+                  meet.
+                </h1>
+                <p className="max-w-[320px] md:max-w-[400px] text-body md:text-body-lg leading-[1.45] text-smoke text-pretty">
+                  Show off your whole musical journey, find the people to start or fill out a band, and meet the musicians and gigs near you.
+                </p>
+              </>
+            )}
             {why === "post" && (
               <p className="self-start rounded-tile bg-gel-blue/14 text-gel-blue text-footnote font-semibold px-3.5 py-2.5 text-pretty">
                 Someone shared a Board post with you. Join free to see it.
