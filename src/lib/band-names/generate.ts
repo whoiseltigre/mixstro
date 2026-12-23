@@ -116,7 +116,6 @@ export function generateNames(opts: NameOptions = {}): string[] {
   const quota = {
     keyed: !keyword ? 0 : opts.keywordMode === "inspire" ? Math.ceil(count / 3) : Math.ceil(count / 2),
     vibe: vibes.length ? Math.round(count * 0.4) : 0,
-    composed: Math.max(1, Math.round(count / 6)),
   };
 
   const exclude = new Set((opts.exclude ?? []).map(identity));
@@ -143,8 +142,10 @@ export function generateNames(opts: NameOptions = {}): string[] {
 
   take(keyed, quota.keyed, true);
   take(shuffle(vibes), quota.vibe, true);
-  take(composed, quota.composed, true);
   take(curated, count, true);
+  // "The <adj> <plural>" names are made up on the spot, so nobody has checked them against real
+  // artists (many turned out to be taken). They only fill in when the checked names run out.
+  take(composed, count, true);
   // Big batches can run out of names with no shared word: allow repeats rather than stop short.
   for (const source of [curated, vibes, composed, keyed]) take(source, count, false);
   if (chosen.length < count) throw new RangeError("Try another keyword or a smaller batch.");
