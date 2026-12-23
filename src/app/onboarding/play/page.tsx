@@ -73,13 +73,8 @@ export default function Play() {
                 )}
               >
                 <span className="flex w-full items-start justify-between">
-                  <span
-                    className={cx(
-                      "size-11 rounded-field flex items-center justify-center transition",
-                      on ? "bg-[var(--hue)] text-ink" : "bg-[color-mix(in_srgb,var(--hue)_16%,transparent)] text-[var(--hue)]",
-                    )}
-                  >
-                    <InstrumentIcon family={f.id} />
+                  <span className={cx("size-11 flex items-center justify-center transition-colors", on ? "text-[var(--hue)]" : "text-paper")}>
+                    <InstrumentIcon family={f.id} size={44} />
                   </span>
                   {on && (
                     <span className="h-6 min-w-6 px-1.5 rounded-full bg-[var(--hue)] text-ink text-caption font-semibold flex items-center justify-center tabular-nums">
