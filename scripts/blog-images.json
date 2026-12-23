@@ -405,5 +405,29 @@
         "section": "How do you get replies on a band member app?"
       }
     ]
+  },
+  "bandfriend-alternatives": {
+    "cover": {
+      "file": "pexels/how-to-find-band-members/band-rehearsal-7088373.jpeg",
+      "alt": "A keyboard player, singer and acoustic guitarist rehearsing in a wood-panelled studio",
+      "credit": "cottonbro studio",
+      "credit_url": "https://www.pexels.com/photo/a-band-rehearsing-inside-the-studio-7088373/"
+    }
+  },
+  "bandmix-alternatives": {
+    "cover": {
+      "file": "pexels/how-to-start-a-band/band-practice-8197337.jpeg",
+      "alt": "Four musicians with guitars, bass and violin rehearsing in a small studio",
+      "credit": "RDNE Stock project",
+      "credit_url": "https://www.pexels.com/photo/a-band-practicing-together-8197337/"
+    }
+  },
+  "vampr-alternatives": {
+    "cover": {
+      "file": "pexels/how-to-start-a-band/band-practice-5650953.jpeg",
+      "alt": "A singer, bassist and drummer playing together in a dark rehearsal room",
+      "credit": "cottonbro studio",
+      "credit_url": "https://www.pexels.com/photo/music-band-performing-a-song-5650953/"
+    }
   }
 }
