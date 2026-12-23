@@ -1,8 +1,9 @@
 ---
 title: "The Best Apps to Find Band Members in 2026, Compared"
-seo_title: "Best Apps to Find Band Members (2026): Free and Paid Compared"
+seo_title: "Best App to Find Band Members (2026): Free and Paid Apps Compared"
 slug: best-apps-to-find-band-members
 date: 2026-11-28
+updated: 2026-12-23
 description: "The best apps to find band members and musicians near you, compared: what's free, what's paywalled, who each app suits, and how to get replies."
 excerpt: "Mixstro, Vampr, BandMix, BandFriend, Jammcard and more: what each one is good at, what costs money and which fits the band you're building."
 tags: [Bands, Networking]
@@ -15,11 +16,20 @@ cover_credit_url: "https://www.pexels.com/photo/a-woman-singing-wearing-all-blac
 cover_credit: "cottonbro studio"
 ---
 
-**The short answer:** if you're after local bandmates, use a free app that lets you message people without paying and hear them play before you meet. Mixstro, Vampr and BandFriend are good starting points. Jammcard is really for working pros, and BandMix is easier on the website than in the app.
+**The short answer:** if you're after local bandmates, use a free app that lets you message people without paying and hear them play before you meet. Mixstro and BandFriend are free, messages included. Vampr has the biggest crowd but now costs $29.99 a year. Jammcard is really for working pros, and BandMix charges to send the first message.
 
 Apps are only part of it, though. Our guide on [how to find band members](/blog/how-to-find-band-members) goes through the offline stuff (shows, open mics, the noticeboard at the music shop). Here I'm sticking to apps, because there are a lot of them and most people end up with five half-filled profiles and no drummer.
 
-Quick note before we start: we make Mixstro, so yes, it's on the list. I've tried to be straight about the others. Prices and ratings are from each app's US App Store page in November 2026. They move around, so double-check before you pay for anything.
+Here's the quick version:
+
+- **Mixstro:** free, messages included. iPhone, Android and web.
+- **BandFriend:** free, messages included. iPhone and Android.
+- **Vampr:** 7-day trial, then $29.99 a year for new members.
+- **BandMix:** free to join, paid Premier to send the first message.
+- **Jammcard:** free, but invite only, for working pros.
+- **Bandmates:** paid subscription for private messages.
+
+Quick note before we start: we make Mixstro, so yes, it's on the list. I've tried to be straight about the others. Prices and ratings are from each app's own pages, last checked in December 2026. They move around, so double-check before you pay for anything.
 
 ## What should a band member app do?
 
@@ -37,23 +47,23 @@ Ours. The idea is that your profile is your whole history as a musician: what yo
 
 ![A guitarist, bassist and drummer playing a small, sweaty club show](/site/v1/blog/best-apps-to-find-band-members/photo-1-d5b50973 "Photo: iam_os|https://unsplash.com/@iam_os")
 
-It's free, messages included. It runs in the browser on your phone or computer, and if you add it to your home screen it acts like a normal app. The catch is that we're newer than everyone else here, so some cities are still thin. Flip side: if you're early where you live, people notice you.
+It's free, messages included. There's an app for [iPhone and Android](/download), and it also runs in the browser on your computer. The catch is that we're newer than everyone else here, so some cities are still thin. Flip side: if you're early where you live, people notice you.
 
 ### Vampr
 
 Vampr is probably the one you've heard of. It has a 4.3 rating from roughly 3,600 ratings on the App Store and works a lot like a social network for musicians. You browse, connect, message, and post collab requests, including paid ones.
 
-Downloading it is free. Vampr Pro starts at $5.99 a month in the US, and verifying your profile costs $14.99 on top. A fair number of reviews moan that the good stuff is behind the paywall, so I'd use the free version for a week before deciding. Where it shines is reach. If you're open to collaborating online, or you live somewhere small, it puts you in front of a lot of people.
+Downloading it is free, but using it isn't anymore. Since November 2025, new members get a 7-day trial and then pay $29.99 a year, according to [Vampr's pricing page](https://vampr.me/blog/do-i-need-vampr-pro). People who joined before that keep free access. Use the trial week to see how many people near you are active before it renews. Where it shines is reach. If you're open to collaborating online, or you live somewhere small, it puts you in front of a lot of people. If the price puts you off, here are the best [Vampr alternatives](/blog/vampr-alternatives).
 
 ### BandMix
 
 BandMix has been around forever. It's basically classifieds: a big list of musicians and bands you can filter by city and instrument. I find it easier to use on the website.
 
-You can join for free. Full contact features need a paid Premier membership. Before you hand over money, look at when people near you were last active, because plenty of those profiles went quiet years ago. Some reviewers say they paid and then heard nothing back from anyone.
+You can join for free and reply to any message you get, but you need a paid Premier membership to message someone first. BandMix's help page lists it at $12.95 a month or $99.95 a year. The iPhone app is rated 3.6 from about 250 ratings. Before you hand over money, look at when people near you were last active, because plenty of those profiles went quiet years ago. Some reviewers say they paid and then heard nothing back from anyone. If you'd rather not pay to say hi, see our list of [BandMix alternatives](/blog/bandmix-alternatives).
 
 ### BandFriend
 
-BandFriend is free and simple. There are musician and band profiles, posts and messaging, and I couldn't find any in-app purchases. It's rated 4.5 from about 1,000 ratings. Profiles don't have much on them, so ask for a recording early.
+BandFriend is free and simple. There are musician and band profiles, posts and messaging, and I couldn't find any in-app purchases. It's rated 4.5 from about 1,000 ratings. Profiles don't have much on them, so ask for a recording early. If your area is quiet on it, here are some [BandFriend alternatives](/blog/bandfriend-alternatives).
 
 ### Jammcard
 
@@ -65,7 +75,7 @@ Bandmates gives you profiles, a search for musicians and bands, and gig invites.
 
 ### Newer apps to watch
 
-There are always new ones. JamFan is free, with group chats and voice notes, but hasn't been out long enough to have App Store ratings. FUZZ is free and has messaging, though its listing hadn't been updated since 2022 when I looked. Small apps can be great if your scene happens to be on them. Ask around at shows.
+There are always new ones. Bandit is free and lets you message anyone within a set distance of you. JamFan is free, with group chats and voice notes, but hasn't been out long enough to have App Store ratings. FUZZ is free and has messaging, though its listing hadn't been updated since 2022 when I looked. Small apps can be great if your scene happens to be on them. Ask around at shows.
 
 ## What about Facebook groups, Reddit and Craigslist?
 
@@ -99,11 +109,11 @@ Got a lineup? Our guide on [how to start a band](/blog/how-to-start-a-band) pick
 
 ### What is the best free app to find band members?
 
-Mixstro and BandFriend are both free, including messaging. Mixstro shows each musician's past bands and music, and lets bands post the spots they need to fill. Vampr is also free to download, but some features need a paid Pro subscription.
+Mixstro and BandFriend are both free, including messaging. Mixstro shows each musician's past bands and music, and lets bands post the spots they need to fill. Vampr is free to download, but new members pay $29.99 a year after a 7-day trial.
 
 ### Is Vampr free?
 
-Vampr is free to download and use, with a paid Vampr Pro subscription that unlocks more features. On the US App Store, Pro starts at $5.99 a month, and profile verification is a separate one-off purchase.
+Not for new members. Vampr starts with a 7-day free trial and then costs $29.99 a year. Members who joined before November 2025 keep free access.
 
 ### Is BandMix worth paying for?
 
