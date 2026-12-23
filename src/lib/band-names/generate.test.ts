@@ -107,3 +107,10 @@ test('stylized only changes case, never spelling, and screens famous respellings
   assert.ok(themed.some(n => /Side Door|Bare Bulb|Concrete|Oil Rag|Practice Room|Workbench|Extension Cord/i.test(n)), themed.join());
   assert.ok(themed.every(n => !/garage/i.test(n)));
 });
+
+test('names already taken by real artists stay out of the pools', () => {
+  // Found on Apple Music or MusicBrainz in Dec 2026. Check a new name before adding it.
+  const all = new Set([...Object.values(genres).flatMap(g => g.names), ...[...moods.values()].flat()].map(identity));
+  for (const n of ['Skull Orchard','Velvet Static','The Night Porters','Hollowcrown','Paper Route','Fox Hollow','Low Orbit','Afterparty'])
+    assert.ok(!all.has(identity(n)), n);
+});

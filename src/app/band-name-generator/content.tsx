@@ -18,7 +18,7 @@ const FAQS = [
   },
   {
     q: "Can I use a name from this generator?",
-    a: "Yes. The names are free to use and we don't keep any claim on them. Every suggestion is screened against a list of well-known bands, and spelling tricks of those names, so you start from something original.",
+    a: "Yes. The names are free to use and we don't keep any claim on them. Every suggestion is screened against a list of well-known bands and spelling tricks of those names, and we've checked the names it draws from against Apple Music and MusicBrainz, so you start from something original.",
   },
   {
     q: "What makes a good band name?",
