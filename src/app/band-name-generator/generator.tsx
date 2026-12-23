@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { generateNames } from "@/lib/band-names/generate.ts";
 import { checkAvailability, type Availability } from "@/lib/band-names/availability.ts";
 import { genres, moods, type Genre } from "@/lib/band-names/wordlists.ts";
@@ -63,6 +63,10 @@ export function Generator({ initial, genre }: { initial: string[]; genre?: Genre
   const [busy, setBusy] = useState(false);
   const [recent, setRecent] = useState<RecentVote[]>([]);
   const [ready, setReady] = useState(false);
+  const resultsRef = useRef<HTMLElement>(null);
+  const shortRef = useRef<HTMLElement>(null);
+  // Phones: the shortlist sits below twelve names, so a small bar points to it while it's off screen.
+  const [shortVisible, setShortVisible] = useState(true);
 
   // Bring back the last batch and shortlist from this browser.
   useEffect(() => {
@@ -89,6 +93,23 @@ export function Generator({ initial, genre }: { initial: string[]; genre?: Genre
     }
   }, [names, options, shortlist, ready]);
 
+  // The shortlist panel only exists once something is shortlisted, so watch it from then on.
+  const hasShortlist = shortlist.length > 0;
+  useEffect(() => {
+    const el = shortRef.current;
+    if (!hasShortlist || !el || typeof IntersectionObserver === "undefined") return;
+    const io = new IntersectionObserver(([e]) => setShortVisible(!!e?.isIntersecting || (e?.boundingClientRect.top ?? 0) < 0));
+    io.observe(el);
+    return () => io.disconnect();
+  }, [hasShortlist]);
+
+  // Names saved in this browser come back with their verdicts, without a tap.
+  useEffect(() => {
+    if (!ready) return;
+    for (const name of shortlist) if (!checks[name]) void check(name);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ready, shortlist]);
+
   function set<K extends keyof Options>(key: K, value: Options[K]) {
     setOptions((o) => ({ ...o, [key]: value }));
   }
@@ -108,6 +129,12 @@ export function Generator({ initial, genre }: { initial: string[]; genre?: Genre
       );
       setError("");
       track("bng_generate");
+      // On a phone the new names land below the form: bring them up.
+      const el = resultsRef.current;
+      if (el && el.getBoundingClientRect().top > window.innerHeight * 0.35) {
+        const smooth = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        el.scrollIntoView({ behavior: smooth ? "smooth" : "auto", block: "start" });
+      }
     } catch (err) {
       setError(err instanceof RangeError ? err.message : "Something went wrong. Try again.");
     }
@@ -201,9 +228,9 @@ export function Generator({ initial, genre }: { initial: string[]; genre?: Genre
         {error && !shortlist.length && <p className="bng-error" role="alert">{error}</p>}
       </form>
 
-      <section className="bng-results" aria-label="Name ideas">
+      <section ref={resultsRef} className="bng-results" aria-label="Name ideas">
         <p className="bng-hint" aria-live="polite">
-          {full ? "Three picked. Remove one below to swap it." : shortlist.length ? `${shortlist.length} of ${MAX} shortlisted.` : "Tap a name to shortlist it. Pick up to three."}
+          {full ? "Three picked. Remove one below to swap it." : shortlist.length ? `${shortlist.length} of ${MAX} shortlisted.` : "Tap a name you like. We check it against real bands right away."}
         </p>
         <ul className="bng-grid">
           {names.map((name) => {
@@ -221,8 +248,9 @@ export function Generator({ initial, genre }: { initial: string[]; genre?: Genre
       </section>
 
       {shortlist.length > 0 && (
-        <section className="bng-panel bng-short" aria-label="Your shortlist">
+        <section ref={shortRef} className="bng-panel bng-short" aria-label="Your shortlist">
           <h2>Your shortlist</h2>
+          <p className="bng-small bng-tight">Claiming a name is free. It saves the name, gives the band its own page on Mixstro and lets you invite your bandmates.</p>
           <ol>
             {shortlist.map((name) => {
               const v = verdict(checks[name]);
@@ -231,16 +259,14 @@ export function Generator({ initial, genre }: { initial: string[]; genre?: Genre
                   <div className="bng-row">
                     <strong>{name}</strong>
                     <span className="bng-actions">
-                      <button type="button" className="bng-link" disabled={checks[name] === "checking"} onClick={() => check(name)}>
-                        {checks[name] && checks[name] !== "checking" ? "Check again" : "Is it taken?"}
-                      </button>
+                      {(checks[name] as Availability | undefined)?.status === "unknown" && (
+                        <button type="button" className="bng-link" onClick={() => check(name)}>Check again</button>
+                      )}
                       <button type="button" className="bng-link quiet" onClick={() => toggle(name)} aria-label={`Remove ${name}`}>Remove</button>
                     </span>
                   </div>
                   {v && <p className={`bng-verdict ${v.tone}`}>{v.text}</p>}
-                  <a className="bng-start" href={startBandUrl(name)} onClick={() => track("bng_signup_click")}>
-                    Start {name} on Mixstro <span aria-hidden="true">→</span>
-                  </a>
+                  <Claim name={name} check={checks[name]} />
                 </li>
               );
             })}
@@ -266,8 +292,15 @@ export function Generator({ initial, genre }: { initial: string[]; genre?: Genre
               <a className="bng-link" href={story} target="_blank" rel="noopener">Open the story image</a> and save it to your photos.
             </p>
           )}
-          <p className="bng-small">The check searches MusicBrainz and Apple Music for real artists. It isn&apos;t a trademark search.</p>
+          <p className="bng-small">We check each name against MusicBrainz and Apple Music for real artists. It isn&apos;t a trademark search.</p>
         </section>
+      )}
+
+      {hasShortlist && !shortVisible && (
+        <button type="button" className="bng-dock" onClick={() => shortRef.current?.scrollIntoView({ behavior: "smooth", block: "start" })}>
+          <span>{shortlist.length === 1 ? shortlist[0] : `${shortlist.length} names shortlisted`}</span>
+          <b>{shortlist.length === 1 ? "Claim it" : "See shortlist"}</b>
+        </button>
       )}
 
       {recent.length > 0 && (
@@ -283,5 +316,29 @@ export function Generator({ initial, genre }: { initial: string[]; genre?: Genre
         </section>
       )}
     </div>
+  );
+}
+
+/**
+ * The sign-up moment. A name that looks free gets a real button: claiming it carries the name into
+ * Mixstro's signup as the band's name. A taken name gets no button, so nobody starts a band on a name
+ * that already belongs to someone.
+ */
+function Claim({ name, check }: { name: string; check: Check | undefined }) {
+  const status = check && check !== "checking" ? check.status : undefined;
+  if (status === "taken") return <p className="bng-small bng-tight">Pick another one from the list to claim.</p>;
+  const free = status === "available";
+  const href = startBandUrl(name);
+  const go = () => track("bng_signup_click");
+  if (status === "similar")
+    return (
+      <a className="bng-start" href={href} onClick={go}>
+        Start {name} on Mixstro anyway <span aria-hidden="true">→</span>
+      </a>
+    );
+  return (
+    <a className={`mxb-btn sm bng-claim ${free ? "paper" : "ghost"}`} href={href} onClick={go}>
+      Claim this name <span aria-hidden="true">→</span>
+    </a>
   );
 }
