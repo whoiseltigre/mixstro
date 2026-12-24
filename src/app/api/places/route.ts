@@ -58,11 +58,21 @@ async function fromOpenMeteo(q: string): Promise<{ places?: Place[] }> {
   try {
     const res = await fetch(`https://geocoding-api.open-meteo.com/v1/search?count=8&language=en&format=json&name=${encodeURIComponent(q)}`, { signal: AbortSignal.timeout(3000) });
     if (!res.ok) return {};
-    const { results = [] } = (await res.json()) as { results?: { name?: string; latitude?: number; longitude?: number; admin1?: string; country?: string; country_code?: string }[] };
+    const { results = [] } = (await res.json()) as {
+      results?: { name?: string; latitude?: number; longitude?: number; admin1?: string; admin2?: string; admin3?: string; admin4?: string; feature_code?: string; country?: string; country_code?: string }[];
+    };
     return {
-      places: results.map((r) =>
-        toPlace({ geometry: { coordinates: [r.longitude ?? NaN, r.latitude ?? NaN] }, properties: { name: r.name, state: r.admin1, country: r.country, countrycode: r.country_code } }),
-      ).filter((p): p is Place => p !== null),
+      places: results
+        // Places people live (towns, neighborhoods), not the park of the same name.
+        .filter((r) => !r.feature_code || /^(PPL|ADM)/.test(r.feature_code))
+        .map((r) =>
+          toPlace({
+            geometry: { coordinates: [r.longitude ?? NaN, r.latitude ?? NaN] },
+            // A neighborhood carries its city in admin3/admin4 ("Wicker Park" → Chicago).
+            properties: { name: r.name, city: r.admin4 ?? r.admin3, county: r.admin2 ? `${r.admin2} County` : undefined, state: r.admin1, country: r.country, countrycode: r.country_code },
+          }),
+        )
+        .filter((p): p is Place => p !== null),
     };
   } catch {
     return {};
