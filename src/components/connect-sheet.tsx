@@ -9,6 +9,7 @@ import { AboutQuote } from "@/components/prompt-cards";
 import { localDraft } from "@/lib/onboarding";
 
 import { Icon } from "@/components/icon";
+import { useHideTabBar } from "@/components/sheet";
 const MAX = 280;
 
 /** What the sheet needs to know about the person you're connecting with. */
@@ -56,6 +57,8 @@ export function ConnectSheet({ person, about, onClose, onSent }: { person: Conne
   const [own, setOwn] = useState("");
   const [error, setError] = useState("");
   const [pending, start] = useTransition();
+  // Opened from Home, where the apps' native tab bar would otherwise sit on top of the sheet.
+  useHideTabBar();
 
   useEffect(() => {
     connectReady().then((r) => setHasMusic((was) => was || r.hasMusic), () => {});
