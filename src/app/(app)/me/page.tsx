@@ -59,7 +59,7 @@ export default function Me() {
           <HeaderButton label="Edit profile" href="/onboarding/basics">
             <PencilIcon size={17} />
           </HeaderButton>
-          <HeaderButton label="Settings" href="/settings">
+          <HeaderButton label="Settings" href="/settings" prefetch>
             <GearIcon size={20} />
           </HeaderButton>
         </>
