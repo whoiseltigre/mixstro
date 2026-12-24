@@ -18,5 +18,9 @@
   "components/ui.tsx border-[#8E918F]": 1,
   "components/ui.tsx text-[#E3E3E3]": 1,
   "components/ui.tsx bg-[#1f1f20]": 1,
-  "components/ui.tsx border-[#E3E3E3]": 1
+  "components/ui.tsx border-[#E3E3E3]": 1,
+  "components/ui.tsx bg-[#FFFFFF]": 1,
+  "components/ui.tsx border-[#747775]": 1,
+  "components/ui.tsx text-[#1F1F1F]": 1,
+  "components/ui.tsx bg-[#F2F2F2]": 1
 }
