@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import { Wordmark } from "@/components/ui";
 import { redirect } from "next/navigation";
 import { getViewer } from "@/lib/people";
 import { SignInButtons } from "./sign-in-buttons";
+import { WelcomeCards } from "./welcome-cards";
 
 // app.mixstro.com's front door. The marketing homepage is mixstro.com; this page is the sign-in.
 const DESCRIPTION = "Sign in to Mixstro or create your free profile. Put every band you've played in on one page and find bandmates, jams and gigs.";
@@ -37,10 +37,10 @@ export default async function Welcome({ searchParams }: { searchParams: Promise<
   if (viewer) redirect(viewer.profile?.onboarded_at ? "/discover" : "/onboarding/basics");
   return (
     <main className="relative min-h-dvh flex flex-col md:grid md:grid-cols-[1.1fr_1fr]">
-      {/* Phones: the photo fills the top and fades into the sign-in. Wider screens: photo left, sign-in right. */}
-      <div className="absolute inset-x-0 top-0 h-[64dvh] md:sticky md:top-0 md:h-dvh">
-        <Image src="/photos/rock-red.jpg" alt="" fill priority sizes="(min-width: 768px) 55vw, 100vw" className="object-cover object-[50%_30%]" />
-        <div className="absolute inset-0 bg-[linear-gradient(180deg,rgb(15_13_11/0.55)_0%,rgb(15_13_11/0)_22%,rgb(15_13_11/0.65)_50%,#0F0D0B_78%)] md:bg-[linear-gradient(90deg,rgb(15_13_11/0)_55%,#0F0D0B_100%),linear-gradient(180deg,rgb(15_13_11/0.45)_0%,rgb(15_13_11/0)_25%)]" />
+      {/* Phones: two example cards fill the top and fade into the sign-in. Wider screens: cards left, sign-in right. */}
+      <div className="absolute inset-x-0 top-0 h-[58dvh] md:sticky md:top-0 md:h-dvh">
+        <WelcomeCards />
+        <div className="absolute inset-0 bg-[linear-gradient(180deg,rgb(15_13_11/0)_70%,#0F0D0B_100%)] md:bg-[linear-gradient(90deg,rgb(15_13_11/0)_70%,#0F0D0B_100%)]" />
       </div>
 
       <div className="relative flex-1 flex flex-col md:min-h-dvh md:px-12 lg:px-20 md:py-12">
