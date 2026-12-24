@@ -5,7 +5,7 @@ import { PlayButton } from "@/components/ui";
 import { Icon } from "@/components/icon";
 const BARS = [6, 12, 18, 10, 20, 16, 8, 14, 20, 12, 8, 17, 19, 11, 7, 15, 18, 10, 13, 20, 11, 16, 9, 14];
 
-/** The sample conversation shown in demo mode, with a voice note and a jam invite. */
+/** The example conversation: clearly labeled, and you can't write in it, so it never passes for a real chat. */
 export function DemoChat({ person: m }: { person: Musician }) {
   const first = m.name.split(" ")[0];
 
@@ -14,7 +14,10 @@ export function DemoChat({ person: m }: { person: Musician }) {
       <ChatHeader person={m} />
 
       <div className="flex-1 overflow-y-auto px-3.5 pt-4 pb-[90px] flex flex-col justify-end gap-2">
-        <div className="self-center text-caption text-smoke py-1">Connected today · 7:42 PM</div>
+        <div className="self-center mb-2 max-w-[300px] rounded-card bg-paper/8 px-4 py-3 text-center text-footnote text-smoke text-pretty">
+          <span className="block text-subhead font-semibold text-paper">Example chat</span>
+          This shows how a chat on Mixstro looks. {first} is an example, not a real person.
+        </div>
         <div className="self-end w-[236px] flex items-center gap-2.5 px-3 py-2.5 rounded-[20px_20px_6px_20px] bubble-own">
           <PlayButton size={34} label="Play your voice note" />
           <div aria-hidden="true" className="flex-1 flex items-center gap-0.5 h-[22px]">
@@ -37,16 +40,9 @@ export function DemoChat({ person: m }: { person: Musician }) {
         </div>
       </div>
 
-      <form className="glass fixed md:absolute z-20 left-1/2 -translate-x-1/2 md:translate-x-0 md:left-4 md:right-4 w-[calc(min(100%,440px)-24px)] md:w-auto bottom-[max(env(safe-area-inset-bottom),16px)] md:bottom-4 h-[54px] rounded-sheet flex items-center gap-2 px-[7px]">
-        <button type="button" aria-label="Attach a clip" className="size-11 rounded-full bg-riser flex items-center justify-center">
-          <Icon name="plus" size={20} />
-        </button>
-        <label htmlFor="msg" className="sr-only">Message</label>
-        <input id="msg" placeholder={`Message ${first}`} className="flex-1 h-10 bg-transparent text-body outline-none placeholder:text-smoke" />
-        <button type="button" aria-label="Record voice note" className="size-11 rounded-full bg-paper text-ink flex items-center justify-center">
-          <Icon name="microphone" size={18} />
-        </button>
-      </form>
+      <div className="glass fixed md:absolute z-20 left-1/2 -translate-x-1/2 md:translate-x-0 md:left-4 md:right-4 w-[calc(min(100%,440px)-24px)] md:w-auto bottom-[max(env(safe-area-inset-bottom),16px)] md:bottom-4 min-h-[54px] rounded-sheet flex items-center justify-center px-4 text-subhead text-smoke">
+        You can&apos;t message an example.
+      </div>
     </main>
   );
 }
