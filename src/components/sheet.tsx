@@ -59,6 +59,22 @@ export function useAnySheetOpen() {
   return open;
 }
 
+/**
+ * Hide the iPhone and Android apps' native tab bar while `open` is true. The bar is drawn above
+ * the web page, so any pop-up from the bottom must call this (Sheet does) or the bar covers it.
+ */
+export function useHideTabBar(open = true) {
+  useEffect(() => {
+    if (!open) return;
+    openSheets++;
+    window.dispatchEvent(new Event(SHEETS_EVENT));
+    return () => {
+      openSheets--;
+      window.dispatchEvent(new Event(SHEETS_EVENT));
+    };
+  }, [open]);
+}
+
 export function Sheet({ onClose, children, className, scrimClassName = "bg-ink/65", labelledBy, label, z = "z-50", center = true, handle = true, style }: Props) {
   const panel = useRef<HTMLDivElement>(null);
   const scrim = useRef<HTMLDivElement>(null);
@@ -70,15 +86,8 @@ export function Sheet({ onClose, children, className, scrimClassName = "bg-ink/6
   const pushed = useRef(false);
   const onClient = useSyncExternalStore(noSubscribe, () => true, () => false);
 
-  // Count open sheets, so the iPhone app's native tab bar (drawn above the page) steps aside.
-  useEffect(() => {
-    openSheets++;
-    window.dispatchEvent(new Event(SHEETS_EVENT));
-    return () => {
-      openSheets--;
-      window.dispatchEvent(new Event(SHEETS_EVENT));
-    };
-  }, []);
+  // The iPhone and Android apps' native tab bar (drawn above the page) steps aside.
+  useHideTabBar();
 
   // Rise in on the next frame so the transition runs from the closed position.
   useEffect(() => {
