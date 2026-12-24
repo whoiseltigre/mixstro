@@ -44,20 +44,21 @@ function addSongHref(username: string) {
 
 /**
  * The Connect sheet: every Connect carries a short note. Pick an opener (one tap sends it)
- * or write your own. If you have no song on your profile yet, it asks you to add one first,
- * because musicians answer people they can hear.
+ * or write your own. No song yet doesn't stop a new member: a line suggests adding one, because
+ * musicians answer people they can hear. Only if the server still asks for a song does the
+ * sheet switch to "Add a song first".
  */
 export function ConnectSheet({ person, about, onClose, onSent }: { person: ConnectPerson; about?: Prompt; onClose: () => void; onSent: () => void }) {
   const first = callName(person);
-  // A song already on your profile means you can Connect: open straight onto the openers instead of
-  // a "One sec…" that then swaps title and height. The server still has the final say on send.
-  const [ready, setReady] = useState<boolean | null>(() => (localDraft().clips.length > 0 ? true : null));
+  // Open straight onto the openers. `ready` turns false only if the server says a song is needed.
+  const [ready, setReady] = useState<boolean>(true);
+  const [hasMusic, setHasMusic] = useState<boolean>(() => localDraft().clips.length > 0);
   const [own, setOwn] = useState("");
   const [error, setError] = useState("");
   const [pending, start] = useTransition();
 
   useEffect(() => {
-    connectReady().then((r) => setReady((was) => (was && !r.hasMusic ? was : r.hasMusic)), () => setReady(true));
+    connectReady().then((r) => setHasMusic((was) => was || r.hasMusic), () => {});
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
@@ -78,22 +79,12 @@ export function ConnectSheet({ person, about, onClose, onSent }: { person: Conne
       <div className="sheet-up relative w-full md:max-w-[480px] max-h-[92dvh] overflow-y-auto rounded-t-sheet md:rounded-sheet bg-stage border border-paper/10 px-5 pt-5 pb-[max(20px,env(safe-area-inset-bottom))] flex flex-col gap-4">
         <div className="flex items-center justify-between gap-3">
           <h2 id="connect-title" className="text-title3 font-semibold">
-            {ready === null ? <span className="block h-6 w-44 rounded-full bg-paper/8 skeleton-shimmer" aria-label="Loading" /> : ready === false ? "Add a song first" : `Say hi to ${first}`}
+            {ready === false ? "Add a song first" : `Say hi to ${first}`}
           </h2>
           <button type="button" onClick={onClose} aria-label="Close" className="size-11 shrink-0 rounded-full bg-paper/8 flex items-center justify-center hover:bg-paper/14">
             <Icon name="x" size={14} />
           </button>
         </div>
-
-        {ready === null && (
-          // Same height as what comes next, so the sheet doesn't jump when it fills in.
-          <div aria-hidden="true" className="flex flex-col gap-2.5 pt-1">
-            <span className="block h-4 w-full rounded-full bg-paper/8 skeleton-shimmer" />
-            <span className="block h-4 w-11/12 rounded-full bg-paper/8 skeleton-shimmer" />
-            <span className="block h-4 w-2/3 rounded-full bg-paper/8 skeleton-shimmer" />
-            <span className="mt-2 block h-12 w-full rounded-full bg-paper/8 skeleton-shimmer" />
-          </div>
-        )}
 
         {ready === false && (
           <>
@@ -114,6 +105,13 @@ export function ConnectSheet({ person, about, onClose, onSent }: { person: Conne
               <AboutQuote about={aboutPrompt(about)} className="-mt-1" />
             ) : (
               <p className="text-subhead text-smoke -mt-2">A short note gets far more replies than a blank request. Tap one to send it.</p>
+            )}
+            {!hasMusic && (
+              <Link href={addSongHref(person.username)} className="-mt-1 flex items-center gap-2 text-footnote text-smoke">
+                <Icon name="music-notes" size={16} />
+                <span className="flex-1">Musicians reply far more when they can hear you.</span>
+                <span className="font-semibold text-paper">Add a song</span>
+              </Link>
             )}
             <ul className="flex flex-col gap-2">
               {openers(person, about).map((o) => (

@@ -446,19 +446,20 @@ html[data-native] .native-only {
 }
 
 /* iPhone app only: touch behaves like an app, not a web page. No gray flash on tap, no
-   "Copy / Look Up" or link preview on a long press of buttons and links, no accidental text
-   selection in the interface. Text people type or read in full (inputs, messages, bios)
-   stays selectable. */
+   "Copy / Look Up" or link preview on a long press, no web-style text selection anywhere in the
+   interface (headings included). Text fields and chat messages stay selectable. */
 html[data-native] {
   -webkit-tap-highlight-color: transparent;
   -webkit-text-size-adjust: 100%;
 }
-html[data-native] :is(a, button, [role="button"], nav, header, label, img, svg) {
+html[data-native] body {
   -webkit-touch-callout: none;
   -webkit-user-select: none;
   user-select: none;
 }
-html[data-native] :is(input, textarea, [contenteditable="true"]) {
+/* What you type, and messages you might want to copy (marked select-text), stay selectable. */
+html[data-native] :is(input, textarea, [contenteditable="true"], .select-text, .select-text *) {
+  -webkit-touch-callout: default;
   -webkit-user-select: text;
   user-select: text;
 }

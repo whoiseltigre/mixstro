@@ -97,17 +97,25 @@ export default function Me() {
 
         <AboutMe />
 
-        {origin && (
+        {/* Drawn on the first pass (the link fills in a beat later), so nothing below it moves. */}
           <div className="flex gap-2.5">
-            <SharePage username={handle} firstName={draft.firstName} mine url={`${origin}/@${handle}`} variant="solid" className="flex-1" />
+            <SharePage username={handle} firstName={draft.firstName} mine url={`${origin || "https://app.mixstro.com"}/@${handle}`} variant="solid" className="flex-1" />
             {/* Your profile exactly as other musicians see it in the app, with what's still missing. */}
             <ButtonLink href={`/m/${handle}`} variant="glass" size="md" className="shrink-0">
               Preview
             </ButtonLink>
           </div>
-        )}
       </div>
 
+      {/* Your bands and what you're open to load a moment after the page. Until both are in, hold the
+          column with a placeholder, so cards don't land in a different order or push a button under your thumb. */}
+      {!(projects.ready && extras.ready) ? (
+        <div aria-busy="true" aria-label="Loading your profile" className="flex flex-col gap-7 md:gap-9 min-w-0">
+          <div className="h-[120px] rounded-card-lg bg-stage skeleton-shimmer" />
+          <div className="h-[96px] rounded-card-lg bg-stage skeleton-shimmer" />
+          <div className="h-[96px] rounded-card-lg bg-stage skeleton-shimmer" />
+        </div>
+      ) : (
       <div className="flex flex-col gap-7 md:gap-9 min-w-0">
         <BandInvites />
         {projects.ready && [hasClips, projects.projects.length > 0, draft.influences.length > 0].filter((x) => !x).length >= 2 && <BuildCard />}
@@ -176,6 +184,7 @@ export default function Me() {
           <ChevronRight />
         </Link>
       </div>
+      )}
     </main>
     </>
   );

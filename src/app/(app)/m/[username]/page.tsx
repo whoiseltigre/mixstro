@@ -83,6 +83,7 @@ export default async function Profile({ params }: { params: Promise<{ username: 
           <h1 className="headline text-display-lg lg:text-display leading-[0.98] flex items-center gap-2">
             {m.name}
             {m.verified && <VerifiedMark size={26} className="text-paper" />}
+            {m.sample && <span className="ml-1 inline-flex h-7 px-3 items-center rounded-full bg-paper/12 text-footnote font-semibold tracking-normal text-paper">Example</span>}
           </h1>
         </div>
         {/* One quiet line of facts instead of a row of pills. */}
@@ -91,7 +92,8 @@ export default async function Profile({ params }: { params: Promise<{ username: 
             // Only what they told us, and only once: their Open to chips below are the exact answer, so
             // the broad "Open to paid and session work" line would just say it again (or contradict it).
             m.goals?.length && !openToLabels(extras.openTo).length ? <span key="l">{m.lookingFor}</span> : null,
-            (m.sample || (m.lastActiveAt && activityLabel(m.lastActiveAt))) && <ActivityBadge key="a" lastActiveAt={m.sample ? new Date() : m.lastActiveAt!} />,
+            // Examples never claim to be active: they aren't people.
+            !m.sample && m.lastActiveAt && activityLabel(m.lastActiveAt) && <ActivityBadge key="a" lastActiveAt={m.lastActiveAt} />,
             m.replyLabel && (
               <span key="r" className="text-gel-teal">
                 {m.replyLabel}
@@ -104,10 +106,18 @@ export default async function Profile({ params }: { params: Promise<{ username: 
         {m.bio && <p className="text-body leading-[1.5] text-paper/90 text-pretty whitespace-pre-line max-w-[560px]">{m.bio}</p>}
         <OpenToChips ids={extras.openTo} rate={extras.rate} />
         <ProfileLinks links={extras.links} />
-        <MutualsRow mutuals={mutuals} first={first} />
+        {!m.sample && <MutualsRow mutuals={mutuals} first={first} />}
         {status === "asked" && <QuickReplies otherId={m.id} username={m.username} first={first} note={connection?.note} about={connection?.about} />}
         {status === "expired" && <p className="text-subhead text-smoke">{first} didn&apos;t answer within a week, so that Connect closed. No hard feelings.</p>}
         {status === "declined" && <p className="text-subhead text-smoke">{first} said it&apos;s not the right fit this time. Good luck out there.</p>}
+        {m.sample && (
+          <div className="rounded-card-lg bg-stage border border-paper/10 p-4 flex flex-col gap-2">
+            <p className="text-callout font-semibold">This is an example.</p>
+            <p className="text-subhead text-smoke text-pretty">Real musicians near you show up here as they join. You can&apos;t Connect with or message an example.</p>
+            <Link href="/discover" className="press self-start min-h-11 flex items-center text-subhead font-semibold underline">Back to Home</Link>
+          </div>
+        )}
+        {!m.sample && (
         <div className="flex gap-2.5">
           {m.id === viewerId ? null : status === "connected" ? (
             <ButtonLink href={`/messages/${m.username}`} className="h-12 text-body">Message {first}</ButtonLink>
@@ -116,13 +126,12 @@ export default async function Profile({ params }: { params: Promise<{ username: 
           ) : status === "passed" || status === "declined" || status === "expired" ? null : (
             <ConnectButton person={m} asked={status === "asked"} label={status === "asked" ? `Connect with ${first}` : "Connect"} />
           )}
-          {(!viewerId || m.sample) && (
+          {!viewerId && (
             <ButtonLink href={`/messages/${m.username}`} variant="glass" className="h-12 text-body">Message</ButtonLink>
           )}
-          {!m.sample && (
-            <SharePage username={m.username} firstName={first} mine={m.id === viewerId} url={`${await requestOrigin()}/@${m.username}`} label={m.id === viewerId ? "Share your page" : undefined} className="h-12 shrink-0" />
-          )}
+          <SharePage username={m.username} firstName={first} mine={m.id === viewerId} url={`${await requestOrigin()}/@${m.username}`} label={m.id === viewerId ? "Share your page" : undefined} className="h-12 shrink-0" />
         </div>
+        )}
         {m.id === viewerId && !m.sample && (
           <SeenByOthers
             missing={[
@@ -193,11 +202,6 @@ export default async function Profile({ params }: { params: Promise<{ username: 
           </div>
         </section>
 
-        {m.sample && (
-          <p className="pt-2 text-footnote text-smoke">
-            This is an example profile. <Link href="/discover" className="underline">Back to Home</Link>
-          </p>
-        )}
       </div>
     </main>
   );
