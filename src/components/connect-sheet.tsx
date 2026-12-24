@@ -109,9 +109,9 @@ export function ConnectSheet({ person, about, onClose, onSent }: { person: Conne
         {ready && (
           <>
             {about ? (
-              <AboutQuote about={aboutPrompt(about)} className="-mt-1" />
+              <AboutQuote about={aboutPrompt(about)} />
             ) : (
-              <p className="text-subhead text-smoke -mt-2">A short note gets far more replies than a blank request. Tap one to send it.</p>
+              <p className="text-subhead text-smoke">A short note gets far more replies than a blank request. Tap one to send it.</p>
             )}
             {!hasMusic && (
               <Link href={addSongHref(person.username)} className="-mt-1 flex items-center gap-2 text-footnote text-smoke">
