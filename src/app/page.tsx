@@ -37,10 +37,12 @@ export default async function Welcome({ searchParams }: { searchParams: Promise<
   if (viewer) redirect(viewer.profile?.onboarded_at ? "/discover" : "/onboarding/basics");
   return (
     <main className="relative min-h-dvh flex flex-col md:grid md:grid-cols-[1.1fr_1fr]">
-      {/* Phones: the photo fills the top and fades into the sign-in. Wider screens: photo left, sign-in right. */}
-      <div className="absolute inset-x-0 top-0 h-[64dvh] md:sticky md:top-0 md:h-dvh">
-        <Image src="/photos/rock-red.jpg" alt="" fill priority sizes="(min-width: 768px) 55vw, 100vw" className="object-cover object-[50%_30%]" />
-        <div className="absolute inset-0 bg-[linear-gradient(180deg,rgb(15_13_11/0.55)_0%,rgb(15_13_11/0)_22%,rgb(15_13_11/0.65)_50%,#0F0D0B_78%)] md:bg-[linear-gradient(90deg,rgb(15_13_11/0)_55%,#0F0D0B_100%),linear-gradient(180deg,rgb(15_13_11/0.45)_0%,rgb(15_13_11/0)_25%)]" />
+      {/* Phones: the photo fills the whole screen and darkens under the words. Wider screens: photo left, sign-in right. */}
+      <div className="absolute inset-0 md:sticky md:top-0 md:h-dvh">
+        <Image src="/photos/bass-blue.jpg" alt="" fill priority sizes="(min-width: 768px) 55vw, 100vw" className="object-cover object-[40%_30%]" />
+        <div className="absolute inset-0 bg-[linear-gradient(180deg,rgb(15_13_11/0.45)_0%,rgb(15_13_11/0)_18%)] md:bg-[linear-gradient(90deg,rgb(15_13_11/0)_55%,#0F0D0B_100%),linear-gradient(180deg,rgb(15_13_11/0.45)_0%,rgb(15_13_11/0)_25%)]" />
+        {/* Darkens a fixed height from the bottom, so the words stay readable on short phones too. */}
+        <div className="absolute inset-x-0 bottom-0 h-[520px] bg-[linear-gradient(180deg,rgb(15_13_11/0)_0%,rgb(15_13_11/0.82)_40%,#0F0D0B_75%)] md:hidden" />
       </div>
 
       <div className="relative flex-1 flex flex-col md:min-h-dvh md:px-12 lg:px-20 md:py-12">

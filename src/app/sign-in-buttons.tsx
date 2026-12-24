@@ -80,7 +80,8 @@ export function SignInButtons() {
           <AppleIcon /> Continue with Apple
         </Button>
       )}
-      <GoogleButton onClick={() => oauth("google")} />
+      {/* With no Apple button above it, Google is the main action, so it takes the light style. */}
+      <GoogleButton theme={showApple ? "dark" : "light"} onClick={() => oauth("google")} />
       <ButtonLink variant="glass" href="/auth/email">
         Continue with email
       </ButtonLink>

@@ -376,14 +376,17 @@ export function VerifiedMark({ size = 18, className }: { size?: number; classNam
  * Google's own "Continue with Google" button (dark theme): #131314 fill, #8E918F stroke,
  * #E3E3E3 Roboto Medium label, the full-colour G on the left. Pill shape is one of their approved shapes.
  */
-export function GoogleButton({ className, ...props }: ComponentProps<"button">) {
+/** Google's own button spec: dark by default, light where it is the screen's main action. */
+export function GoogleButton({ className, theme = "dark", ...props }: ComponentProps<"button"> & { theme?: "dark" | "light" }) {
   return (
     <button
       type="button"
       {...props}
       className={cx(
         base,
-        "bg-[#131314] border border-[#8E918F] text-[#E3E3E3] text-body font-medium gap-3 hover:bg-[#1f1f20] hover:border-[#E3E3E3]",
+        theme === "light"
+          ? "bg-[#FFFFFF] border border-[#747775] text-[#1F1F1F] text-body font-medium gap-3 hover:bg-[#F2F2F2]"
+          : "bg-[#131314] border border-[#8E918F] text-[#E3E3E3] text-body font-medium gap-3 hover:bg-[#1f1f20] hover:border-[#E3E3E3]",
         className,
       )}
       style={{ fontFamily: "var(--font-roboto), Roboto, Arial, sans-serif" }}
