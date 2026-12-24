@@ -97,9 +97,10 @@ export function ProfileButton({ tabIndex }: { tabIndex?: number }) {
 const glassButton = "hit-slop relative glass size-10 rounded-full flex items-center justify-center shrink-0";
 
 /** A round glass button for a tab's top bar (link or action). */
-export function HeaderButton({ label, href, onClick, children }: { label: string; href?: string; onClick?: () => void; children: ReactNode }) {
+/** `prefetch`: load the whole page ahead (not just its loading shell), so it opens without a skeleton. */
+export function HeaderButton({ label, href, onClick, prefetch, children }: { label: string; href?: string; onClick?: () => void; prefetch?: boolean; children: ReactNode }) {
   return href ? (
-    <Link href={href} aria-label={label} data-haptic="tap" className={glassButton}>
+    <Link href={href} aria-label={label} data-haptic="tap" prefetch={prefetch ? true : undefined} className={glassButton}>
       {children}
     </Link>
   ) : (
