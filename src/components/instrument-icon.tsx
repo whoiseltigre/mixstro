@@ -1,17 +1,18 @@
 /**
  * Solid instrument icons, one per family, on a 64px grid with the optical padding built in.
  * Drawn in currentColor so the parent sets the color (Sundy's set, 2026-12-23).
+ * Guitar is acoustic, Keys shows four big keys and Strings drops the bow, so each reads at 24px.
  */
 const ART: Record<string, React.ReactNode> = {
   Guitar: (
-    <g transform="translate(2 2) scale(.9375) rotate(-34 32 32)">
-      <path d="M-2 32C-2 23 5 18 13 20C19 22 21 17 27 20Q32 22 32 29.5H54L56 27.5H65V36.5H56L54 34.5H30Q26 40 34 39Q31 46 23 44C17 42 16 45 10 45C3 45 -2 40 -2 32Z M12 26H16V37H12Z M21 26H25V37H21Z M6 36a1.6 1.6 0 1 0 3.2 0a1.6 1.6 0 1 0 -3.2 0 M10 40a1.6 1.6 0 1 0 3.2 0a1.6 1.6 0 1 0 -3.2 0" fillRule="evenodd" />
-      <rect x={54.75} y={25} width={2.5} height={4} rx={1} />
-      <rect x={54.75} y={35} width={2.5} height={4} rx={1} />
-      <rect x={58.75} y={25} width={2.5} height={4} rx={1} />
-      <rect x={58.75} y={35} width={2.5} height={4} rx={1} />
-      <rect x={62.75} y={25} width={2.5} height={4} rx={1} />
-      <rect x={62.75} y={35} width={2.5} height={4} rx={1} />
+    <g transform="translate(33 31) rotate(40) scale(1.08) translate(-32 -29)">
+      <path d="M32 18C26 18 22 21 22 26C22 29 24 31 24 33C24 35 19 37 19 44C19 52 25 58 32 58C39 58 45 52 45 44C45 37 40 35 40 33C40 31 42 29 42 26C42 21 38 18 32 18Z M27.5 32a4.5 4.5 0 1 0 9 0a4.5 4.5 0 1 0 -9 0Z M27 47H37V49.6H27Z" fillRule="evenodd" />
+      <rect x={29.6} y={5} width={4.8} height={15} />
+      <rect x={28.4} y={0} width={7.2} height={7} rx={1.5} />
+      <rect x={25.6} y={1.2} width={3} height={1.8} rx={0.6} />
+      <rect x={25.6} y={4.2} width={3} height={1.8} rx={0.6} />
+      <rect x={35.4} y={1.2} width={3} height={1.8} rx={0.6} />
+      <rect x={35.4} y={4.2} width={3} height={1.8} rx={0.6} />
     </g>
   ),
   Bass: (
@@ -36,7 +37,7 @@ const ART: Record<string, React.ReactNode> = {
   ),
   Keys: (
     <>
-      <path d="M7 20H57Q60 20 60 23V41Q60 44 57 44H7Q4 44 4 41V23Q4 20 7 20Z M10 20V35H11V44H13V35H14V20Z M18 20V35H19V44H21V35H22V20Z M27 20V44H29V20Z M34 20V35H35V44H37V35H38V20Z M42 20V35H43V44H45V35H46V20Z M50 20V35H51V44H53V35H54V20Z" fillRule="evenodd" />
+      <path d="M8 12H56Q60 12 60 16V48Q60 52 56 52H8Q4 52 4 48V16Q4 12 8 12Z M4 18.5H60V20.5H4Z M13.5 20.5V38H16.9V52H19.1V38H22.5V20.5Z M27.5 20.5V38H30.9V52H33.1V38H36.5V20.5Z M44.9 20.5V52H47.1V20.5Z" fillRule="evenodd" />
     </>
   ),
   Vocals: (
@@ -46,11 +47,10 @@ const ART: Record<string, React.ReactNode> = {
     </>
   ),
   Strings: (
-    <g transform="translate(2 2) scale(.9375) rotate(32 32 32)">
+    <g transform="translate(32 32) scale(1.12) translate(-26 -32.5)">
       <path d="M23 9H29V14H28V24C34 22 39 27 35 32Q29 36 36 39C45 48 35 56 26 56C17 56 7 48 16 39Q23 36 17 32C13 27 18 22 24 24V14H23Z M24.5 27V38H27.5V27Z M22.5 44L26 52 29.5 44Z" fillRule="evenodd" />
       <rect x={20} y={13} width={12} height={2.5} rx={1} />
       <rect x={20} y={18} width={12} height={2.5} rx={1} />
-      <rect x={43} y={11} width={3.5} height={42} rx={1.5} />
     </g>
   ),
   Horns: (
