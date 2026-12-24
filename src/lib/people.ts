@@ -822,6 +822,7 @@ export type Stage = {
   hasPhoto: boolean;
   hasSong: boolean;
   hasProject: boolean;
+  hasInfluences: boolean;
 };
 
 /** What's on your page so far, for Your stage on Home. Null in demo mode or without a profile. */
@@ -831,7 +832,7 @@ export const getStage = cache(async (): Promise<Stage | null> => {
   const p = viewer?.profile;
   // Demo mode (no database): a sample page, so Home shows Your stage as a new musician sees it.
   if (!viewer && !isSupabaseConfigured) {
-    return { firstName: "Sundy", username: "sundy", photo: "/photos/you-ibanez.jpg", headline: "Guitar · Indie · Silver Lake", hasPhoto: true, hasSong: false, hasProject: false };
+    return { firstName: "Sundy", username: "sundy", photo: "/photos/you-ibanez.jpg", headline: "Guitar · Indie · Silver Lake", hasPhoto: true, hasSong: false, hasProject: false, hasInfluences: true };
   }
   if (!viewer || !p) return null;
   const [{ count: clips }, { count: tracks }, { count: projects }] = await Promise.all([
@@ -848,6 +849,7 @@ export const getStage = cache(async (): Promise<Stage | null> => {
     hasPhoto: Boolean(p.avatar_url),
     hasSong: Boolean(clips || tracks),
     hasProject: Boolean(projects),
+    hasInfluences: viewer.influences.length > 0,
   };
 });
 

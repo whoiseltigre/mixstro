@@ -69,10 +69,21 @@ export function LocationField({ draft, update }: { draft: Draft; update: (patch:
 
   return (
     <div className="flex flex-col gap-3">
+      {/* Location first, typing as the backup. */}
+      <button
+        type="button"
+        onClick={useMyLocation}
+        disabled={locating}
+        className="press self-start h-11 px-4 rounded-full font-semibold text-subhead border-[1.5px] inline-flex items-center gap-2 disabled:opacity-60"
+        style={{ borderColor: GLOW, background: `color-mix(in srgb, ${GLOW} 18%, var(--color-stage))` }}
+      >
+        <Icon name="map-pin" size={14} />
+        {locating ? "Finding you…" : "Use my location"}
+      </button>
       <Field
         id="hood"
         label="Where you're based"
-        placeholder="Echo Park, Los Angeles"
+        placeholder="Or type it: Echo Park, Los Angeles"
         autoComplete="off"
         value={draft.neighborhood}
         onChange={(e) => {
@@ -96,16 +107,6 @@ export function LocationField({ draft, update }: { draft: Draft; update: (patch:
           ))}
         </ul>
       )}
-      <button
-        type="button"
-        onClick={useMyLocation}
-        disabled={locating}
-        className="press self-start h-11 px-4 rounded-full font-semibold text-subhead border-[1.5px] inline-flex items-center gap-2 disabled:opacity-60"
-        style={{ borderColor: GLOW, background: `color-mix(in srgb, ${GLOW} 18%, var(--color-stage))` }}
-      >
-        <Icon name="map-pin" size={14} />
-        {locating ? "Finding you…" : "Use my location"}
-      </button>
     </div>
   );
 }

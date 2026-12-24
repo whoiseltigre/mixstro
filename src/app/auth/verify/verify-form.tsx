@@ -30,7 +30,7 @@ export function VerifyForm() {
     setError(undefined);
     const supabase = createClient();
     if (!supabase) {
-      router.push("/onboarding/who");
+      router.push("/onboarding/basics");
       return;
     }
     let { data: auth, error } = await supabase.auth.verifyOtp({ email, token, type: "email" });
@@ -46,7 +46,7 @@ export function VerifyForm() {
       return;
     }
     const { data } = await supabase.from("profiles").select("onboarded_at").eq("id", auth.user.id).maybeSingle();
-    router.replace(data?.onboarded_at ? "/discover" : "/onboarding/who");
+    router.replace(data?.onboarded_at ? "/discover" : "/onboarding/basics");
   }
 
   async function resend() {
