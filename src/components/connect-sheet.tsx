@@ -81,8 +81,11 @@ export function ConnectSheet({ person, about, onClose, onSent }: { person: Conne
   return (
     <div className="fixed inset-0 z-50 flex items-end md:items-center justify-center" role="dialog" aria-modal="true" aria-labelledby="connect-title">
       <button type="button" aria-label="Close" onClick={onClose} className="sheet-scrim absolute inset-0 bg-ink/70 backdrop-blur-sm" />
-      <div className="sheet-up relative w-full md:max-w-[480px] max-h-[92dvh] overflow-y-auto rounded-t-sheet md:rounded-sheet bg-stage border border-paper/10 px-5 pt-5 pb-[max(20px,env(safe-area-inset-bottom))] flex flex-col gap-4">
-        <div className="flex items-center justify-between gap-3">
+      {/* Header and the Send Connect footer stay put; only the middle scrolls, so the button is on
+          screen the moment the sheet opens, on small phones and with the keyboard up (the apps
+          shrink the page for the keyboard, and 92dvh follows). */}
+      <div className="sheet-up relative w-full md:max-w-[480px] max-h-[92dvh] overflow-hidden rounded-t-sheet md:rounded-sheet bg-stage border border-paper/10 flex flex-col">
+        <div className="shrink-0 px-5 pt-5 pb-3 flex items-center justify-between gap-3">
           <h2 id="connect-title" className="text-title3 font-semibold">
             {ready === false ? "Add a song first" : `Say hi to ${first}`}
           </h2>
@@ -91,6 +94,7 @@ export function ConnectSheet({ person, about, onClose, onSent }: { person: Conne
           </button>
         </div>
 
+        <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain px-5 pb-4 flex flex-col gap-4">
         {ready === false && (
           <>
             <p className="text-callout text-smoke text-pretty">
@@ -107,9 +111,9 @@ export function ConnectSheet({ person, about, onClose, onSent }: { person: Conne
         {ready && (
           <>
             {about ? (
-              <AboutQuote about={aboutPrompt(about)} className="-mt-1" />
+              <AboutQuote about={aboutPrompt(about)} />
             ) : (
-              <p className="text-subhead text-smoke -mt-2">A short note gets far more replies than a blank request. Tap one to send it.</p>
+              <p className="text-subhead text-smoke">A short note gets far more replies than a blank request. Tap one to send it.</p>
             )}
             {!hasMusic && (
               <Link href={addSongHref(person.username)} className="-mt-1 flex items-center gap-2 text-footnote text-smoke">
@@ -144,18 +148,24 @@ export function ConnectSheet({ person, about, onClose, onSent }: { person: Conne
                 placeholder={`What would you like to play with ${first}?`}
                 className="field field-inset p-3.5 text-body leading-[1.45] resize-none"
               />
-              <button
-                type="button"
-                disabled={pending || own.trim().length < 2}
-                onClick={() => send(own)}
-                className="h-12 rounded-full bg-paper text-ink text-body font-semibold disabled:opacity-40"
-              >
-                {pending ? "Sending…" : "Send"}
-              </button>
             </div>
-            {error && <p role="alert" className="text-footnote text-danger">{error}</p>}
           </>
         )}
+        </div>
+        {ready && (
+          <div className="shrink-0 border-t border-paper/10 px-5 pt-3 pb-[max(16px,env(safe-area-inset-bottom))] flex flex-col gap-2">
+            {error && <p role="alert" className="text-footnote text-danger">{error}</p>}
+            <button
+              type="button"
+              disabled={pending || own.trim().length < 2}
+              onClick={() => send(own)}
+              className="h-12 rounded-full bg-paper text-ink text-body font-semibold disabled:opacity-40"
+            >
+              {pending ? "Sending…" : "Send"}
+            </button>
+          </div>
+        )}
+        {ready === false && <div className="shrink-0 h-[max(16px,env(safe-area-inset-bottom))]" />}
       </div>
     </div>
   );
