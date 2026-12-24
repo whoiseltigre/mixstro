@@ -22,23 +22,3 @@ export async function sendFeedback(body: string) {
   const { error } = await viewer.supabase.from("feedback").insert({ profile_id: viewer.id, kind: "note", body: text });
   return error ? { error: "That didn't send. Try again." } : {};
 }
-
-/** Whether the one-time 14-day survey should show. */
-export async function surveyDue() {
-  const viewer = await getViewer();
-  if (!viewer) return false;
-  const { data } = await viewer.supabase.rpc("pmf_survey_due");
-  return data === true;
-}
-
-/** "How would you feel if you could no longer use Mixstro?" plus what they'd use instead. */
-export async function answerSurvey(disappointment: "very" | "somewhat" | "not", instead: string) {
-  if (!["very", "somewhat", "not"].includes(disappointment)) return { error: "Pick one." };
-  const viewer = await getViewer();
-  if (!viewer) return { error: "You're signed out." };
-  const { error } = await viewer.supabase
-    .from("feedback")
-    .insert({ profile_id: viewer.id, kind: "pmf_survey", disappointment, instead: instead.trim().slice(0, 280) || null });
-  // Already answered (unique per person) counts as done.
-  return error && error.code !== "23505" ? { error: "That didn't save. Try again." } : {};
-}
