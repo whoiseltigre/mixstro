@@ -26,14 +26,14 @@ export function activeProvider(): Provider {
 export async function searchArtistsRemote(q: string): Promise<Artist[]> {
   const term = q.trim();
   if (!term) return [];
-  if (activeProvider() !== "apple") return rankArtists(term, await deezerSearch(term)).slice(0, LIMIT).map(({ id, name, image }) => ({ id, name, image }));
+  if (activeProvider() !== "apple") return rankArtists(term, await deezerSearch(term)).slice(0, LIMIT).map(({ id, name, image, fans }) => ({ id, name, image, fans }));
   // Both at once. Apple's list has the best photos but no sense of who's famous, so "radio" put a
   // tiny act called Radio above Radiohead and "beyon" never found Beyoncé. Deezer knows fan counts
   // and fills in names Apple missed. Ids are name slugs on both, so they merge cleanly.
   const [apple, deezer] = await Promise.allSettled([searchApple(term), deezerSearch(term)]);
   if (apple.status === "rejected" && deezer.status === "rejected") throw apple.reason;
   const found = mergeHits(apple.status === "fulfilled" ? apple.value : [], deezer.status === "fulfilled" ? deezer.value : []);
-  return rankArtists(term, found).slice(0, LIMIT).map(({ id, name, image }) => ({ id, name, image }));
+  return rankArtists(term, found).slice(0, LIMIT).map(({ id, name, image, fans }) => ({ id, name, image, fans }));
 }
 
 type Ranked = Artist & { fans?: number };

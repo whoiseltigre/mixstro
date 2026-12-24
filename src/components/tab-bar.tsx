@@ -39,6 +39,16 @@ export function TabBar() {
   const [creating, setCreating] = useState(false);
   const unread = useUnread(path);
   const native = useNativeTabBar(path, creating, unread, () => setCreating(true));
+  // Tabs open without a loading screen: once a tab has drawn, quietly fetch the whole of the other
+  // tabs (not just their loading shells), like a native app keeps its tabs in memory. Next keeps
+  // these for a few minutes and drops them on any save, so it's one fetch per tab, not a stream.
+  const router = useRouter();
+  useEffect(() => {
+    const t = setTimeout(() => {
+      for (const tab of TABS) if (tab.href !== path) router.prefetch(tab.href, { kind: "full" as never });
+    }, 1200);
+    return () => clearTimeout(t);
+  }, [path, router]);
   // Create opens from the glass + in each tab's top bar (components/tab-header.tsx), the way
   // Apple Music keeps actions up top instead of a floating button over the content.
   useEffect(() => {

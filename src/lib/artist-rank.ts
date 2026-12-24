@@ -26,7 +26,7 @@ function norm(s: string) {
 export function rankArtists<T extends Ranked>(term: string, all: T[]): T[] {
   const q = norm(term);
   if (!q) return all;
-  const list = dropSpinoffs(q, all);
+  const list = dropLookalikes(q, dropSpinoffs(q, all));
   const tier = (name: string) => {
     const n = norm(name);
     if (n === q) return 0;
@@ -69,3 +69,17 @@ export function mergeHits(apple: Ranked[], deezer: Ranked[]): Ranked[] {
   return [...merged, ...deezer.filter((d) => !have.has(d.id))];
 }
 
+
+/**
+ * Streaming catalogs also hold uploads that borrow a famous name: "radiohead" brought back
+ * Radiohead, "Radio Head" and "BeccaDaRadioheadGirl" side by side, and nothing said which was real.
+ * When what you typed is a big artist's exact name, drop tiny acts whose name is that name with
+ * the spaces moved or something stuck on. Unknown fan counts count as tiny.
+ */
+export function dropLookalikes<T extends Ranked>(q: string, list: T[]): T[] {
+  const squash = (s: string) => norm(s).replace(/ /g, "");
+  const top = list.find((a) => norm(a.name) === q && (a.fans ?? 0) >= 50_000);
+  if (!top) return list;
+  const key = squash(top.name);
+  return list.filter((a) => a === top || !squash(a.name).includes(key) || (a.fans ?? 0) >= Math.max(5_000, (top.fans ?? 0) / 100));
+}

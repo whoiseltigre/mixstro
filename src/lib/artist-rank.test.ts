@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { mergeHits, rankArtists } from "./artist-rank.ts";
+import { dropLookalikes, mergeHits, rankArtists } from "./artist-rank.ts";
 
 const names = (xs: { name: string }[]) => xs.map((x) => x.name);
 
@@ -36,4 +36,16 @@ test("merge keeps Apple's photo and adds Deezer's fans and missing names", () =>
     { id: "beyonce", name: "Beyoncé", image: "b.jpg", fans: 30_000_000 },
   ]);
   assert.equal(rankArtists("beyon", merged)[0].name, "Beyoncé");
+});
+
+test("look-alike uploads of a big artist's name are dropped", () => {
+  const hits = [
+    { id: "radiohead", name: "Radiohead", fans: 3_000_000 },
+    { id: "radio-head", name: "Radio Head", fans: 40 },
+    { id: "beccadaradioheadgirl", name: "BeccaDaRadioheadGirl" },
+    { id: "radiohead-tribute", name: "Radiohead Tribute Orchestra", fans: 90_000 },
+  ];
+  assert.deepEqual(dropLookalikes("radiohead", hits).map((a) => a.id), ["radiohead", "radiohead-tribute"]);
+  // No big exact match: nothing is dropped.
+  assert.equal(dropLookalikes("radio head", hits.slice(1)).length, 3);
 });

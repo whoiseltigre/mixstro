@@ -136,7 +136,11 @@ export default function Influences() {
                 <li key={a.id}>
                   <button type="button" onClick={() => add(a)} className="w-full flex items-center gap-3 p-2 rounded-xl hover:bg-paper/5 text-left">
                     <ArtistAvatar artist={a} size={40} />
-                    <span className="flex-1 text-callout">{a.name}</span>
+                    <span className="flex-1 min-w-0 flex flex-col">
+                      <span className="text-callout truncate">{a.name}</span>
+                      {/* How big they are, so the real artist stands out from uploads with a similar name. */}
+                      {fansLabel(a) && <span className="text-caption text-smoke">{fansLabel(a)}</span>}
+                    </span>
                     <span className="text-footnote text-smoke pr-1">Add</span>
                   </button>
                 </li>
@@ -312,4 +316,10 @@ function useArtistSearch(q: string) {
 
   // Still waiting on the answer for what's typed now (the last results stay up meanwhile).
   return { artists: term ? found.artists : [], loading: Boolean(term) && found.q !== term };
+}
+
+/** "2.4M fans" from the search provider, or nothing when it doesn't know. */
+function fansLabel(a: Artist & { fans?: number }) {
+  if (!a.fans || a.fans < 1000) return "";
+  return `${new Intl.NumberFormat("en-US", { notation: "compact", maximumFractionDigits: 1 }).format(a.fans)} fans`;
 }
