@@ -1,5 +1,6 @@
 "use client";
 
+import { NoPhoto } from "@/components/no-photo";
 import { HighlightList } from "@/components/profile-extras";
 import { useMyExtras } from "@/lib/extras-store";
 import { OPEN_TO } from "@/lib/open-to";
@@ -70,7 +71,7 @@ export default function Me() {
           Settings is the gear. From 768px the photo and basics stay pinned on the left. */}
       <div className="flex flex-col gap-5 md:sticky md:top-[96px]">
         <div className="relative">
-          <PhotoPicker url={draft.avatarUrl} name={draft.firstName} onSaved={(avatarUrl) => update({ avatarUrl })} />
+          <PhotoPicker url={draft.avatarUrl} instrument={draft.mainInstrument ?? draft.instruments[0]} onSaved={(avatarUrl) => update({ avatarUrl })} />
           <div className="hidden md:flex absolute top-3 right-3 gap-2">
             <Link href="/onboarding/basics" aria-label="Edit profile" className="glass-thick size-11 rounded-full flex items-center justify-center">
               <PencilIcon size={17} />
@@ -282,7 +283,7 @@ function OpenToPicker({ selected, onToggle }: { selected: string[]; onToggle: (i
 }
 
 /** Your photo, full width like everyone else sees it. Tap "Change photo" to swap it; it uploads and saves straight away. */
-function PhotoPicker({ url, name, onSaved }: { url?: string; name: string; onSaved: (url: string) => void }) {
+function PhotoPicker({ url, instrument, onSaved }: { url?: string; instrument?: string; onSaved: (url: string) => void }) {
   const input = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -307,9 +308,7 @@ function PhotoPicker({ url, name, onSaved }: { url?: string; name: string; onSav
         // eslint-disable-next-line @next/next/no-img-element
         <img src={url} alt="" referrerPolicy="no-referrer" className={`absolute inset-0 size-full object-cover object-[50%_28%] transition ${busy ? "opacity-40" : ""}`} />
       ) : (
-        <span aria-hidden="true" className="absolute inset-0 flex items-center justify-center headline text-paper/15" style={{ fontSize: 140, background: "radial-gradient(90% 70% at 50% 0%, rgb(255 172 186 / 0.35), transparent 75%)" }}>
-          {name[0]?.toUpperCase()}
-        </span>
+        <NoPhoto instrument={instrument} iconSize={140} />
       )}
       <span className="absolute inset-0 bg-[linear-gradient(180deg,rgb(15_13_11/0.35),transparent_28%,transparent_48%,rgb(15_13_11/0.96))]" />
       <button

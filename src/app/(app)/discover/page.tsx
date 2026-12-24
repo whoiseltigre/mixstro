@@ -7,6 +7,7 @@ import { PostCard } from "@/components/post-card";
 import { SectionTitle, buttonClass } from "@/components/ui";
 import { Bone } from "@/components/skeletons";
 import { EarlyArea } from "@/components/early-area";
+import { WelcomeBack } from "@/components/welcome-back";
 import { RoleAlertCard } from "@/components/role-alert";
 import { RemoteLane } from "@/components/remote-lane";
 import { getBoardPreview } from "@/lib/board";
@@ -36,6 +37,7 @@ export default function Home() {
         style={{ background: "radial-gradient(#B5C5FF, transparent 70%)" }}
       />
       <HomeHeader />
+      <WelcomeBack />
 
       {/* A new city leads with the honest "you're early" card and the nearest real musicians. */}
       <Suspense fallback={null}>

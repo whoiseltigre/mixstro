@@ -62,7 +62,12 @@ export function PostCard({ post: p }: { post: BoardPost }) {
         <span className="absolute top-3 left-3 h-7 px-2.5 rounded-full text-caption font-semibold tracking-[0.06em] uppercase text-ink flex items-center" style={{ background: color }}>
           {p.kind}
         </span>
-        {p.isNew && !p.mine && <span className="absolute top-3 right-3 glass-thick h-7 px-2.5 rounded-full text-caption font-semibold flex items-center">New</span>}
+        {/* Examples say so on the card itself, wherever the card shows up. */}
+        {p.sample ? (
+          <span className="absolute top-3 right-3 glass-thick h-7 px-2.5 rounded-full text-caption font-semibold flex items-center">Example</span>
+        ) : (
+          p.isNew && !p.mine && <span className="absolute top-3 right-3 glass-thick h-7 px-2.5 rounded-full text-caption font-semibold flex items-center">New</span>
+        )}
         <span className="absolute left-3 bottom-3 glass-thick h-8 pl-1 pr-3 rounded-full flex items-center gap-2 min-w-0 max-w-[62%]">
           <span className="relative size-6 rounded-full overflow-hidden shrink-0">
             <PersonPhoto person={p.author} sizes="24px" initialsSize={10} />

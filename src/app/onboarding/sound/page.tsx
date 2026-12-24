@@ -1,5 +1,6 @@
 "use client";
 
+import { haptic } from "@/lib/haptics";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { ClipCard } from "@/components/clip-card";
@@ -75,7 +76,11 @@ export default function Sound() {
     }
     const r = await saveProfile(toSave);
     setSaving(false);
-    if (r.error) return setError(r.error);
+    if (r.error) {
+      haptic("warning");
+      return setError(r.error);
+    }
+    if (toSave.clips.some((c) => c.kind === "clip")) haptic("success");
     router.push(next);
   }
 

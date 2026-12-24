@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { SharePage, hasSharedPage } from "@/components/share-page";
-import { CreateButton, NativeOnly, TabHeader } from "@/components/tab-header";
+import { CreateButton, HeaderButton, NativeOnly, TabHeader } from "@/components/tab-header";
 import { ChevronRight, buttonClass } from "@/components/ui";
 import type { Stage } from "@/lib/people";
 import { useDraft } from "@/lib/onboarding";
@@ -17,9 +17,15 @@ export function HomeHeader() {
       title="Home"
       stacked
       actions={
-        <NativeOnly>
-          <CreateButton />
-        </NativeOnly>
+        <>
+          {/* Look up a musician, band or venue by name: phones have no search in the tab bar. */}
+          <HeaderButton label="Search" href="/search">
+            <Icon name="magnifying-glass" size={20} />
+          </HeaderButton>
+          <NativeOnly>
+            <CreateButton />
+          </NativeOnly>
+        </>
       }
       desktop={<HomeGreeting />}
     />
