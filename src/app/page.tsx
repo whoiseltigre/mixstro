@@ -61,12 +61,12 @@ export default async function Welcome({ searchParams }: { searchParams: Promise<
             ) : (
               <>
                 <h1 className={HEADLINE}>
-                  Where musicians
+                  Find bandmates
                   <br />
-                  meet.
+                  and gigs near you.
                 </h1>
                 <p className="max-w-[320px] md:max-w-[400px] text-body md:text-body-lg leading-[1.45] text-smoke text-pretty">
-                  Show off your whole musical journey, find the people to start or fill out a band, and meet the musicians and gigs near you.
+                  Meet the musicians around you, fill out a band, and put everything you&apos;ve played on one page. Free.
                 </p>
               </>
             )}

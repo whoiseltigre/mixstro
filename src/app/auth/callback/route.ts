@@ -21,5 +21,5 @@ export async function GET(request: NextRequest) {
     .eq("id", auth.user.id)
     .maybeSingle();
   if (!data?.onboarded_at) return redirectTo("/onboarding/basics");
-  return redirectTo(safeNext ?? "/discover");
+  return redirectTo(safeNext ?? "/discover?welcome=back");
 }

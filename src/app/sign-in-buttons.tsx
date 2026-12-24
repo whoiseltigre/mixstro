@@ -52,7 +52,7 @@ export function SignInButtons() {
         const { data, error } = await supabase.auth.signInWithIdToken({ provider: "apple", token: apple.token, nonce: apple.nonce });
         if (error || !data.user) return setError(error?.message ?? "Apple sign-in didn't finish. Try again.");
         const { data: profile } = await supabase.from("profiles").select("onboarded_at").eq("id", data.user.id).maybeSingle();
-        router.replace(profile?.onboarded_at ? "/discover" : "/onboarding/basics");
+        router.replace(profile?.onboarded_at ? "/discover?welcome=back" : "/onboarding/basics");
         return;
       }
       const { data, error } = await supabase.auth.signInWithOAuth({

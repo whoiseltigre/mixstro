@@ -1,5 +1,7 @@
 "use client";
 
+import { NoPhoto } from "@/components/no-photo";
+import { haptic } from "@/lib/haptics";
 import { useEffect, useState } from "react";
 import { ArtistAvatar } from "@/components/artist-avatar";
 import { Button, ButtonLink } from "@/components/ui";
@@ -45,9 +47,11 @@ export default function Done() {
         if (r.error) {
           setError(r.error);
           setState("error");
+          haptic("warning");
         } else {
           setBandPage(savedBandPageId());
           setState("saved");
+          haptic("success");
           countGeneratorSignup();
           // No router.refresh() here: if that background fetch fails, Next falls back to reloading the
           // whole page, which the iPhone app showed as "This page missed its cue". Every way on from
@@ -88,9 +92,9 @@ export default function Done() {
                 // eslint-disable-next-line @next/next/no-img-element
                 <img src={draft.avatarUrl} alt="" className="size-full object-cover" />
               ) : (
-                // No photo yet: the same big initial your Profile shows, not an empty grey box.
-                <span aria-hidden="true" className="size-full flex items-center justify-center headline text-paper/15" style={{ fontSize: 120, background: "radial-gradient(90% 70% at 50% 0%, rgb(255 172 186 / 0.35), transparent 75%)" }}>
-                  {(draft.firstName || "Y")[0].toUpperCase()}
+                // No photo yet: your instrument's color and icon, the same as your Profile shows.
+                <span className="relative block size-full">
+                  <NoPhoto instrument={draft.mainInstrument ?? draft.instruments[0]} iconSize={110} />
                 </span>
               )}
             </div>
