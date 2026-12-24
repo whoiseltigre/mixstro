@@ -15,6 +15,21 @@ const ART: Record<string, React.ReactNode> = {
       <rect x={35.4} y={4.2} width={3} height={1.8} rx={0.6} />
     </g>
   ),
+  // Not a family: the no-photo picture for electric guitarists, so they don't get an acoustic.
+  // Same pose, neck and headstock as Guitar, with a double-cut body and pickups.
+  ElectricGuitar: (
+    <g transform="translate(33 31) rotate(40) scale(1.08) translate(-32 -29)">
+      <path d="M29.6 26C29 22 27 21 25 22C22 23.5 22 27 23 30C24 33 20 35 19.5 41C19 50 25 58 32 58C39 58 45 52 45 44C45 38 41 36 41 33C41 30 43 28 42 25C41 22.5 38 22 37 24.5L34.4 26Z M27 38H37V41H27Z M27 44.5H37V47.5H27Z M26.5 51H37.5V53H26.5Z M40 50a1.5 1.5 0 1 0 3 0a1.5 1.5 0 1 0 -3 0Z" fillRule="evenodd" />
+      <rect x={29.6} y={6} width={4.8} height={21} />
+      <rect x={28.4} y={0} width={7.2} height={7.5} rx={1.5} />
+      <rect x={25.6} y={0.6} width={3} height={1.6} rx={0.6} />
+      <rect x={25.6} y={3} width={3} height={1.6} rx={0.6} />
+      <rect x={25.6} y={5.4} width={3} height={1.6} rx={0.6} />
+      <rect x={35.4} y={0.6} width={3} height={1.6} rx={0.6} />
+      <rect x={35.4} y={3} width={3} height={1.6} rx={0.6} />
+      <rect x={35.4} y={5.4} width={3} height={1.6} rx={0.6} />
+    </g>
+  ),
   Bass: (
     <g transform="translate(2 2) scale(.9375) rotate(-34 32 32)">
       <path d="M-2 33Q-2 20 11 22C21 24 24 15 36 20C36 23 27 21 27 29.7H51L55 26H65Q69 26 67 31L62 34.3H27C25 39 30 39 32 39C31 45 20 40 15 42Q-2 48 -2 33Z M7 27H10V37H7Z M15 26H18V34H15Z M20 31H23V38H20Z M9 40a1.4 1.4 0 1 0 2.8 0a1.4 1.4 0 1 0 -2.8 0" fillRule="evenodd" />
