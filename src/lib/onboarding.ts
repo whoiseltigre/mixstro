@@ -61,8 +61,11 @@ export const EMPTY_DRAFT: Draft = {
  * your influences. Sign-in comes before, "done" after. What you're here for, tracks and more
  * projects are added afterwards from "Finish your profile".
  */
-export const STEPS = ["who", "basics", "where", "play", "band", "influences"] as const;
-export type Step = (typeof STEPS)[number];
+// Three steps: you, what you play, where. The band step only appears for someone already signing up
+// with a band (a bandmate's invite); everyone else adds a band later from Profile. Influences are an
+// optional card on Home. "who" and "influences" stay as pages (Profile edits influences), not steps.
+export const STEPS = ["basics", "play", "band", "where"] as const;
+export type Step = (typeof STEPS)[number] | "who" | "influences";
 /** Screens you reach from your profile, outside the numbered steps. */
 export type ProfileScreen = "why" | "sound";
 
@@ -456,7 +459,7 @@ async function saveProfileLegacy(
 }
 
 /** The steps for this signup: the band step only when you're signing up with your band. */
-export function stepsFor(draft: Pick<Draft, "signupAs">) {
+export function stepsFor(draft: Pick<Draft, "signupAs">): readonly Step[] {
   return STEPS.filter((s) => s !== "band" || draft.signupAs === "band");
 }
 

@@ -94,6 +94,16 @@ export function YourStage({ stage }: { stage: Stage }) {
       icon: "vinyl-record",
     },
     {
+      // Optional, and no longer a signup step: it sharpens who Home shows you.
+      id: "influences",
+      done: stage.hasInfluences,
+      href: "/onboarding/influences",
+      title: "Add 3 artists you love",
+      sub: "So we can find musicians with your taste.",
+      hue: "#C9B6FF",
+      icon: "heart",
+    },
+    {
       id: "photo",
       done: stage.hasPhoto,
       href: "/me",

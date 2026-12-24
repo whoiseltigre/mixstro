@@ -5,7 +5,7 @@ export type Place = { label: string; detail: string; lat: number; lng: number };
 
 type PhotonFeature = {
   geometry?: { coordinates?: [number, number] };
-  properties?: { name?: string; city?: string; state?: string; country?: string; countrycode?: string; type?: string };
+  properties?: { name?: string; city?: string; county?: string; state?: string; country?: string; countrycode?: string; type?: string };
 };
 
 /**
@@ -76,7 +76,11 @@ function toPlace(f: PhotonFeature): Place | null {
   if (!p.name || !Number.isFinite(lat) || !Number.isFinite(lng)) return null;
   const us = p.countrycode === "US";
   const state = us && p.state ? (US_STATES[p.state] ?? p.state) : p.state;
-  const inCity = p.city && p.city !== p.name ? p.city : undefined;
+  // OpenStreetMap files Chicago's neighborhoods under its old townships ("West Chicago Township"),
+  // so Wicker Park came out as "Wicker Park, IL". Chicago's townships all sit in Cook County; any
+  // other township is dropped for the state.
+  const city = us && p.city?.endsWith(" Township") ? (p.county === "Cook County" ? "Chicago" : undefined) : p.city;
+  const inCity = city && city !== p.name ? city : undefined;
   const label = [p.name, inCity ?? (us ? state : p.country)].filter(Boolean).join(", ");
   const detail = [p.state, us ? "United States" : p.country].filter((x) => x && !label.includes(x)).join(", ");
   return { label, detail, lat: Math.round(lat! * 100) / 100, lng: Math.round(lng! * 100) / 100 };

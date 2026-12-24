@@ -6,7 +6,7 @@ import { ArtistAvatar } from "@/components/artist-avatar";
 import { StepFooter, StepHeader, StepTitle } from "@/components/step-header";
 import { Button, CheckIcon } from "@/components/ui";
 import { searchArtists } from "@/lib/artists";
-import { type Artist, type Draft, STEP_GLOW, saveProfile, stepNav, useDraft } from "@/lib/onboarding";
+import { type Artist, type Draft, STEP_GLOW, saveProfile, useDraft } from "@/lib/onboarding";
 import { haptic } from "@/lib/haptics";
 
 import { Icon } from "@/components/icon";
@@ -21,18 +21,17 @@ export default function Influences() {
   const [fromProfile, setFromProfile] = useState(false);
   useEffect(() => setFromProfile(new URLSearchParams(location.search).get("from") === "profile"), []);
   const { draft, update } = useDraft();
-  const nav = stepNav("influences", draft);
   const [q, setQ] = useState("");
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string>();
 
+  // No longer a signup step: it's opened from Profile or the card on Home, and saves straight away.
   async function save() {
-    if (!fromProfile) return router.push(nav.next);
     setSaving(true);
     const r = await saveProfile(draft);
     setSaving(false);
     if (r.error) return setError(r.error);
-    router.push("/me");
+    router.push(fromProfile ? "/me" : "/discover");
   }
 
   const picked = draft.influences;
@@ -96,15 +95,15 @@ export default function Influences() {
 
   return (
     <main className="min-h-dvh flex flex-col isolate">
-      {fromProfile ? <StepHeader back="/me" glow={GLOW} /> : <StepHeader step={nav.number} total={nav.total} back={nav.back} next={nav.next} glow={GLOW} />}
+      <StepHeader back={fromProfile ? "/me" : "/discover"} glow={GLOW} />
       <StepTitle
         eyebrow="Your influences"
         color={GLOW}
         title={draft.signupAs === "band" && draft.band?.name ? `Who does ${draft.band.name} sound like?` : "Who inspires you?"}
         sub={
           draft.signupAs === "band"
-            ? "The artists your band gets compared to, or wants to be. We'll line up similar ones, and introduce you to musicians who love them too."
-            : "The artists you grew up on, play like, or can't stop playing. We'll line up similar ones, and introduce you to musicians who love them too."
+            ? "The artists your band gets compared to, or wants to be. We'll introduce you to musicians who love them too."
+            : "The artists you grew up on, play like, or can't stop playing. We'll introduce you to musicians who love them too."
         }
       />
       <div className="px-5 pt-6 flex flex-col gap-6">
@@ -224,7 +223,7 @@ export default function Influences() {
             ? "Saving…"
             : picked.length < MIN
               ? picked.length === 0 ? "Pick an artist to continue" : `Pick ${MIN - picked.length} more`
-              : `${fromProfile ? "Save" : "Continue"} · ${picked.length} picked`}
+              : `Save · ${picked.length} picked`}
         </Button>
       </StepFooter>
     </main>

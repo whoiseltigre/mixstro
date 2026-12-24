@@ -10,6 +10,7 @@ import { Button } from "./ui";
 import { Icon } from "@/components/icon";
 const ASKED = "mixstro:push-asked";
 const SYNCED = "mixstro:push-synced";
+const FIRST_SEEN = "mixstro:first-seen";
 export const CONNECTED_EVENT = "mixstro:connected";
 
 /** Call after a Connect is sent, so the push ask shows up at the moment it makes sense. */
@@ -23,8 +24,8 @@ const QUIET = /^\/(messages\/.|onboarding|me\/build|settings)/;
 /**
  * Lives in the app layout. After your first Connect it offers notifications once
  * ("Know when Maya answers"), or on iPhone explains Add to Home Screen. In the iPhone and
- * Android apps, where asking is normal, it also asks once on its own a few seconds after you
- * open the app, so people who never sent a Connect still hear when someone writes to them.
+ * Android apps it also asks once on its own, but not on the first day: a brand-new member gets
+ * something out of the app before being asked. People who never Connect still get asked later.
  * It also re-saves this device's subscription once a day, so it follows whoever is signed in.
  */
 export function PushPrompt() {
@@ -37,6 +38,9 @@ export function PushPrompt() {
     if (!isNativeApp() || QUIET.test(path)) return;
     try {
       if (localStorage.getItem(ASKED)) return;
+      const first = Number(localStorage.getItem(FIRST_SEEN) ?? 0);
+      if (!first) localStorage.setItem(FIRST_SEEN, String(Date.now()));
+      if (!first || Date.now() - first < 24 * 3600_000) return;
     } catch {
       return;
     }

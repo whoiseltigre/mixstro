@@ -2,13 +2,10 @@
 
 import { useEffect, useState } from "react";
 import { ArtistAvatar } from "@/components/artist-avatar";
-import { SharePage } from "@/components/share-page";
 import { Button, ButtonLink } from "@/components/ui";
 import { headlineFor } from "@/lib/instruments";
 import { FROM_GENERATOR, saveProfile, savedBandPageId, useDraft } from "@/lib/onboarding";
 import { createClient } from "@/lib/supabase/client";
-import { ShareIcon } from "@/components/push-prompt";
-import { currentPushState, enablePush, type PushState } from "@/lib/push-client";
 
 /** Pulse counts signups that started from the band name generator. Once, best effort. */
 function countGeneratorSignup() {
@@ -28,16 +25,8 @@ export default function Done() {
   const [bandPage, setBandPage] = useState<number>();
   // Came in through a bandmate's "Confirm your spot" link: take them back to it.
   const [joinToken, setJoinToken] = useState<string>();
-  const [sharing, setSharing] = useState(false);
-  const [shared, setShared] = useState(false);
   const [origin, setOrigin] = useState("");
   useEffect(() => setOrigin(window.location.origin), []);
-  // iPhone Safari can't do push until Mixstro is on the Home Screen: show how instead of a button that does nothing.
-  const [push, setPush] = useState<PushState>("loading");
-  useEffect(() => {
-    currentPushState().then(setPush).catch(() => setPush("unavailable"));
-  }, []);
-  const askPush = push === "off" || push === "loading";
   useEffect(() => {
     const t = document.cookie.split("; ").find((c) => c.startsWith("mx_join="))?.slice(8);
     if (t && /^[0-9a-f]{32}$/.test(t)) setJoinToken(t);
@@ -82,11 +71,6 @@ export default function Done() {
     window.location.assign("/discover");
   }
 
-  async function enableNotifications() {
-    await enablePush().catch(() => {});
-    goHome();
-  }
-
   const username = draft.username.replace(/^@/, "").trim().toLowerCase();
   const pageLink = `${origin || "https://app.mixstro.com"}/@${username}`;
 
@@ -125,10 +109,10 @@ export default function Done() {
         </div>
         </div>
         <div className="flex flex-col gap-2.5">
-          <h1 className="font-display text-display font-semibold tracking-[-0.03em]">{state === "saved" ? "Your page is live." : "You're in."}</h1>
+          <h1 className="font-display text-display font-semibold tracking-[-0.03em]">You&apos;re in.</h1>
           <p className="text-callout leading-[1.45] text-smoke text-pretty">
             {state === "saved"
-              ? "Share it with the musicians you know. They see your music first, and every one who joins makes Mixstro better near you."
+              ? "One more thing makes your page worth answering: a song. Musicians listen before they reply."
               : "Putting your page together so musicians near you can find it."}
           </p>
           {state === "saved" && username && (
@@ -154,54 +138,28 @@ export default function Done() {
             Now confirm your spot in the band
           </ButtonLink>
         )}
-        {state === "saved" && username && (
-          <Button variant={shared ? "glass" : "gel"} onClick={() => setSharing(true)}>
-            {shared ? "Share it again" : "Share your page"}
-          </Button>
-        )}
-        {push === "install" && state === "saved" && (
-          <div className="rounded-card p-4 bg-stage border border-paper/10 flex flex-col gap-1.5 text-left">
-            <span className="text-callout font-semibold">Get notified on your iPhone</span>
-            <span className="text-subhead leading-[1.45] text-smoke text-pretty">
-              Tap <ShareIcon /> Share in Safari, then <b className="text-paper font-semibold">Add to Home Screen</b>. Open Mixstro from your Home Screen and turn on notifications there.
-            </span>
-          </div>
-        )}
         {state === "error" ? (
-          <Button onClick={save}>
-            Try again
-          </Button>
+          <Button onClick={save}>Try again</Button>
+        ) : state === "saving" ? (
+          <Button disabled>Saving your profile…</Button>
         ) : (
-          (askPush || state === "saving") && (
-            <Button variant={state === "saved" && username && !shared ? "glass" : "gel"} onClick={enableNotifications} disabled={state === "saving"}>
-              {state === "saving" ? "Saving your profile…" : "Turn on notifications"}
-            </Button>
-          )
-        )}
-        {state === "saved" && !draft.clips.some((c) => c.kind === "clip") && (
-          <ButtonLink variant="glass" href="/me/build" reload>
-            Add your songs and bands in one step
-          </ButtonLink>
-        )}
-        {state === "saved" && (
-          <Button variant="glass" onClick={goHome}>
-            Go to Home
-          </Button>
+          <>
+            {/* One main next step. Sharing and notifications come later, once the page has music on it. */}
+            {draft.clips.some((c) => c.kind === "clip") ? (
+              <Button onClick={goHome}>Go to Home</Button>
+            ) : (
+              <>
+                <ButtonLink href="/onboarding/sound?next=%2Fdiscover" reload>
+                  Add a song
+                </ButtonLink>
+                <button type="button" onClick={goHome} className="self-center min-h-11 px-4 text-subhead font-semibold text-smoke">
+                  Look around first
+                </button>
+              </>
+            )}
+          </>
         )}
       </div>
-      {sharing && username && (
-        <SharePage
-          username={username}
-          firstName={draft.firstName}
-          mine
-          url={pageLink}
-          openNow
-          onClose={() => {
-            setSharing(false);
-            setShared(true);
-          }}
-        />
-      )}
     </main>
   );
 }
