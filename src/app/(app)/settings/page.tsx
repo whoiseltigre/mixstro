@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { BackButton, Button, ChevronRight, GoogleIcon, VerifiedMark } from "@/components/ui";
+import { AppleIcon, BackButton, Button, ChevronRight, GoogleIcon, VerifiedMark } from "@/components/ui";
 import { deleteAccount, signOut } from "@/lib/safety";
 import { createClient } from "@/lib/supabase/client";
 import { useVerification } from "@/lib/verification";
@@ -57,11 +57,23 @@ export default function Settings() {
             <span className="text-footnote text-smoke text-pretty">
               {verification.verified
                 ? "Your profile shows a check, so people know you're real."
-                : "Link your Google account and your profile gets a check. It's free, and we never post anything."}
+                : verification.appleHere
+                  ? "Confirm with your Apple ID and your profile gets a check. It's free, and we never post anything."
+                  : "Link your Google account and your profile gets a check. It's free, and we never post anything."}
             </span>
           </span>
         </div>
-        {verification.ready && !verification.verified && (
+        {verification.ready && !verification.verified && verification.appleHere && (
+          <Button
+            variant="glass"
+            className="h-12 text-body"
+            data-haptic="tap"
+            onClick={async () => setLinkError((await verification.linkApple()).error)}
+          >
+            <AppleIcon /> Verify with Apple
+          </Button>
+        )}
+        {verification.ready && !verification.verified && !verification.appleHere && (
           <Button
             variant="glass"
             className="h-12 text-body"
