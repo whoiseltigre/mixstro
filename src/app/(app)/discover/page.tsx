@@ -37,6 +37,11 @@ export default function Home() {
       />
       <HomeHeader />
 
+      {/* A new city leads with the honest "you're early" card and the nearest real musicians. */}
+      <Suspense fallback={null}>
+        <Early />
+      </Suspense>
+
       <Suspense fallback={<DeckSkeleton />}>
         <NearYou />
       </Suspense>
@@ -53,27 +58,31 @@ export default function Home() {
         <OnTheBoard />
       </Suspense>
 
+      {/* Examples come last, under their own label, and only while there's no one real to show. */}
       <Suspense fallback={null}>
-        <Early />
+        <NearYou examples />
       </Suspense>
     </main>
   );
 }
 
 /** "Waiting on your reply", the role alert and the musicians near you: the top of Home, drawn together so nothing jumps above the cards once they're tappable. */
-async function NearYou() {
+async function NearYou({ examples = false }: { examples?: boolean }) {
   const alertP = getRoleAlert().catch(() => null);
   const { people, incoming, yourTurn } = await getTodayDeck();
   // The alert is read alongside the deck and is nearly always ready with it; if it isn't, the musicians don't wait.
   const alert = await Promise.race([alertP, new Promise<null>((r) => setTimeout(() => r(null), ALERT_GRACE_MS))]);
   const asked = people.filter((p) => incoming.includes(p.id));
   const onlySamples = people.length > 0 && people.every((p) => p.sample);
+  // The top slot skips an all-example row (it moves to the bottom of Home); the bottom slot shows only that.
+  if (examples && !onlySamples) return null;
+  const showRow = examples || !onlySamples;
 
   return (
     <>
-      {alert && <RoleAlertCard alert={alert} />}
+      {!examples && alert && <RoleAlertCard alert={alert} />}
 
-      {yourTurn > 0 && (
+      {!examples && yourTurn > 0 && (
         <Link href="/messages" className="relative mx-5 md:mx-0 p-4 rounded-card-lg bg-stage border border-gel-teal/40 flex items-center gap-3 transition hover:border-gel-teal">
           <span className="size-2.5 rounded-full bg-gel-teal shrink-0" aria-hidden="true" />
           <span className="flex-1 text-callout font-semibold">
@@ -83,7 +92,7 @@ async function NearYou() {
         </Link>
       )}
 
-      {asked.length > 0 && (
+      {!examples && asked.length > 0 && (
         <Link href={asked.length === 1 ? `/m/${asked[0].username}` : "/discover/today"} className="relative mx-5 md:mx-0 p-4 rounded-card-lg bg-stage border border-gel-pink/40 flex items-center gap-3 transition hover:border-gel-pink">
           <span className="size-2.5 rounded-full bg-gel-pink shrink-0" aria-hidden="true" />
           <span className="flex-1 text-callout font-semibold">
@@ -93,10 +102,10 @@ async function NearYou() {
         </Link>
       )}
 
-      <section aria-labelledby="near-you" className="relative flex flex-col gap-3 min-w-0">
-        <SectionTitle id="near-you" href="/discover/today">
+      {showRow && <section aria-labelledby={examples ? "examples" : "near-you"} className="relative flex flex-col gap-3 min-w-0">
+        <SectionTitle id={examples ? "examples" : "near-you"} href="/discover/today">
           {/* People who asked you come first, each with an "Asked you" tag; the row as a whole is still everyone near you. */}
-          {onlySamples ? "Example musicians" : "Musicians near you"}
+          {onlySamples ? "Examples · how profiles look" : "Musicians near you"}
         </SectionTitle>
         {people.length ? (
           <ul className="stagger hscroll flex gap-2.5 md:gap-3.5 px-5 md:px-0 snap-x snap-mandatory scroll-px-5 md:scroll-px-0">
@@ -105,7 +114,7 @@ async function NearYou() {
                 <HeroLink href={`/m/${m.username}`} heroKey={m.username} tint={artistTint(m.id)} className="press-card group relative block h-[272px] md:h-[310px] rounded-card-lg overflow-hidden">
                   <PersonPhoto person={m} priority={i < 2} sizes="230px" initialsSize={48} className="object-[50%_30%] transition duration-500 group-hover:scale-[1.04]" />
                   <span className="absolute inset-0 bg-[linear-gradient(180deg,transparent_40%,rgb(15_13_11/0.95))]" />
-                  {(incoming.includes(m.id) || (m.sample && !onlySamples)) && (
+                  {(incoming.includes(m.id) || m.sample) && (
                     <span className="absolute left-2.5 top-2.5 glass-thick h-7 px-3 rounded-full text-caption font-semibold flex items-center">
                       {incoming.includes(m.id) ? "Asked you" : "Example"}
                     </span>
@@ -124,7 +133,7 @@ async function NearYou() {
         ) : (
           <EmptyCard title="You're early here" body="Share your page so the musicians you know join first." />
         )}
-      </section>
+      </section>}
     </>
   );
 }
