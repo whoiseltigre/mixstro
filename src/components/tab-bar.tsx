@@ -54,7 +54,20 @@ export function TabBar() {
     if (clear) root.setProperty("--tabbar-clear", `${clear}px`);
     else root.removeProperty("--tabbar-clear");
   }, [clear]);
-  if (native.on) return <CreateSheet open={creating} onClose={() => setCreating(false)} />;
+  if (native.on)
+    return (
+      <>
+        {/* The native bar is see-through: fade the page out under it so text never shows through. */}
+        {clear > 0 && (
+          <div
+            aria-hidden="true"
+            className="md:hidden pointer-events-none fixed inset-x-0 bottom-0 z-10 bg-[linear-gradient(180deg,rgb(15_13_11/0)_0%,rgb(15_13_11/0.92)_45%,var(--color-ink)_100%)]"
+            style={{ height: clear }}
+          />
+        )}
+        <CreateSheet open={creating} onClose={() => setCreating(false)} />
+      </>
+    );
   if (FULL_SCREEN.test(path)) return null;
 
   // The pill moves the moment a tab is tapped, not when the next screen has loaded.

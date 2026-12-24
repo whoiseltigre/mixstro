@@ -1,5 +1,6 @@
 "use client";
 
+import { haptic } from "@/lib/haptics";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { AdultCheck } from "@/components/adult-check";
@@ -37,7 +38,10 @@ export default function Basics() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ready]);
   function next() {
-    if (askAdult && !draft.adultConfirmedAt) return setAdultNudge(true);
+    if (askAdult && !draft.adultConfirmedAt) {
+      haptic("warning");
+      return setAdultNudge(true);
+    }
     router.push(nav.next);
   }
 

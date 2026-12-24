@@ -1,5 +1,6 @@
 "use client";
 
+import { haptic } from "@/lib/haptics";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { AdultCheck } from "@/components/adult-check";
@@ -29,6 +30,7 @@ export default function Where() {
   // When the 18+ box is the only thing missing, Continue stays tappable and points at it.
   function next() {
     if (ok) return router.push(nav.next);
+    haptic("warning");
     setAdultNudge(true);
     adultRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
   }

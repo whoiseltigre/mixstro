@@ -1,5 +1,6 @@
 "use client";
 
+import { haptic } from "@/lib/haptics";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { StepFooter, StepHeader, StepTitle } from "@/components/step-header";
@@ -41,12 +42,14 @@ export function VerifyForm() {
       if (hash) ({ data: auth, error } = await supabase.auth.verifyOtp({ token_hash: hash, type: "email" }));
     }
     if (error || !auth.user) {
+      haptic("warning");
       setError("That code didn't work. Check it and try again.");
       setBusy(false);
       return;
     }
+    haptic("success");
     const { data } = await supabase.from("profiles").select("onboarded_at").eq("id", auth.user.id).maybeSingle();
-    router.replace(data?.onboarded_at ? "/discover" : "/onboarding/basics");
+    router.replace(data?.onboarded_at ? "/discover?welcome=back" : "/onboarding/basics");
   }
 
   async function resend() {
