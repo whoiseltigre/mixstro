@@ -11,7 +11,7 @@ export function DemoChat({ person: m }: { person: Musician }) {
 
   return (
     <main className="relative h-dvh md:h-full flex flex-col">
-      <ChatHeader person={m} />
+      <ChatHeader person={m} action={false} />
 
       <div className="flex-1 overflow-y-auto px-3.5 pt-4 pb-[90px] flex flex-col justify-end gap-2">
         <div className="self-center mb-2 max-w-[300px] rounded-card bg-paper/8 px-4 py-3 text-center text-footnote text-smoke text-pretty">
