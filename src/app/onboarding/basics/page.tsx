@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import { AdultCheck } from "@/components/adult-check";
 import { StepFooter, StepHeader, StepTitle } from "@/components/step-header";
 import { Button, Field } from "@/components/ui";
 import { STEP_GLOW, stepNav, useDraft } from "@/lib/onboarding";
@@ -27,6 +28,18 @@ export default function Basics() {
   const username = draft.username.replace(/^@/, "").toLowerCase();
   const usernameOk = USERNAME.test(username);
   const ok = draft.firstName.trim() && usernameOk && !taken;
+  // The 18+ and Terms box sits right under the name, once, for every new account. Decided on load,
+  // so it doesn't vanish the moment it's ticked, and never shown again when editing from Profile.
+  const [askAdult, setAskAdult] = useState(false);
+  const [adultNudge, setAdultNudge] = useState(false);
+  useEffect(() => {
+    if (ready) setAskAdult(!draft.adultConfirmedAt);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ready]);
+  function next() {
+    if (askAdult && !draft.adultConfirmedAt) return setAdultNudge(true);
+    router.push(nav.next);
+  }
 
   // Google sign-ins arrive with a name and photo; use them as a starting point.
   useEffect(() => {
@@ -111,13 +124,21 @@ export default function Basics() {
                 ? "That photo didn't open. Try a JPEG or PNG."
                 : fromGoogle
                   ? "This is your Google photo. A shot of you with your instrument works even better."
-                  : "A clear photo of you, ideally with your instrument."}
+                  : "Ideally you with your instrument. Or add one later."}
             </span>
           </span>
         </button>
         <input ref={fileRef} type="file" accept="image/*" className="hidden" onChange={(e) => { pickPhoto(e.target.files?.[0]); e.target.value = ""; }} />
 
         <Field id="first" label="First name" autoComplete="given-name" value={draft.firstName} onChange={(e) => update({ firstName: e.target.value })} />
+        {askAdult && (
+          <AdultCheck
+            checked={Boolean(draft.adultConfirmedAt)}
+            onChange={(on) => update({ adultConfirmedAt: on ? new Date().toISOString() : undefined })}
+            nudge={adultNudge}
+            nudgeText="Tick this box to continue."
+          />
+        )}
         <Field
           id="username"
           label="Username"
@@ -138,7 +159,7 @@ export default function Basics() {
         />
       </div>
       <StepFooter>
-        <Button disabled={!ok} onClick={() => router.push(nav.next)}>
+        <Button disabled={!ok} onClick={next}>
           Continue
         </Button>
       </StepFooter>

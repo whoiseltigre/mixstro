@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { STEP_GLOW, STEPS, type Step } from "@/lib/onboarding";
+import { STEP_GLOW, type Step } from "@/lib/onboarding";
 import { Wordmark } from "./ui";
 
 /**
@@ -11,7 +11,7 @@ import { Wordmark } from "./ui";
  */
 export function FlowShell({ children }: { children: React.ReactNode }) {
   const step = usePathname().split("/").pop() as Step;
-  const glow = STEPS.includes(step) ? STEP_GLOW[step] : "#FFB245";
+  const glow = step in STEP_GLOW ? STEP_GLOW[step] : "#FFB245";
 
   return (
     <div className="relative min-h-dvh md:flex md:items-center md:justify-center md:px-8 md:py-16">

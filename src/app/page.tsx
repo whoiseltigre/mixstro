@@ -34,7 +34,7 @@ export default async function Welcome({ searchParams }: { searchParams: Promise<
   if (code && /^[\w-]{8,200}$/.test(code)) redirect(`/auth/callback?code=${code}`);
   // Already signed in: straight to the app, or to signup if there's no profile yet.
   const viewer = await getViewer();
-  if (viewer) redirect(viewer.profile?.onboarded_at ? "/discover" : "/onboarding/who");
+  if (viewer) redirect(viewer.profile?.onboarded_at ? "/discover" : "/onboarding/basics");
   return (
     <main className="relative min-h-dvh flex flex-col md:grid md:grid-cols-[1.1fr_1fr]">
       {/* Phones: the photo fills the top and fades into the sign-in. Wider screens: photo left, sign-in right. */}
