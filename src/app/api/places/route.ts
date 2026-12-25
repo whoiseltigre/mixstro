@@ -44,8 +44,13 @@ export async function GET(req: Request) {
   // "East Austin", "Downtown Nashville": a part of town the town search doesn't know. Find the
   // town and keep the words they typed, so it never comes back empty.
   if (!found.length) found = await partOfTown(q);
-  // The town search lists the biggest place first, wherever it is: put the nearest first instead.
-  if (near && !photon.places?.length) found = [...found].sort((a, b) => gap(a, near) - gap(b, near));
+  // The town search lists the biggest place first, wherever it is. Lift the ones close to the
+  // visitor (about 100 miles) to the top and leave the rest in that order, since a phone's rough
+  // location is often wrong and "Austin" must still offer Texas.
+  if (near && !photon.places?.length) {
+    const close = (p: Place) => gap(p, near) < 1.5;
+    found = [...found.filter(close).sort((a, b) => gap(a, near) - gap(b, near)), ...found.filter((p) => !close(p))];
+  }
   const seen = new Set<string>();
   const places = found.filter((p) => !seen.has(p.label) && seen.add(p.label)).slice(0, 5);
   if (!places.length && !photon.places) return NextResponse.json({ places, upstream: photon.why }, { status: 502 });
