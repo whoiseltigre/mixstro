@@ -16,7 +16,7 @@ export function NoPhoto({ instrument, iconSize = 120 }: { instrument?: string; i
     >
       {family && (
         <span className="opacity-70">
-          <InstrumentIcon family={/electric guitar/i.test(instrument ?? "") ? "ElectricGuitar" : family.id} size={iconSize} />
+          <InstrumentIcon family={family.id} size={iconSize} />
         </span>
       )}
     </span>
