@@ -38,15 +38,12 @@ export function SharePage({ username, firstName, mine, url, className = "", labe
   useEffect(() => {
     if (openNow && mine) markShared();
   }, [openNow, mine]);
-  // Drawing the story card takes a few seconds. Start as soon as the button is on screen (your own
-  // page) or touched (anyone's), so the card is there when the sheet opens instead of an empty box.
+  // Drawing the story card takes a few seconds. Start the moment the button is touched, so the card
+  // is on its way before the sheet opens. Not any earlier: the card is kept for ten minutes, and
+  // drawing it on page load would lock in a photo you are about to change.
   const warm = () => {
     if (typeof window !== "undefined") new window.Image().src = story;
   };
-  useEffect(() => {
-    if (mine) warm();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [mine, username]);
   const [copied, setCopied] = useState(false);
   const [canShareFiles, setCanShareFiles] = useState(false);
 
