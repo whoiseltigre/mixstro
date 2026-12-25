@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { bandUnread } from "@/lib/band-hub";
-import { getIncomingCount, yourTurnChats } from "@/lib/people";
+import { incomingCountStrict, yourTurnChats } from "@/lib/people";
 
 export const dynamic = "force-dynamic";
 
@@ -14,7 +14,7 @@ export const dynamic = "force-dynamic";
  */
 export async function GET() {
   try {
-    const [chats, asks, bands] = await Promise.all([yourTurnChats(), getIncomingCount(), bandUnread()]);
+    const [chats, asks, bands] = await Promise.all([yourTurnChats(), incomingCountStrict(), bandUnread()]);
     return NextResponse.json({ count: chats + asks + bands }, { headers: { "Cache-Control": "private, no-store" } });
   } catch {
     return NextResponse.json({ error: "unavailable" }, { status: 503, headers: { "Cache-Control": "private, no-store" } });
