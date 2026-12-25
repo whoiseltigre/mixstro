@@ -40,7 +40,7 @@ export function HeroUnderlay({ heroKey }: { heroKey: string }) {
   useEffect(() => setSrc(readHandoff(heroKey)?.src ?? null), [heroKey]);
   if (!src) return null;
   // eslint-disable-next-line @next/next/no-img-element
-  return <img src={src} alt="" aria-hidden="true" className="absolute inset-0 size-full object-cover object-[50%_40%]" />;
+  return <img src={src} alt="" aria-hidden="true" className="absolute inset-0 size-full object-cover object-[50%_30%]" />;
 }
 
 /** The profile skeleton's photo: the handed-over image if we have one, the bone otherwise. */
@@ -55,7 +55,7 @@ export function HeroSkeletonPhoto({ className }: { className?: string }) {
     <div data-hero={hand?.key} className={className} style={hand?.tint ? { background: hand.tint } : undefined}>
       {hand?.src && (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={hand.src} alt="" aria-hidden="true" className="size-full object-cover object-[50%_40%]" />
+        <img src={hand.src} alt="" aria-hidden="true" className="size-full object-cover object-[50%_30%]" />
       )}
     </div>
   );
