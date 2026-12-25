@@ -281,7 +281,7 @@ function FamilySheet({
         </div>
 
         <div className="relative mt-6">
-          <SheetCloser>{(close) => <Button onClick={close}>{picks.length ? "Done" : "Close"}</Button>}</SheetCloser>
+          <SheetCloser>{(close) => <Button variant={picks.length ? "primary" : "glass"} onClick={close}>{picks.length ? "Done" : "Close"}</Button>}</SheetCloser>
         </div>
     </Sheet>
   );

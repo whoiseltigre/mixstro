@@ -9,7 +9,8 @@ import { BackButton } from "@/components/ui";
 import type { Musician } from "@/lib/mock";
 import type { BandCard } from "@/lib/band-hub";
 import { FadeImg } from "@/components/fade-image";
-import { familyOf, nounFor } from "@/lib/instruments";
+import { FAMILIES, familyOf, nounFor } from "@/lib/instruments";
+import { GENRES } from "@/lib/onboarding";
 import { nameWash } from "@/lib/projects";
 
 import { Icon } from "@/components/icon";
@@ -22,6 +23,9 @@ const LOOKING = [
   { id: "jam", label: "Jams and co-writing", goals: ["jam"], hint: /jam|co-?writ/i },
   { id: "paid", label: "Paid and session work", goals: ["paid_work"], hint: /paid|session|gig/i },
 ];
+
+const FAMILY_LABELS = new Set(FAMILIES.map((x) => x.label));
+const GENRE_LABELS = new Set(GENRES.map((g) => g.toLowerCase()));
 
 const instrumentsOf = (m: Musician) => m.instruments?.length ? m.instruments : [m.instrument];
 /** "Drum kit" → "Drums" (its family), so the Plays filter groups kits, hand drums and plain "Drums". */
@@ -62,8 +66,15 @@ export function SearchList({ people, bands = [], plays = [], initialTab = "peopl
     } catch {}
   };
 
-  // Only offer choices someone here actually has, most common first.
-  const options = useMemo(() => ({ plays: ranked(people.flatMap(playsOf)), genres: ranked(people.flatMap(genresOf)) }), [people]);
+  // Only offer choices someone here actually has, most common first, and only from our own lists:
+  // whatever a member typed by hand ("Gtr", "mostly covers") still finds them in the search box.
+  const options = useMemo(
+    () => ({
+      plays: ranked(people.flatMap(playsOf)).filter((v) => FAMILY_LABELS.has(v)),
+      genres: ranked(people.flatMap(genresOf)).filter((v) => GENRE_LABELS.has(v.toLowerCase())),
+    }),
+    [people],
+  );
   const hasDistances = people.some((m) => m.distanceMi !== undefined);
 
   const s = q.trim().toLowerCase();
@@ -103,7 +114,7 @@ export function SearchList({ people, bands = [], plays = [], initialTab = "peopl
   else results.sort((a, b) => nearRank(a) - nearRank(b) || (nearRank(a) === 1 ? Number(Boolean(b.remote)) - Number(Boolean(a.remote)) || (a.distanceMi ?? 0) - (b.distanceMi ?? 0) : 0));
   // Say where "near" ends, so someone 1,000 miles away never reads as a neighbour.
   const grouped = !(f.within !== null && !f.remote) && results.some((m) => nearRank(m) > 0);
-  const GROUP = ["Near you", `Farther away · more than ${NEAR_MI} mi`, "Examples"];
+  const GROUP = ["Near you", "Farther away", "Examples"];
 
   const active = f.plays.length + f.genres.length + (f.within !== null || f.remote ? 1 : 0) + (f.looking ? 1 : 0);
   const toggle = (key: "plays" | "genres", v: string) => set({ ...f, [key]: f[key].includes(v) ? f[key].filter((x) => x !== v) : [...f[key], v] });
@@ -156,12 +167,16 @@ export function SearchList({ people, bands = [], plays = [], initialTab = "peopl
 
       {tab === "people" && open && (
         <div id="filters" className="flex flex-col gap-4 p-4 rounded-card-lg bg-stage border border-paper/10">
-          <Group label="Plays">
-            {options.plays.map((v) => <Chip key={v} on={f.plays.includes(v)} onClick={() => toggle("plays", v)}>{v}</Chip>)}
-          </Group>
-          <Group label="Genre">
-            {options.genres.map((v) => <Chip key={v} on={f.genres.includes(v)} onClick={() => toggle("genres", v)}>{v}</Chip>)}
-          </Group>
+          {options.plays.length > 0 && (
+            <Group label="Plays">
+              {options.plays.map((v) => <Chip key={v} on={f.plays.includes(v)} onClick={() => toggle("plays", v)}>{v}</Chip>)}
+            </Group>
+          )}
+          {options.genres.length > 0 && (
+            <Group label="Genre">
+              {options.genres.map((v) => <Chip key={v} on={f.genres.includes(v)} onClick={() => toggle("genres", v)}>{v}</Chip>)}
+            </Group>
+          )}
           <Group label="Within">
             {hasDistances && WITHIN.map((v) => <Chip key={v} on={!f.remote && f.within === v} onClick={() => set({ ...f, remote: false, within: f.within === v && !f.remote ? null : v })}>{v} mi</Chip>)}
             <Chip on={f.remote} onClick={() => set({ ...f, remote: !f.remote, within: null })}>Anywhere, open to remote</Chip>
@@ -192,7 +207,8 @@ export function SearchList({ people, bands = [], plays = [], initialTab = "peopl
                   {m.sample && <SampleTag />}
                 </span>
                 <span className="text-footnote text-smoke truncate">
-                  {[m.instrument, m.genres, m.neighborhood, m.distanceMi !== undefined ? `${m.distanceMi.toLocaleString("en-US")} mi` : "", m.remote ? "Open to remote" : ""].filter(Boolean).join(" · ")}
+                  {[m.instrument, m.genres, m.neighborhood, // Past driving distance the miles mean nothing ("1,204 mi"): the city says it better.
+                  m.distanceMi !== undefined && m.distanceMi <= NEAR_MI ? `${m.distanceMi.toLocaleString("en-US")} mi` : "", m.remote ? "Open to remote" : ""].filter(Boolean).join(" · ")}
                 </span>
                 {why(m) && <span className="text-caption text-paper/80">{why(m)}</span>}
                 {m.replyLabel && <span className="text-caption text-gel-teal">{m.replyLabel}</span>}
@@ -204,7 +220,8 @@ export function SearchList({ people, bands = [], plays = [], initialTab = "peopl
           <li className="py-10 text-center text-smoke flex flex-col items-center gap-3">
             {s || active ? (
               <>
-                <span>{s ? <>No musicians found for &ldquo;{q}&rdquo;{active ? " with these filters" : ""} yet.</> : "No one fits these filters yet."}</span>
+                <span className="text-pretty">{s ? <>Nobody for &ldquo;{q}&rdquo;{active ? " with these filters" : ""} yet.</> : "No one fits these filters yet."} Try a wider search, or post what you need on the Board.</span>
+                <Link href="/board/new" className="h-11 flex items-center text-paper font-semibold underline underline-offset-4">Post on the Board</Link>
                 {active > 0 && <button type="button" onClick={() => set(NONE)} className="text-paper font-semibold underline underline-offset-4">Clear filters</button>}
               </>
             ) : (
@@ -256,7 +273,7 @@ function BandResults({ bands, plays, q }: { bands: BandCard[]; plays: string[]; 
                   </span>
                   <span className="flex flex-col px-0.5">
                     <span className="text-callout font-semibold truncate">{b.name}</span>
-                    <span className="text-caption text-smoke truncate">{[b.sample ? "Example" : null, b.genres[0], b.miles !== undefined ? `${b.miles.toLocaleString("en-US")} mi` : b.city?.split(",")[0]].filter(Boolean).join(" · ")}</span>
+                    <span className="text-caption text-smoke truncate">{[b.sample ? "Example" : null, b.genres[0], b.miles !== undefined && b.miles <= NEAR_MI ? `${b.miles.toLocaleString("en-US")} mi` : b.city?.split(",")[0]].filter(Boolean).join(" · ")}</span>
                   </span>
                 </Link>
               </li>
@@ -266,7 +283,7 @@ function BandResults({ bands, plays, q }: { bands: BandCard[]; plays: string[]; 
       )}
 
       <section className="flex flex-col gap-2">
-        <h2 className="text-title3 font-semibold tracking-[-0.01em]">{near.some((b) => b.miles !== undefined) ? "Bands near you" : "Bands on Mixstro"}</h2>
+        <h2 className="text-title3 font-semibold tracking-[-0.01em]">{near.some((b) => b.miles !== undefined && b.miles <= NEAR_MI) ? "Bands near you" : "Bands on Mixstro"}</h2>
         {near.length ? (
           <ul className="flex flex-col rounded-card-lg bg-stage divide-y divide-paper/8">
             {near.map((b) => (
@@ -281,7 +298,7 @@ function BandResults({ bands, plays, q }: { bands: BandCard[]; plays: string[]; 
                       {b.sample && <SampleTag />}
                     </span>
                     <span className="text-footnote text-smoke truncate">
-                      {[b.genres[0], b.city?.split(",")[0], b.miles !== undefined ? `${b.miles.toLocaleString("en-US")} mi` : null, `${b.members} ${b.members === 1 ? "member" : "members"}`].filter(Boolean).join(" · ")}
+                      {[b.genres[0], b.city?.split(",")[0], b.miles !== undefined && b.miles <= NEAR_MI ? `${b.miles.toLocaleString("en-US")} mi` : null, `${b.members} ${b.members === 1 ? "member" : "members"}`].filter(Boolean).join(" · ")}
                     </span>
                   </span>
                   {b.openRoles.length > 0 && <span className="h-6 px-2.5 rounded-full bg-tungsten/16 text-tungsten text-caption font-semibold flex items-center shrink-0">Open spot</span>}

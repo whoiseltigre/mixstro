@@ -142,6 +142,7 @@ export default function Me() {
         {projects.ready && (
           <ProjectList
             projects={projects.projects}
+            addedBy="you"
             editHref="/me/projects"
             empty={<AddSlot href="/me/projects" hue="var(--color-gel-blue)" title="Show what you've played in" sub="Every band and project, old or new. Type your artist name and we'll find your releases." icon="vinyl-record" />}
           />

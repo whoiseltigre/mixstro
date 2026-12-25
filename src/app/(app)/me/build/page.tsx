@@ -50,6 +50,8 @@ export default function BuildProfile() {
   useEffect(() => () => journeyCtrl.current?.abort(), []);
 
   const name = found?.name ?? "";
+  // A typed name finds whoever releases under it, which may be somebody else: ask, don't assume.
+  const byName = Boolean(found) && !found!.sources.some((x) => x.url);
   const haveClips = draft.clips.filter((c) => c.kind === "clip");
   const haveClipIds = useMemo(() => new Set(haveClips.map((c) => parseClip(c.value)?.id)), [haveClips]);
   const haveProjects = useMemo(() => new Set(projects.projects.map((p) => p.name.trim().toLowerCase())), [projects.projects]);
@@ -254,7 +256,7 @@ export default function BuildProfile() {
           <BackButton onClick={() => setStage("find")} />
           <div className="flex flex-col gap-2">
             <h1 className="headline text-display">Here&apos;s your profile. Keep what&apos;s right.</h1>
-            <p className="text-callout text-smoke leading-snug">Everything below is filled in for you. Untick anything that isn&apos;t you, then save it all at once.</p>
+            <p className="text-callout text-smoke leading-snug">Keep only what&apos;s really yours, then save it all at once. Bands show as added by you until a bandmate confirms them.</p>
           </div>
         </div>
 
@@ -339,7 +341,7 @@ export default function BuildProfile() {
 
         <div className="fixed z-20 left-1/2 -translate-x-1/2 w-[calc(100%-32px)] max-w-[408px] bottom-[calc(max(env(safe-area-inset-bottom),16px)+74px)] md:bottom-6">
           <Button onClick={publish} disabled={saving || total === 0 || !projects.ready || !extras.ready} className="shadow-float">
-            {saving ? "Saving your profile…" : total ? `Save ${total} ${total === 1 ? "thing" : "things"} to my profile` : "Nothing picked yet"}
+            {saving ? "Adding to your profile…" : total ? "Add to my profile" : "Nothing picked yet"}
           </Button>
         </div>
       </main>
@@ -405,7 +407,7 @@ export default function BuildProfile() {
       {found && !looking && (
         <section className="rise-in flex flex-col gap-3" aria-labelledby="found-title">
           <h2 id="found-title" className="text-footnote font-semibold text-smoke">
-            Found you in {found.sources.length} {found.sources.length === 1 ? "place" : "places"}
+            {byName ? `We found an artist called ${found.name}. Is this you?` : `Found you in ${found.sources.length} ${found.sources.length === 1 ? "place" : "places"}`}
           </h2>
           <div className="flex flex-col gap-2">
             {found.sources.map((s, i) => (
@@ -422,7 +424,7 @@ export default function BuildProfile() {
             ))}
           </div>
           <div className="flex flex-col gap-2 pt-2">
-            <Button onClick={() => setStage("review")}>Build my profile</Button>
+            <Button onClick={() => setStage("review")}>{byName ? "Yes, that's me" : "Build my profile"}</Button>
             <button type="button" onClick={() => { setFound(null); setQ(""); }} className="h-11 text-subhead font-medium text-smoke hover:text-paper">
               That&apos;s not me
             </button>
@@ -450,8 +452,8 @@ function Section({ title, note, on, onToggle, children }: { title: string; note?
           {note && <span className="text-footnote text-smoke">{note}</span>}
         </span>
         {onToggle && (
-          <button type="button" onClick={onToggle} aria-pressed={on} className={cx("press h-11 px-4 rounded-full text-subhead font-semibold transition", on ? "bg-paper text-ink" : "border border-paper/25 text-paper/80")}>
-            {on ? "Keep" : "Skip"}
+          <button type="button" role="checkbox" aria-checked={on} aria-label={`Keep ${title.toLowerCase()}`} onClick={onToggle} className="press size-11 -mr-2 flex items-center justify-center shrink-0">
+            <span aria-hidden="true" className={cx("size-6 rounded-full flex items-center justify-center transition", on ? "bg-paper text-ink" : "border-[1.5px] border-paper/30")}>{on && <Icon name="check" size={12} />}</span>
           </button>
         )}
       </div>

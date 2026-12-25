@@ -47,7 +47,7 @@ export default function Where() {
               checked={Boolean(draft.adultConfirmedAt)}
               onChange={(on) => update({ adultConfirmedAt: on ? new Date().toISOString() : undefined })}
               nudge={adultNudge}
-              nudgeText="Tick this box to continue."
+              nudgeText="Check this box to continue."
             />
           </div>
         )}

@@ -40,13 +40,13 @@ type Size = "lg" | "md" | "sm";
 
 /** Every button: a finger-sized pill that dips the instant it's pressed and springs back (`press`). */
 const core =
-  "press rounded-full flex items-center justify-center gap-2 cursor-pointer hover:-translate-y-0.5 hover:shadow-lift active:translate-y-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-paper motion-reduce:transform-none disabled:opacity-40 disabled:pointer-events-none";
+  "press rounded-full flex items-center justify-center gap-2 cursor-pointer hover:-translate-y-0.5 hover:shadow-lift active:translate-y-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-paper motion-reduce:transform-none disabled:pointer-events-none";
 const sizes: Record<Size, string> = {
   lg: "h-14 w-full text-body-lg",
   md: "h-12 px-6 text-body",
   sm: "h-11 px-5 text-callout",
 };
-const base = `${core} ${sizes.lg}`;
+const base = `${core} ${sizes.lg} disabled:opacity-40`;
 
 /**
  * A size's height, width, padding and type, minus whatever the caller's className sets itself.
@@ -66,9 +66,10 @@ export function buttonClass(variant: Exclude<Variant, "gel"> = "primary", size: 
   return cx(core, sized(size, className), variants[variant], className);
 }
 const variants: Record<Exclude<Variant, "gel">, string> = {
-  primary: "bg-paper text-ink font-semibold hover:bg-white",
-  glass: "glass text-paper font-medium hover:bg-paper/10",
-  danger: "bg-danger text-paper font-semibold hover:bg-[#ff6159]",
+  // Not ready yet: a quiet clear pill, not a dimmed white one (which read as a dirty grey-brown).
+  primary: "bg-paper text-ink font-semibold hover:bg-white disabled:bg-paper/10 disabled:text-paper/45 disabled:font-medium",
+  glass: "glass text-paper font-medium hover:bg-paper/10 disabled:opacity-40",
+  danger: "bg-danger text-paper font-semibold hover:bg-[#ff6159] disabled:opacity-40",
 };
 
 /**
@@ -267,8 +268,9 @@ export function Field({
   hint,
   id,
   className,
+  problem,
   ...props
-}: ComponentProps<"input"> & { label: string; hint?: string; id: string }) {
+}: ComponentProps<"input"> & { label: string; hint?: string; /** The hint is something to fix, not a tip. */ problem?: boolean; id: string }) {
   return (
     <div className="flex flex-col gap-2">
       <label htmlFor={id} className="text-footnote font-semibold text-smoke">
@@ -282,7 +284,7 @@ export function Field({
           className,
         )}
       />
-      {hint && <p className="text-caption text-smoke">{hint}</p>}
+      {hint && <p role={problem ? "alert" : undefined} className={cx("text-caption", problem ? "text-danger-soft font-medium" : "text-smoke")}>{hint}</p>}
     </div>
   );
 }

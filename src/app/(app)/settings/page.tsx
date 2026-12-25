@@ -53,7 +53,7 @@ export default function Settings() {
         <div className="flex items-center gap-3">
           <VerifiedMark size={28} className={verification.verified ? "text-paper" : "text-paper/25"} />
           <span className="flex-1 flex flex-col gap-0.5">
-            <span className="text-callout font-semibold">{verification.verified ? "You're verified" : "Get verified"}</span>
+            <span className="text-callout font-semibold">{verification.verified ? "You're verified" : verification.appleHere ? "Confirm with Apple for a check mark" : "Link Google for a check mark"}</span>
             <span className="text-footnote text-smoke text-pretty">
               {verification.verified
                 ? "Your profile shows a check, so people know you're real."

@@ -223,7 +223,7 @@ export function NewPostForm({ neighborhood, signedIn, myRole }: { neighborhood: 
               </Button>
             ) : (
               <Button key="next" type="button" onClick={next}>
-                {kind !== "collab" && !needed ? "Skip" : "Continue"}
+                Continue
               </Button>
             )}
           </div>
