@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { AppleIcon, BackButton, Button, ChevronRight, GoogleIcon, VerifiedMark } from "@/components/ui";
 import { deleteAccount, signOut } from "@/lib/safety";
 import { createClient } from "@/lib/supabase/client";
@@ -10,6 +10,11 @@ import { PauseToggle, PublicPageToggle, VerifiedOnlyToggle } from "./public-page
 
 export default function Settings() {
   const [confirming, setConfirming] = useState(false);
+  // The form opens at the very bottom of the page: bring it up clear of the tab bar.
+  const confirmRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (confirming) confirmRef.current?.scrollIntoView({ block: "center", behavior: "smooth" });
+  }, [confirming]);
   const [typed, setTyped] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string>();
@@ -114,7 +119,7 @@ export default function Settings() {
         )}
         {error && !confirming && <p role="alert" className="px-4 text-footnote text-danger-soft">{error}</p>}
         {!confirming ? null : (
-          <div className="flex flex-col gap-3 p-4 rounded-card bg-stage border border-danger/40">
+          <div ref={confirmRef} className="flex flex-col gap-3 p-4 rounded-card bg-stage border border-danger/40">
             <p className="text-callout text-pretty">
               This deletes your profile, clips, connections and messages for good. Type <strong>delete</strong> to confirm.
             </p>
