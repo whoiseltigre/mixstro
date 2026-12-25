@@ -6,7 +6,7 @@ import { ArtistAvatar } from "@/components/artist-avatar";
 import { StepFooter, StepHeader, StepTitle } from "@/components/step-header";
 import { Button, CheckIcon } from "@/components/ui";
 import { searchArtists } from "@/lib/artists";
-import { type Artist, type Draft, STEP_GLOW, saveProfile, useDraft } from "@/lib/onboarding";
+import { type Artist, type Draft, STEP_GLOW, saveProfile, stepNav, useDraft } from "@/lib/onboarding";
 import { haptic } from "@/lib/haptics";
 
 import { Icon } from "@/components/icon";
@@ -18,15 +18,21 @@ const MAX = 10;
 
 export default function Influences() {
   const router = useRouter();
-  const [fromProfile, setFromProfile] = useState(false);
-  useEffect(() => setFromProfile(new URLSearchParams(location.search).get("from") === "profile"), []);
+  // Where this was opened from: Profile ("profile"), the card on Home ("home"), or sign-up ("").
+  const [from, setFrom] = useState<string>();
+  useEffect(() => setFrom(new URLSearchParams(location.search).get("from") ?? ""), []);
+  const fromProfile = from === "profile";
+  const signup = from === "";
   const { draft, update } = useDraft();
+  const nav = stepNav("influences", draft);
   const [q, setQ] = useState("");
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string>();
 
-  // No longer a signup step: it's opened from Profile or the card on Home, and saves straight away.
+  // The last sign-up step moves on (the next screen saves everything, picks or not). Opened from
+  // Profile or the card on Home, it saves straight away.
   async function save() {
+    if (signup) return router.push(nav.next);
     setSaving(true);
     const r = await saveProfile(draft);
     setSaving(false);
@@ -95,7 +101,7 @@ export default function Influences() {
 
   return (
     <main className="min-h-dvh flex flex-col isolate">
-      <StepHeader back={fromProfile ? "/me" : "/discover"} glow={GLOW} />
+      {signup ? <StepHeader step={nav.number} total={nav.total} back={nav.back} next={nav.next} glow={GLOW} /> : <StepHeader back={fromProfile ? "/me" : "/discover"} glow={GLOW} />}
       <StepTitle
         eyebrow="Your influences"
         color={GLOW}
@@ -226,9 +232,14 @@ export default function Influences() {
           {saving
             ? "Saving…"
             : picked.length < MIN
-              ? picked.length === 0 ? "Pick an artist to continue" : `Pick ${MIN - picked.length} more`
-              : `Save · ${picked.length} picked`}
+              ? picked.length === 0 ? (signup ? "Pick an artist" : "Pick an artist to continue") : `Pick ${MIN - picked.length} more`
+              : signup ? "Continue" : `Save · ${picked.length} picked`}
         </Button>
+        {signup && picked.length < MIN && (
+          <button type="button" onClick={() => router.push(nav.next)} className="h-11 text-subhead font-medium text-smoke hover:text-paper">
+            Skip for now
+          </button>
+        )}
       </StepFooter>
     </main>
   );
