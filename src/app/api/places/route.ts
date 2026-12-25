@@ -115,7 +115,8 @@ function toPlace(f: PhotonFeature): Place | null {
   // so Wicker Park came out as "Wicker Park, IL". Chicago's townships all sit in Cook County; any
   // other township is dropped for the state.
   const city = us && p.city?.endsWith(" Township") ? (p.county === "Cook County" ? "Chicago" : undefined) : p.city;
-  const inCity = city && city !== p.name ? city : undefined;
+  // "Austin, City of Austin" says the same place twice: the state says more.
+  const inCity = city && city !== p.name && !city.endsWith(` of ${p.name}`) ? city : undefined;
   const label = [p.name, inCity ?? (us ? state : p.country)].filter(Boolean).join(", ");
   const detail = [p.state, us ? "United States" : p.country].filter((x) => x && !label.includes(x)).join(", ");
   return { label, detail, lat: Math.round(lat! * 100) / 100, lng: Math.round(lng! * 100) / 100 };
