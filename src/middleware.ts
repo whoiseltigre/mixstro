@@ -25,7 +25,7 @@ function rememberBand(request: NextRequest, response: NextResponse) {
 const SITE_HOST = "mixstro.com";
 const APP_ORIGIN = "https://app.mixstro.com";
 // Paths on mixstro.com that belong to the app, sent over to app.mixstro.com.
-const APP_ONLY = [...APP_ROUTES, "/auth", "/m/", "/@", "/p/", "/b/", "/join", "/o/"];
+const APP_ONLY = [...APP_ROUTES, "/auth", "/m/", "/@", "/p/", "/b/", "/join", "/o/", "/go/"];
 
 function siteRouting(request: NextRequest): NextResponse | null {
   const host = (request.headers.get("x-forwarded-host") ?? request.headers.get("host") ?? "")

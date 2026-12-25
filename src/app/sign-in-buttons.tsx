@@ -15,7 +15,7 @@ const APPLE_ENABLED = process.env.NEXT_PUBLIC_APPLE_SIGN_IN === "on";
  * coming back just signs in. New accounts tick the "I'm 18 or older" box during signup, on the
  * "Where are you based?" step, before their profile is saved.
  */
-export function SignInButtons() {
+export function SignInButtons({ inAppBrowser = false }: { inAppBrowser?: boolean }) {
   const router = useRouter();
   const [error, setError] = useState<string>();
   const [native, setNative] = useState<"ios" | "android" | null>(null);
@@ -81,10 +81,20 @@ export function SignInButtons() {
         </Button>
       )}
       {/* With no Apple button above it, Google is the main action, so it takes the light style. */}
-      <GoogleButton theme={showApple ? "dark" : "light"} onClick={() => oauth("google")} />
-      <ButtonLink variant="glass" href="/auth/email">
-        Continue with email
-      </ButtonLink>
+      {/* Instagram, Facebook and TikTok open links (and ads) in their own browser, where Google
+          refuses to sign anyone in ("disallowed_useragent"). There, email is the way in. */}
+      {inAppBrowser ? (
+        <ButtonLink variant={showApple ? "glass" : "primary"} href="/auth/email">
+          Continue with email
+        </ButtonLink>
+      ) : (
+        <>
+          <GoogleButton theme={showApple ? "dark" : "light"} onClick={() => oauth("google")} />
+          <ButtonLink variant="glass" href="/auth/email">
+            Continue with email
+          </ButtonLink>
+        </>
+      )}
       <p className="pt-1 text-center text-caption leading-[1.45] text-smoke text-pretty">
         By continuing, you agree to the Mixstro{" "}
         <Link href="/terms" className="text-paper underline underline-offset-2">Terms</Link> and{" "}
