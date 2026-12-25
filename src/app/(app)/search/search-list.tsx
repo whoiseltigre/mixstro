@@ -266,7 +266,7 @@ function BandResults({ bands, plays, q }: { bands: BandCard[]; plays: string[]; 
               <li key={b.id} className="shrink-0 w-[168px]">
                 <Link href={`/b/${b.id}`} className="flex flex-col gap-2 group">
                   <span className="relative block h-[124px] rounded-card overflow-hidden" style={{ background: nameWash(b.name) }}>
-                    {b.photo && <FadeImg src={b.photo} alt="" className="absolute inset-0 size-full object-cover transition group-hover:scale-[1.03]" />}
+                    {b.photo ? <FadeImg src={b.photo} alt="" className="absolute inset-0 size-full object-cover transition group-hover:scale-[1.03]" /> : <span aria-hidden="true" className="absolute left-3 top-2.5 headline text-title-lg text-paper/85 line-clamp-2">{b.name}</span>}
                     <span className="absolute left-2 bottom-2 h-6 px-2.5 rounded-full bg-tungsten text-ink text-caption font-semibold flex items-center max-w-[150px] truncate">
                       {(plays.length ? b.openRoles.find((r) => fits(r, plays)) : b.openRoles[0]) ?? b.openRoles[0]}
                     </span>
@@ -290,7 +290,7 @@ function BandResults({ bands, plays, q }: { bands: BandCard[]; plays: string[]; 
               <li key={b.id}>
                 <Link href={`/b/${b.id}`} className="flex items-center gap-3.5 px-3.5 py-3 transition hover:bg-paper/4">
                   <span className="relative size-14 rounded-2xl overflow-hidden shrink-0" style={{ background: nameWash(b.name) }}>
-                    {b.photo && <FadeImg src={b.photo} alt="" className="absolute inset-0 size-full object-cover" />}
+                    {b.photo ? <FadeImg src={b.photo} alt="" className="absolute inset-0 size-full object-cover" /> : <span aria-hidden="true" className="absolute inset-0 flex items-center justify-center headline text-title2 text-paper/85">{b.name.trim().slice(0, 1).toUpperCase()}</span>}
                   </span>
                   <span className="flex-1 min-w-0 flex flex-col gap-0.5">
                     <span className="text-body font-semibold truncate">

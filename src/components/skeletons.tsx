@@ -83,7 +83,7 @@ export function TodaySkeleton() {
       </div>
       {[0, 1].map((i) => (
         <div key={i} className="rounded-sheet overflow-hidden bg-stage">
-          <div className="h-[260px] bg-paper/5 skeleton-shimmer" />
+          <div className="aspect-[4/5] md:aspect-auto md:h-[280px] bg-paper/5 skeleton-shimmer" />
           <div className="p-4 flex flex-col gap-3">
             <Bone className="h-4 w-3/4" />
             <div className="flex gap-2.5 pt-1">
@@ -127,7 +127,7 @@ export function ProfileSkeleton() {
   return (
     <main aria-busy="true" aria-label="Loading profile" className="pb-32 flex flex-col gap-5 md:max-w-[760px] md:mx-auto md:pt-6">
       {/* Same box as the profile's photo, so a photo growing in from a card lands where the real one will be. */}
-      <HeroSkeletonPhoto className="h-[330px] md:h-[420px] md:rounded-sheet overflow-hidden bg-stage skeleton-shimmer" />
+      <HeroSkeletonPhoto className="h-[420px] md:rounded-sheet overflow-hidden bg-stage skeleton-shimmer" />
       <div className="px-5 md:px-0 flex flex-col gap-3">
         <Bone className="h-10 w-48 rounded-control" />
         <Bone className="h-4 w-64" />

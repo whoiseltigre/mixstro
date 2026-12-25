@@ -71,15 +71,17 @@ export default async function BandPageView({ params }: Params) {
   const before = band.members.filter((m) => m.endYear !== undefined);
   const lineup = now.length ? now : band.members;
   const url = `${APP_ORIGIN}/b/${band.id}`;
+  const cover = band.photo ?? band.tracks.find((t) => t.thumb)?.thumb;
   const place = band.city?.split(",")[0];
   const eyebrow = ["Band", place, band.endYear === undefined ? `Since ${band.startYear}` : bandYears(band)].filter(Boolean).join(" · ");
 
   return (
     <div className="isolate relative min-h-dvh w-full">
-      {band.photo ? (
+      {cover ? (
         <>
           <div aria-hidden="true" className="absolute inset-x-0 top-0 h-[480px] md:h-[560px] -z-10 overflow-hidden">
-            <FadeImg src={band.photo} alt="" className="size-full object-cover object-[center_35%]" />
+            {/* No band photo yet: their record sleeve, soft and out of focus, so the page still has a picture and a color of its own. */}
+            <FadeImg src={cover} alt="" className={band.photo ? "size-full object-cover object-[center_35%]" : "size-full object-cover scale-125 blur-2xl"} />
           </div>
           <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-[480px] md:h-[560px] -z-10 bg-[linear-gradient(180deg,rgb(15_13_11/0.45),rgb(15_13_11/0.1)_30%,rgb(15_13_11/0.85)_78%,var(--color-ink))]" />
         </>
@@ -137,7 +139,7 @@ export default async function BandPageView({ params }: Params) {
             }),
           }}
         />
-        <main className={`${band.photo ? "pt-[180px] md:pt-[250px]" : "pt-14 md:pt-20"} flex flex-col gap-8`}>
+        <main className={`${cover ? "pt-[180px] md:pt-[250px]" : "pt-14 md:pt-20"} flex flex-col gap-8`}>
           <div className="flex flex-col gap-3">
             <span className="text-caption font-semibold tracking-[0.16em] uppercase text-paper/75">{eyebrow}</span>
             <h1 className="headline text-hero md:text-[80px] leading-[0.92] text-balance">{band.name}</h1>
