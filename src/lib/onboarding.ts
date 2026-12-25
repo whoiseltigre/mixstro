@@ -64,8 +64,8 @@ export const EMPTY_DRAFT: Draft = {
 // Three steps: you, what you play, where. The band step only appears for someone already signing up
 // with a band (a bandmate's invite); everyone else adds a band later from Profile. Influences are an
 // optional card on Home. "who" and "influences" stay as pages (Profile edits influences), not steps.
-export const STEPS = ["basics", "play", "band", "where"] as const;
-export type Step = (typeof STEPS)[number] | "who" | "influences";
+export const STEPS = ["basics", "play", "band", "where", "influences"] as const;
+export type Step = (typeof STEPS)[number] | "who";
 /** Screens you reach from your profile, outside the numbered steps. */
 export type ProfileScreen = "why" | "sound";
 
