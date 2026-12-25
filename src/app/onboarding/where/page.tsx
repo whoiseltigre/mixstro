@@ -7,7 +7,7 @@ import { AdultCheck } from "@/components/adult-check";
 import { LocationField } from "@/components/location-field";
 import { StepFooter, StepHeader, StepTitle } from "@/components/step-header";
 import { Button } from "@/components/ui";
-import { STEP_GLOW, stepNav, useDraft } from "@/lib/onboarding";
+import { REASONS, STEP_GLOW, stepNav, useDraft } from "@/lib/onboarding";
 
 /** Step: where you're based. Its own short screen, so "This is you" is just photo, name and username. */
 export default function Where() {
@@ -41,6 +41,30 @@ export default function Where() {
       <StepTitle eyebrow="Your scene" color={STEP_GLOW.where} title="Where are you based?" sub="So musicians and gigs near you show up first." />
       <div className="px-5 pt-7 flex flex-col gap-5">
         <LocationField draft={draft} update={update} />
+        {/* One tap, optional: it decides who we show you first, and nobody fills it in later. */}
+        <fieldset className="flex flex-col gap-2.5">
+          <legend className="text-footnote font-semibold text-smoke mb-2.5">What are you here for?</legend>
+          <div className="flex flex-wrap gap-2">
+            {REASONS.map((r) => {
+              const ids = r.goals.map((g) => g.id);
+              const on = ids.some((id) => draft.goals.includes(id));
+              return (
+                <button
+                  key={r.id}
+                  type="button"
+                  aria-pressed={on}
+                  onClick={() => {
+                    haptic("select");
+                    update({ goals: on ? draft.goals.filter((g) => !ids.includes(g)) : [...draft.goals, ...ids] });
+                  }}
+                  className={`press h-11 rounded-full px-4 text-subhead border transition ${on ? "bg-paper text-ink border-paper font-semibold" : "border-paper/15 hover:border-paper/40"}`}
+                >
+                  {r.title}
+                </button>
+              );
+            })}
+          </div>
+        </fieldset>
         {askAdult && (
           <div ref={adultRef}>
             <AdultCheck
