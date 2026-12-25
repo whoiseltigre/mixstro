@@ -71,13 +71,13 @@ function useMine() {
 }
 
 /** "Your links": Instagram, Spotify, YouTube… shown as a row of marks on your profile. */
-export function MyLinks() {
+export function MyLinks({ onlyIfAny }: { /** Show nothing until there is a saved link (the builder-first profile). */ onlyIfAny?: boolean } = {}) {
   const { mine, save, saving } = useMine();
   const [adding, setAdding] = useState(false);
   const [text, setText] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
-  if (!mine) return null;
+  if (!mine || (onlyIfAny && !mine.links.length)) return null;
 
   async function add() {
     const url = cleanLink(text);

@@ -13,7 +13,7 @@ const LOCAL = "mixstro:prompts";
  * Pick a question, write a line, and it shows on your profile, your Today card and your public
  * page. Other musicians can Connect on one answer.
  */
-export function MyPrompts() {
+export function MyPrompts({ onlyIfAny }: { /** Show nothing until there is a saved answer (the builder-first profile). */ onlyIfAny?: boolean } = {}) {
   const [prompts, setPrompts] = useState<Prompt[] | null>(null);
   /** The answer being edited: its index, or "new". */
   const [editing, setEditing] = useState<number | "new" | null>(null);
@@ -51,7 +51,7 @@ export function MyPrompts() {
     return true;
   }
 
-  if (prompts === null) return null;
+  if (prompts === null || (onlyIfAny && !prompts.length)) return null;
 
   return (
     <section className="flex flex-col gap-3" aria-labelledby="my-prompts">

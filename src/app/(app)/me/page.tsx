@@ -25,6 +25,9 @@ import { shrinkPhoto } from "@/lib/photo";
 import { useVerification } from "@/lib/verification";
 
 import { Icon, type IconName } from "@/components/icon";
+/** Set once someone chooses to fill their profile in by hand, so the builder-first view doesn't come back. */
+const PIECEWISE_KEY = "mx_profile_piecewise";
+
 export default function Me() {
   const { draft, update, ready } = useDraft();
   const { verified } = useVerification();
@@ -32,6 +35,11 @@ export default function Me() {
   const extras = useMyExtras();
   const [origin, setOrigin] = useState("");
   const [piecewise, setPiecewise] = useState(false);
+  useEffect(() => {
+    try {
+      if (localStorage.getItem(PIECEWISE_KEY)) setPiecewise(true);
+    } catch {}
+  }, []);
   useEffect(() => setOrigin(window.location.origin), []);
   if (!ready) return null;
 
@@ -136,9 +144,21 @@ export default function Me() {
               </span>
               <span className={buttonClass("primary", "md", "relative w-full")}>Build my profile</span>
             </Link>
-            <button type="button" onClick={() => setPiecewise(true)} className="h-11 text-subhead font-medium text-smoke hover:text-paper">
+            <button
+              type="button"
+              onClick={() => {
+                setPiecewise(true);
+                try {
+                  localStorage.setItem(PIECEWISE_KEY, "1");
+                } catch {}
+              }}
+              className="h-11 text-subhead font-medium text-smoke hover:text-paper"
+            >
               I&apos;ll fill it in myself
             </button>
+            {/* Anything already saved still shows; only the empty boxes wait. */}
+            <MyLinks onlyIfAny />
+            <MyPrompts onlyIfAny />
           </div>
         ) : (
           <>
