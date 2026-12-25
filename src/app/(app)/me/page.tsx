@@ -8,7 +8,7 @@ import Link from "next/link";
 import { ArtistAvatar } from "@/components/artist-avatar";
 import { ClipCard } from "@/components/clip-card";
 import { ProjectList } from "@/components/project-list";
-import { ButtonLink, ChevronRight, GearIcon, PencilIcon, VerifiedMark } from "@/components/ui";
+import { ButtonLink, ChevronRight, GearIcon, PencilIcon, VerifiedMark, buttonClass } from "@/components/ui";
 import { parseClip } from "@/lib/clips";
 import { useMyProjects } from "@/lib/projects-store";
 import { useEffect, useRef, useState } from "react";
@@ -31,6 +31,7 @@ export default function Me() {
   const projects = useMyProjects();
   const extras = useMyExtras();
   const [origin, setOrigin] = useState("");
+  const [piecewise, setPiecewise] = useState(false);
   useEffect(() => setOrigin(window.location.origin), []);
   if (!ready) return null;
 
@@ -48,6 +49,8 @@ export default function Me() {
 
   const handle = draft.username.replace(/^@/, "");
   const hasClips = draft.clips.some((c) => c.kind === "clip");
+  // Nothing added yet: lead with the builder alone, until they choose to fill it in by hand.
+  const blank = projects.ready && extras.ready && !hasClips && projects.projects.length === 0 && extras.highlights.length === 0 && !extras.openTo.length;
 
   return (
     <>
@@ -100,7 +103,7 @@ export default function Me() {
 
         {/* Drawn on the first pass (the link fills in a beat later), so nothing below it moves. */}
           <div className="flex gap-2.5">
-            <SharePage username={handle} firstName={draft.firstName} mine url={`${origin || "https://app.mixstro.com"}/@${handle}`} variant="solid" className="flex-1" />
+            <SharePage username={handle} firstName={draft.firstName} mine url={`${origin || "https://app.mixstro.com"}/@${handle}`} variant={blank && !piecewise ? "glass" : "solid"} className="flex-1" />
             {/* Your profile exactly as other musicians see it in the app, with what's still missing. */}
             <ButtonLink href={`/m/${handle}`} variant="glass" size="md" className="shrink-0">
               Preview
@@ -119,6 +122,26 @@ export default function Me() {
       ) : (
       <div className="flex flex-col gap-7 md:gap-9 min-w-0">
         <BandInvites />
+        {blank && !piecewise ? (
+          // A brand-new profile: one thing to do, not eleven empty boxes.
+          <div className="flex flex-col gap-3">
+            <Link href="/me/build" className="press-card relative overflow-hidden flex flex-col gap-4 p-5 rounded-card-lg bg-stage border border-paper/8">
+              <span aria-hidden="true" className="absolute -left-10 -top-10 size-44 rounded-full bg-gel-pink/15 blur-2xl" />
+              <span className="relative size-12 rounded-field bg-gel-pink/15 text-gel-pink flex items-center justify-center">
+                <Icon name="sparkle" size={22} />
+              </span>
+              <span className="relative flex flex-col gap-1">
+                <span className="text-title3 font-semibold tracking-[-0.01em]">Fill your profile in one step</span>
+                <span className="text-callout text-smoke text-pretty">Paste one link, like your YouTube or Spotify. We&apos;ll add your songs, bands and influences, and you check it before anything saves.</span>
+              </span>
+              <span className={buttonClass("primary", "md", "relative w-full")}>Build my profile</span>
+            </Link>
+            <button type="button" onClick={() => setPiecewise(true)} className="h-11 text-subhead font-medium text-smoke hover:text-paper">
+              I&apos;ll fill it in myself
+            </button>
+          </div>
+        ) : (
+          <>
         {projects.ready && [hasClips, projects.projects.length > 0, draft.influences.length > 0].filter((x) => !x).length >= 2 && <BuildCard />}
         {projects.ready && <MyBands projects={projects.projects} />}
         {extras.ready && <OpenToPicker selected={extras.openTo} onToggle={extras.toggleOpenTo} />}
@@ -185,6 +208,8 @@ export default function Me() {
           </span>
           <ChevronRight />
         </Link>
+          </>
+        )}
       </div>
       )}
     </main>

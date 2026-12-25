@@ -251,7 +251,7 @@ export default function BuildProfile() {
   if (stage === "review" || stage === "saving") {
     const saving = stage === "saving";
     return (
-      <main className="pt-safe md:pt-6 px-5 md:px-0 pb-44 md:pb-24 flex flex-col gap-5 md:max-w-[560px] md:mx-auto">
+      <main className="pt-safe md:pt-6 px-5 md:px-0 pb-56 md:pb-24 flex flex-col gap-5 md:max-w-[560px] md:mx-auto">
         <div className="mt-2 flex flex-col gap-5">
           <BackButton onClick={() => setStage("find")} />
           <div className="flex flex-col gap-2">
@@ -339,7 +339,9 @@ export default function BuildProfile() {
           </p>
         )}
 
-        <div className="fixed z-20 left-1/2 -translate-x-1/2 w-[calc(100%-32px)] max-w-[408px] bottom-[calc(max(env(safe-area-inset-bottom),16px)+74px)] md:bottom-6">
+        {/* Ink behind the button, so the list never shows through around it or the tab bar. */}
+        <div aria-hidden="true" className="md:hidden pointer-events-none fixed z-10 inset-x-0 bottom-0 h-[210px] bg-[linear-gradient(180deg,transparent,var(--color-ink)_34%)]" />
+        <div className="fixed z-20 left-1/2 -translate-x-1/2 w-[calc(100%-32px)] max-w-[408px] bottom-[calc(max(env(safe-area-inset-bottom),16px)+86px)] md:bottom-6">
           <Button onClick={publish} disabled={saving || total === 0 || !projects.ready || !extras.ready} className="shadow-float">
             {saving ? "Adding to your profile…" : total ? "Add to my profile" : "Nothing picked yet"}
           </Button>
