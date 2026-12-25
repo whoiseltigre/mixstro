@@ -6,7 +6,7 @@ export const metadata: Metadata = { title: "Privacy Policy · Mixstro" };
 // Plain-language draft. Have it reviewed before public launch.
 export default function PrivacyPage() {
   return (
-    <LegalPage title="Privacy Policy" updated="November 28, 2026">
+    <LegalPage title="Privacy Policy" updated="December 25, 2026">
       <p>Mixstro helps musicians find each other. This page explains what we collect, why, and the choices you have.</p>
       <section>
         <h2>What we collect</h2>
@@ -21,8 +21,8 @@ export default function PrivacyPage() {
         <h2>How we use it</h2>
         <p>
           To run your account, suggest musicians you might want to play with, show your profile to other members, deliver your
-          messages, keep Mixstro safe, and send sign-in codes. We also count how Mixstro is used (for example, how many new members
-          get a reply in their first week) to decide what to improve. Those counts stay with us: no ad trackers, and we do not
+          messages, keep Mixstro safe, and send sign-in codes. We also count how Mixstro is used (for example, which link or ad brought
+          new members, and how many get a reply in their first week) to decide what to improve. Those counts stay with us: no ad trackers, and we do not
           sell your personal information.
         </p>
       </section>

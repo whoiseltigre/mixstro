@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import { Wordmark } from "@/components/ui";
+import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { getViewer } from "@/lib/people";
+import { IN_APP_BROWSER_UA } from "@/lib/tracking-link";
 import { SignInButtons } from "./sign-in-buttons";
 
 // app.mixstro.com's front door. The marketing homepage is mixstro.com; this page is the sign-in.
@@ -35,6 +37,8 @@ export default async function Welcome({ searchParams }: { searchParams: Promise<
   // Already signed in: straight to the app, or to signup if there's no profile yet.
   const viewer = await getViewer();
   if (viewer) redirect(viewer.profile?.onboarded_at ? "/discover" : "/onboarding/basics");
+  // Decided on the server so the buttons don't jump once the page loads.
+  const inAppBrowser = IN_APP_BROWSER_UA.test((await headers()).get("user-agent") ?? "");
   return (
     <main className="relative min-h-dvh flex flex-col md:grid md:grid-cols-[1.1fr_1fr]">
       {/* Phones: the photo fills the whole screen and darkens under the words. Wider screens: photo left, sign-in right. */}
@@ -78,7 +82,7 @@ export default async function Welcome({ searchParams }: { searchParams: Promise<
               </p>
             )}
           </div>
-          <SignInButtons />
+          <SignInButtons inAppBrowser={inAppBrowser} />
         </section>
       </div>
     </main>
