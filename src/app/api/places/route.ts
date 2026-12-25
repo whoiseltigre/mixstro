@@ -33,8 +33,19 @@ export async function GET(req: Request) {
     url.searchParams.set("lon", near.lng.toFixed(2));
   }
 
-  const photon = await fromPhoton(url);
-  const found = photon.places ?? (await fromOpenMeteo(q)).places ?? [];
+  let photon = await fromPhoton(url);
+  if (!photon.places && near) {
+    // Photon sometimes fails only when asked to lean towards a point: ask once more without it.
+    url.searchParams.delete("lat");
+    url.searchParams.delete("lon");
+    photon = await fromPhoton(url);
+  }
+  let found = photon.places?.length ? photon.places : ((await fromOpenMeteo(q)).places ?? []);
+  // "East Austin", "Downtown Nashville": a part of town the town search doesn't know. Find the
+  // town and keep the words they typed, so it never comes back empty.
+  if (!found.length) found = await partOfTown(q);
+  // The town search lists the biggest place first, wherever it is: put the nearest first instead.
+  if (near && !photon.places?.length) found = [...found].sort((a, b) => gap(a, near) - gap(b, near));
   const seen = new Set<string>();
   const places = found.filter((p) => !seen.has(p.label) && seen.add(p.label)).slice(0, 5);
   if (!places.length && !photon.places) return NextResponse.json({ places, upstream: photon.why }, { status: 502 });
@@ -78,6 +89,20 @@ async function fromOpenMeteo(q: string): Promise<{ places?: Place[] }> {
     return {};
   }
 }
+
+const PART = /^(north|south|east|west|northeast|northwest|southeast|southwest|downtown|central|midtown|uptown|old|upper|lower|greater)\s+(.{2,})$/i;
+
+/** "east austin" → Austin's point, labelled "East Austin, TX". Empty when the rest isn't a town. */
+async function partOfTown(q: string): Promise<Place[]> {
+  const m = q.match(PART);
+  if (!m) return [];
+  const towns = (await fromOpenMeteo(m[2])).places ?? [];
+  const part = m[1][0].toUpperCase() + m[1].slice(1).toLowerCase();
+  return towns.slice(0, 3).map((t) => ({ ...t, label: `${part} ${t.label}` }));
+}
+
+/** Rough distance between two points, good enough to order suggestions. */
+const gap = (p: Place, from: { lat: number; lng: number }) => Math.hypot(p.lat - from.lat, (p.lng - from.lng) * Math.cos((from.lat * Math.PI) / 180));
 
 /** "Echo Park, Los Angeles" for a neighborhood, "Austin, TX" for a US city, "Arendonk, Belgium" elsewhere. */
 function toPlace(f: PhotonFeature): Place | null {

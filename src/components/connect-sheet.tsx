@@ -8,6 +8,7 @@ import { aboutPrompt, type Prompt } from "@/lib/prompts";
 import { AboutQuote } from "@/components/prompt-cards";
 import { localDraft } from "@/lib/onboarding";
 
+import { nounFor } from "@/lib/instruments";
 import { Icon } from "@/components/icon";
 import { useHideTabBar } from "@/components/sheet";
 const MAX = 280;
@@ -25,13 +26,14 @@ export function openers(m: ConnectPerson, about?: Prompt): string[] {
     ];
   }
   const first = callName(m);
-  const plays = m.instrument && m.instrument !== "Musician" ? m.instrument.toLowerCase() : "";
+  // "a drummer", not "a drum kit player".
+  const plays = m.instrument && m.instrument !== "Musician" ? nounFor(m.instrument) : "";
   return [
     m.shared?.length
       ? `Fellow ${m.shared[0].name} fan here. Want to get together and play sometime?`
       : `Hey ${first}, I like your sound. Want to get together and play sometime?`,
     plays
-      ? `I'm putting something together and could use ${/^[aeiou]/.test(plays) ? "an" : "a"} ${plays} player. Interested?`
+      ? `I'm putting something together and could use ${/^[aeiou]/.test(plays) ? "an" : "a"} ${plays}. Interested?`
       : `I'm putting a project together. Would you be up for trying a few songs?`,
     `Would love to hear what you're working on. Open to a jam this month?`,
   ];
@@ -148,7 +150,7 @@ export function ConnectSheet({ person, about, onClose, onSent }: { person: Conne
                 onClick={() => send(own)}
                 className="h-12 rounded-full bg-paper text-ink text-body font-semibold disabled:opacity-40"
               >
-                {pending ? "Sending…" : "Send Connect"}
+                {pending ? "Sending…" : "Send"}
               </button>
             </div>
             {error && <p role="alert" className="text-footnote text-danger">{error}</p>}

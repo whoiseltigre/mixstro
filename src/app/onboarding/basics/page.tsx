@@ -20,6 +20,8 @@ export default function Basics() {
   const fileRef = useRef<HTMLInputElement>(null);
   const [fromGoogle, setFromGoogle] = useState(false);
   const [taken, setTaken] = useState(false);
+  // A free name close to the taken one, so "taken" comes with a way forward.
+  const [free, setFree] = useState("");
   const [photoError, setPhotoError] = useState(false);
   // The username we filled in from your first name. Typing your own stops the auto-fill.
   const autoName = useRef("");
@@ -92,7 +94,11 @@ export default function Basics() {
   useEffect(() => {
     setTaken(false);
     if (!usernameOk) return;
-    const t = setTimeout(async () => setTaken(!(await isFree(username))), 350);
+    const t = setTimeout(async () => {
+      const isTaken = !(await isFree(username));
+      setTaken(isTaken);
+      setFree(isTaken ? await freeUsername(username) : "");
+    }, 350);
     return () => clearTimeout(t);
   }, [username, usernameOk]);
 
@@ -135,14 +141,6 @@ export default function Basics() {
         <input ref={fileRef} type="file" accept="image/*" className="hidden" onChange={(e) => { pickPhoto(e.target.files?.[0]); e.target.value = ""; }} />
 
         <Field id="first" label="First name" autoComplete="given-name" value={draft.firstName} onChange={(e) => update({ firstName: e.target.value })} />
-        {askAdult && (
-          <AdultCheck
-            checked={Boolean(draft.adultConfirmedAt)}
-            onChange={(on) => update({ adultConfirmedAt: on ? new Date().toISOString() : undefined })}
-            nudge={adultNudge}
-            nudgeText="Tick this box to continue."
-          />
-        )}
         <Field
           id="username"
           label="Username"
@@ -151,16 +149,25 @@ export default function Basics() {
           placeholder="@yourname"
           value={draft.username}
           onChange={(e) => update({ username: e.target.value.replace(/\s/g, "") })}
+          problem={Boolean(draft.username) && (!usernameOk || taken)}
           hint={
             draft.username && !usernameOk
               ? "3 to 24 letters, numbers, dots or underscores."
               : taken
-                ? "That one's taken. Try another."
+                ? free ? `Taken. Try @${free}.` : "That one's taken. Try another."
                 : usernameOk
                   ? `Your page: app.mixstro.com/@${username}`
                   : undefined
           }
         />
+        {askAdult && (
+          <AdultCheck
+            checked={Boolean(draft.adultConfirmedAt)}
+            onChange={(on) => update({ adultConfirmedAt: on ? new Date().toISOString() : undefined })}
+            nudge={adultNudge}
+            nudgeText="Check this box to continue."
+          />
+        )}
       </div>
       <StepFooter>
         <Button disabled={!ok} onClick={next}>
