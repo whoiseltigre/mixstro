@@ -153,7 +153,7 @@ export function YourStage({ stage }: { stage: Stage }) {
           <Avatar stage={stage} size={44} />
           <span className="flex-1 flex flex-col min-w-0">
             <span className="text-callout font-semibold">Your page is ready to share</span>
-            <span className="text-footnote text-smoke truncate">Drop it in your band&apos;s group chat.</span>
+            <span className="text-footnote text-smoke truncate">Send it to your band.</span>
           </span>
           <button type="button" onClick={share} className={buttonClass("glass", "sm", "shrink-0")}>
             Share

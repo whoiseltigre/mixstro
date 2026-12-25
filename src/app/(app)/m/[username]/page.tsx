@@ -167,7 +167,7 @@ export default async function Profile({ params }: { params: Promise<{ username: 
 
         {projects.length > 0 && (
           <div className="pt-3 lg:pt-0">
-            <ProjectList projects={projects} />
+            <ProjectList projects={projects} addedBy={m.sample ? undefined : first} />
           </div>
         )}
 

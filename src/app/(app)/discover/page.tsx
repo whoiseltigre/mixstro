@@ -107,7 +107,7 @@ async function NearYou({ examples = false }: { examples?: boolean }) {
       {showRow && <section aria-labelledby={examples ? "examples" : "near-you"} className="relative flex flex-col gap-3 min-w-0">
         <SectionTitle id={examples ? "examples" : "near-you"} href="/discover/today">
           {/* People who asked you come first, each with an "Asked you" tag; the row as a whole is still everyone near you. */}
-          {onlySamples ? "Examples · how profiles look" : "Musicians near you"}
+          {onlySamples ? "Examples · how profiles look" : "Today's lineup"}
         </SectionTitle>
         {people.length ? (
           <ul className="stagger hscroll flex gap-2.5 md:gap-3.5 px-5 md:px-0 snap-x snap-mandatory scroll-px-5 md:scroll-px-0">

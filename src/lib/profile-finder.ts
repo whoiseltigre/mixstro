@@ -15,7 +15,7 @@ import { findMusic, type FoundTrack } from "./music-finder";
  *   A name            → nothing extra, it goes straight to the search below
  *
  * Then the name runs through the same catalog search as "Find it by your artist name" (Apple
- * Music songs and photo, Deezer photo). Bands and releases by year are found in the browser
+ * Music songs). Bands and releases by year are found in the browser
  * afterwards (journey import), and influences from "sounds like". Nothing here is saved: the
  * person reviews it all first.
  */
@@ -229,12 +229,15 @@ export async function findProfile(input: string): Promise<FoundProfile | null> {
   const name = pickName(parts, u ? "" : q);
   if (!name) return null;
 
-  // The catalogs: Apple Music songs and an artist photo for the same name.
+  // Only a page you pointed us at can offer a photo. A catalog photo found by name is a press
+  // photo of whoever releases under that name, which may not be you.
+  const photo = parts.find((p) => p.photo)?.photo;
+
+  // The catalogs: Apple Music songs for the same name.
   const catalog = (await findMusic(name).catch(() => [])).find((a) => a.name.toLowerCase() === name.toLowerCase());
   if (catalog?.tracks.length) {
     parts.push({
       songs: catalog.tracks,
-      photo: catalog.image,
       sources: [{ provider: "apple_music", label: catalog.name, detail: `Apple Music · ${catalog.tracks.filter((t) => t.source === "Apple Music").length} songs${catalog.genre ? ` · ${catalog.genre}` : ""}` }],
     });
   }
@@ -252,8 +255,7 @@ export async function findProfile(input: string): Promise<FoundProfile | null> {
   if (u && !songs.length && !sources.length) return null;
   return {
     name,
-    // A photo from a page you pointed us at beats a catalog photo, which may be of someone else with your name.
-    photo: parts.find((p) => p.photo)?.photo,
+    photo,
     genre: catalog?.genre,
     sources: sources.length ? sources : [{ provider: "name", label: name, detail: "Found by name" }],
     songs: songs.slice(0, 12),

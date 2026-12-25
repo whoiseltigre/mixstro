@@ -239,7 +239,7 @@ function LineupCard({
             </p>
           ) : (
             <div className="flex items-center gap-2.5">
-              <Button variant="gel" size="md" wide disabled={pending} onClick={onConnect}>
+              <Button size="md" wide disabled={pending} onClick={onConnect}>
                 {asked ? `Connect with ${first}` : "Connect"}
               </Button>
               <ButtonLink href={`/m/${m.username}`} variant="glass" size="md" className="shrink-0">

@@ -3,7 +3,7 @@
 import { CheckIcon, cx } from "./ui";
 
 /** "I'm 18 or older" box (Terms are agreed on the welcome screen). Self-confirmed, like a typed birthday would be, but one tap instead of a date picker. */
-export function AdultCheck({ checked, onChange, nudge, nudgeText = "Tick this box first, then pick how to continue." }: { checked: boolean; onChange: (on: boolean) => void; nudge?: boolean; nudgeText?: string }) {
+export function AdultCheck({ checked, onChange, nudge, nudgeText = "Check this box first, then pick how to continue." }: { checked: boolean; onChange: (on: boolean) => void; nudge?: boolean; nudgeText?: string }) {
   return (
     <label
       className={cx(

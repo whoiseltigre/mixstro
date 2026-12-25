@@ -36,8 +36,14 @@ export function ProjectList({
   editHref,
   onEdit,
   empty,
+  addedBy,
 }: {
   projects: Project[];
+  /**
+   * Whose profile this is: "Maya", or "you" on your own. A band nobody else has confirmed says
+   * "Added by Maya" instead of standing as fact, so a typed band name can't pass for a credit.
+   */
+  addedBy?: string;
   /** Shows an add button in the header (your own profile). */
   editHref?: string;
   /** The editor: compact rows with an edit button instead of play chips. */
@@ -80,14 +86,14 @@ export function ProjectList({
           ))}
         </div>
       ) : (
-        <RecordShelf projects={projects} playingId={playingId} onPlay={(track, p) => player?.play(playRequest(track, p))} addHref={editHref} />
+        <RecordShelf projects={projects} playingId={playingId} onPlay={(track, p) => player?.play(playRequest(track, p))} addHref={editHref} addedBy={addedBy} />
       )}
     </section>
   );
 }
 
 /** The shelf: big covers side by side, and the picked record's songs underneath. */
-function RecordShelf({ projects, playingId, onPlay, addHref }: { projects: Project[]; playingId?: string; onPlay: (t: Track, p: Project) => void; addHref?: string }) {
+function RecordShelf({ projects, playingId, onPlay, addHref, addedBy }: { projects: Project[]; playingId?: string; onPlay: (t: Track, p: Project) => void; addHref?: string; addedBy?: string }) {
   const [picked, setPicked] = useState<string>((projects.find((p) => p.tracks.length) ?? projects[0]).id);
   const open = projects.find((p) => p.id === picked) ?? projects[0];
   return (
@@ -129,7 +135,15 @@ function RecordShelf({ projects, playingId, onPlay, addHref }: { projects: Proje
           ) : (
             <span className="text-body font-semibold">{open.name}</span>
           )}
-          {open.bandmates && open.bandmates.length > 0 && <PlayedWith mates={open.bandmates} linked />}
+          {open.bandmates && open.bandmates.length > 0 ? (
+            <PlayedWith mates={open.bandmates} linked />
+          ) : (
+            addedBy && (
+              <span className="text-footnote text-smoke">
+                {addedBy === "you" ? "Added by you. It shows as confirmed once a bandmate joins and confirms it." : `Added by ${addedBy}. Not confirmed by a bandmate yet.`}
+              </span>
+            )
+          )}
         </div>
         {open.tracks.length ? (
           <ul className="flex flex-col">
@@ -210,7 +224,7 @@ function PlayedWith({ mates, linked }: { mates: Bandmate[]; linked: boolean }) {
         ))}
       </span>
       <span className="text-footnote text-smoke truncate">
-        With{" "}
+        Confirmed with{" "}
         {mates.map((m, i) => (
           <span key={m.username}>
             {i > 0 && (i === mates.length - 1 ? " and " : ", ")}

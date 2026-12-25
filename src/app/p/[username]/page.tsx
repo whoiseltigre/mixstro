@@ -143,7 +143,7 @@ export default async function PublicProfile({ params }: Params) {
 
           {projects.length > 0 ? (
             <div className="pt-2">
-              <ProjectList projects={projects} />
+              <ProjectList projects={projects} addedBy={first} />
             </div>
           ) : (
             <p className="text-callout text-smoke">{first} hasn&apos;t added their bands yet.</p>
