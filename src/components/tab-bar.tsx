@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { isNativeApp, listen, mixstroNative, setTabbedScreen } from "@/lib/native";
 import { useUnread } from "@/lib/use-unread";
 import { CreateSheet } from "./create-sheet";
@@ -49,6 +49,14 @@ export function TabBar() {
     }, 1200);
     return () => clearTimeout(t);
   }, [path, router]);
+  // When the badge number changes, something new is waiting (a Connect, a message): drop the kept
+  // copies of the tabs so the next one opened is current, not up to five minutes old.
+  const lastUnread = useRef(unread);
+  useEffect(() => {
+    if (lastUnread.current === unread) return;
+    lastUnread.current = unread;
+    router.refresh();
+  }, [unread, router]);
   // Create opens from the glass + in each tab's top bar (components/tab-header.tsx), the way
   // Apple Music keeps actions up top instead of a floating button over the content.
   useEffect(() => {

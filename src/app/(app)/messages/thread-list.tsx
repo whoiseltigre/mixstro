@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { useEffect } from "react";
+import { usePathname, useRouter } from "next/navigation";
 import { PersonPhoto } from "@/components/person-photo";
 import { TimeAgo } from "@/components/time-ago";
 import { cx } from "@/components/ui";
@@ -17,6 +18,16 @@ type Sent = Awaited<ReturnType<typeof getSentRequests>>[number];
 /** Your conversations. The whole screen on phones; the left pane beside the open chat from 768px. */
 export function ThreadList({ threads, bands = [], asks = 0, sent = [] }: { threads: Thread[]; bands?: MyBand[]; /** Connect requests waiting on you. */ asks?: number; /** Connects you sent, waiting on them. */ sent?: Sent[] }) {
   const path = usePathname();
+  // The app keeps a copy of each tab for a few minutes so tabs open at once. A new Connect or
+  // message must not wait on that copy: fetch a fresh list when Messages opens and whenever the
+  // app comes back to the front.
+  const router = useRouter();
+  useEffect(() => {
+    router.refresh();
+    const onVisible = () => document.visibilityState === "visible" && router.refresh();
+    document.addEventListener("visibilitychange", onVisible);
+    return () => document.removeEventListener("visibilitychange", onVisible);
+  }, [router]);
   return (
     <>
     <TabHeader title="Messages" />

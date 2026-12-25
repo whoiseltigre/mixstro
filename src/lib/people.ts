@@ -541,6 +541,18 @@ export async function getIncomingCount(): Promise<number> {
   return (await knownPeople(viewer)).incoming.length;
 }
 
+/**
+ * Connect requests waiting on you, for the Messages badge. Unlike getIncomingCount it throws when
+ * the read fails, so the badge keeps its last number instead of dropping to 0.
+ */
+export async function incomingCountStrict(): Promise<number> {
+  const viewer = await getViewer();
+  if (!viewer) return 0;
+  const { data, error } = await viewer.supabase.from("connections").select("created_at").eq("to_id", viewer.id).eq("status", "pending");
+  if (error) throw error;
+  return ((data ?? []) as { created_at: string }[]).filter((c) => !isExpired(c.created_at)).length;
+}
+
 /** Connects you sent that are still waiting on the other person (newest first), so they don't vanish after you tap. */
 export async function getSentRequests(): Promise<{ person: Musician; at: string }[]> {
   const viewer = await getViewer();
