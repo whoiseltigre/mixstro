@@ -68,13 +68,14 @@ function samples(viewer?: Viewer | null): BoardPost[] {
   if (!samplesFor(viewer)) return [];
   return BOARD.map((p) => {
     const m = findMusician(p.author)!;
-    const parts = p.meta.split(" · ");
+    const parts = [viewer ? p.anywhere : p.where, ...p.meta.split(" · ")].filter((x): x is string => Boolean(x));
     const pay = parts.find((x) => /paid|\$/i.test(x));
     return {
       id: `s-${p.id}`,
       sample: true,
       kind: p.kind,
       title: p.title,
+      details: p.details,
       paid: /paid|\$/i.test(p.meta),
       isNew: viewer ? false : p.isNew,
       author: { id: m.id, username: m.username, name: m.name, photo: m.photo, photoAlt: m.photoAlt, instrument: m.instrument },
@@ -85,7 +86,8 @@ function samples(viewer?: Viewer | null): BoardPost[] {
       mine: false,
       meta: parts.filter((x) => x !== pay).join(" · "),
       payLabel: pay ? (/^paid$/i.test(pay) ? "Paid" : `Paid · ${pay}`) : undefined,
-      foot: viewer ? "Sample post" : p.foot,
+      // The card already carries an Example tag; no second label.
+      foot: viewer ? "" : p.foot,
     };
   });
 }
@@ -260,11 +262,11 @@ export type PostView =
 
 /** One post. The author also sees who answered; everyone else sees whether they already did. */
 export async function getPost(id: string): Promise<PostView | null> {
+  const viewer = await getViewer();
   if (id.startsWith("s-")) {
-    const post = samples().find((p) => p.id === id);
+    const post = samples(viewer).find((p) => p.id === id);
     return post ? { kind: "sample", post } : null;
   }
-  const viewer = await getViewer();
   if (!viewer || !/^\d+$/.test(id)) return null;
   // "*" so band_id comes along once bands v2 is in, without breaking before.
   const { data } = await viewer.supabase.from("board_posts").select("*").eq("id", Number(id)).maybeSingle<PostRow & { band_id?: number | null }>();

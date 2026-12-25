@@ -133,9 +133,11 @@ export async function previewCard(page: PublicPage, origin: string, username: st
           <div style={{ display: "flex", flexDirection: "column", marginTop: "auto", gap: 18 }}>
             <div style={{ fontSize: 24, color: SMOKE, fontWeight: 500 }}>{meta(page)}</div>
             <div style={{ fontFamily: "Inter Tight", fontSize: nameSize(p.name, 104), lineHeight: 1, letterSpacing: "-0.02em" }}>{p.name}</div>
-            <div style={{ display: "flex" }}>
-              <div style={{ fontSize: 22, padding: "8px 18px", borderRadius: 999, border: "1.5px solid rgba(245,241,236,0.22)" }}>{p.lookingFor}</div>
-            </div>
+            {p.lookingFor && (
+              <div style={{ display: "flex" }}>
+                <div style={{ fontSize: 22, padding: "8px 18px", borderRadius: 999, border: "1.5px solid rgba(245,241,236,0.22)" }}>{p.lookingFor}</div>
+              </div>
+            )}
             {page.projects.length > 0 && (
               <div style={{ display: "flex", marginTop: 14 }}>
                 <Bands projects={page.projects.slice(0, 2)} size={28} />
@@ -166,9 +168,11 @@ export async function storyCard(page: PublicPage, origin: string, username: stri
         <div style={{ display: "flex", flexDirection: "column", padding: "0 84px", marginTop: -180, gap: 26 }}>
           <div style={{ fontSize: 36, color: SMOKE, fontWeight: 500 }}>{meta(page)}</div>
           <div style={{ fontFamily: "Inter Tight", fontSize: nameSize(p.name, 176), lineHeight: 1, letterSpacing: "-0.02em" }}>{p.name}</div>
-          <div style={{ display: "flex" }}>
-            <div style={{ fontSize: 34, padding: "12px 28px", borderRadius: 999, border: "2px solid rgba(245,241,236,0.24)" }}>{p.lookingFor}</div>
-          </div>
+          {p.lookingFor && (
+            <div style={{ display: "flex" }}>
+              <div style={{ fontSize: 34, padding: "12px 28px", borderRadius: 999, border: "2px solid rgba(245,241,236,0.24)" }}>{p.lookingFor}</div>
+            </div>
+          )}
           {page.projects.length > 0 && (
             <div style={{ display: "flex", marginTop: 26 }}>
               <Bands projects={page.projects.slice(0, 3)} size={44} />

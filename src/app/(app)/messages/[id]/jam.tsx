@@ -230,7 +230,7 @@ function PlanJamForm({ connectionId, first, replacing, onSent }: PlanProps) {
           <Field id="jam-date" label="Day" type="date" value={date} onChange={(e) => setWhen((w) => ({ ...w, date: e.target.value }))} required />
           <Field id="jam-time" label="Time" type="time" value={time} onChange={(e) => setWhen((w) => ({ ...w, time: e.target.value }))} required />
         </div>
-        <Field id="jam-place" label="Where" placeholder="Our rehearsal space in Silver Lake" value={place} maxLength={120} onChange={(e) => setPlace(e.target.value)} required />
+        <Field id="jam-place" label="Where" placeholder="Our rehearsal space, or a studio" value={place} maxLength={120} onChange={(e) => setPlace(e.target.value)} required />
         <Field id="jam-note" label="Anything to bring? (optional)" placeholder="Bring your bass, we have a drum kit" value={note} maxLength={280} onChange={(e) => setNote(e.target.value)} />
         {error && <p className="text-footnote text-danger">{error}</p>}
         <div className="flex gap-2">

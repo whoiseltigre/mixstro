@@ -66,7 +66,9 @@ export default async function PostPage({ params, searchParams }: { params: Promi
       )}
 
       {view.kind === "sample" && (
-        <p className="rounded-card bg-stage p-4 text-subhead text-smoke">This is a sample post. Real posts near you show up alongside it.</p>
+        <p className="rounded-card bg-stage p-4 text-subhead leading-[1.45] text-smoke text-pretty">
+          This is an example, so there&apos;s nobody to answer. On a real post you tap Answer, add a short note, and they get your profile with your songs on top.
+        </p>
       )}
     </main>
   );
