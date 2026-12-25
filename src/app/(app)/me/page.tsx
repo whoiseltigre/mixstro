@@ -50,7 +50,7 @@ export default function Me() {
   const handle = draft.username.replace(/^@/, "");
   const hasClips = draft.clips.some((c) => c.kind === "clip");
   // Nothing added yet: lead with the builder alone, until they choose to fill it in by hand.
-  const blank = projects.ready && extras.ready && !hasClips && projects.projects.length === 0 && draft.influences.length === 0 && extras.highlights.length === 0 && !extras.openTo.length;
+  const blank = projects.ready && extras.ready && !hasClips && projects.projects.length === 0 && extras.highlights.length === 0 && !extras.openTo.length;
 
   return (
     <>
