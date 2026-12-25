@@ -103,7 +103,7 @@ async function partOfTown(q: string): Promise<Place[]> {
   if (!m) return [];
   const towns = (await fromOpenMeteo(m[2])).places ?? [];
   const part = m[1][0].toUpperCase() + m[1].slice(1).toLowerCase();
-  return towns.slice(0, 3).map((t) => ({ ...t, label: `${part} ${t.label}` }));
+  return towns.map((t) => ({ ...t, label: `${part} ${t.label}` }));
 }
 
 /** Rough distance between two points, good enough to order suggestions. */
