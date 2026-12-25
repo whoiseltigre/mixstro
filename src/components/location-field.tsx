@@ -83,7 +83,7 @@ export function LocationField({ draft, update }: { draft: Draft; update: (patch:
       <Field
         id="hood"
         label="Where you're based"
-        placeholder="Or type it: Echo Park, Los Angeles"
+        placeholder="Or type your neighborhood or city"
         autoComplete="off"
         value={draft.neighborhood}
         onChange={(e) => {

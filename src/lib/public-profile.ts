@@ -84,7 +84,7 @@ export const getPublicPage = cache(async (username: string): Promise<PublicPage 
     shared: [],
     commitment: "",
     verified: r.verified,
-    lookingFor: LOOKING_FOR[r.goals[0]] ?? "Open to collaborating",
+    lookingFor: LOOKING_FOR[r.goals[0]] ?? "",
     instruments: r.instruments,
     genreList: r.genres,
     goals: r.goals,

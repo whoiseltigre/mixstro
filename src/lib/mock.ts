@@ -116,15 +116,19 @@ export const MUSICIANS: Musician[] = [
 
 export const findMusician = (u: string) => MUSICIANS.find((m) => m.username === u);
 
-export const BOARD = [
-  { id: 1, photo: "/photos/bass-blue.jpg", alt: "Bassist on stage", kind: "Band seeking", title: "Drummer for neo-soul trio", meta: "Echo Park · Gigs monthly · Paid", foot: "6 musicians interested", isNew: true, author: "maya" },
-  { id: 2, photo: "/photos/gretsch.jpg", alt: "Guitarist playing a Gretsch", kind: "Session", title: "Rhythm guitar for an EP", meta: "Studio City · 3 days · $300/day", foot: "Closes Friday", isNew: false, author: "eli" },
-  { id: 3, photo: "/photos/acoustic-amber.jpg", alt: "Acoustic guitarist under amber lights", kind: "Collab", title: "Co-writer, folk and ambient", meta: "Remote or LA · Just for fun", foot: "2 musicians interested", isNew: false, author: "jonah" },
-  { id: 4, photo: "/photos/rock-red.jpg", alt: "Rock guitarist on stage", kind: "Band seeking", title: "Lead singer, glam rock", meta: "Burbank · Touring 2027", foot: "11 musicians interested", isNew: false, author: "eli" },
+/**
+ * `where` is the Los Angeles place the signed-out demo shows. A signed-in musician sees the
+ * post without it (`anywhere` in its place, when set): an example shouldn't name a city they don't live in.
+ */
+export const BOARD: { id: number; photo: string; alt: string; kind: string; title: string; where: string; anywhere?: string; meta: string; details: string; foot: string; isNew: boolean; author: string }[] = [
+  { id: 1, photo: "/photos/bass-blue.jpg", alt: "Bassist on stage", kind: "Band seeking", title: "Drummer for neo-soul trio", where: "Echo Park", meta: "Gigs monthly · Paid", details: "We gig about once a month and rehearse Thursday nights. Into D'Angelo and Hiatus Kaiyote. Pocket matters more than chops.", foot: "6 musicians interested", isNew: true, author: "maya" },
+  { id: 2, photo: "/photos/gretsch.jpg", alt: "Guitarist playing a Gretsch", kind: "Session", title: "Rhythm guitar for an EP", where: "Studio City", meta: "3 days · $300/day", details: "Five songs, tracked live over three days. Charts are ready. Clean, steady rhythm parts, think Wilco.", foot: "Closes Friday", isNew: false, author: "eli" },
+  { id: 3, photo: "/photos/acoustic-amber.jpg", alt: "Acoustic guitarist under amber lights", kind: "Collab", title: "Co-writer, folk and ambient", where: "Remote or LA", anywhere: "Remote", meta: "Just for fun", details: "I have a folder of half-finished songs and no deadlines. Send a voice memo and I'll send one back.", foot: "2 musicians interested", isNew: false, author: "jonah" },
+  { id: 4, photo: "/photos/rock-red.jpg", alt: "Rock guitarist on stage", kind: "Band seeking", title: "Lead singer, glam rock", where: "Burbank", meta: "Touring 2027", details: "Four-piece with a record done and dates booked for next year. We need a front person who likes a crowd.", foot: "11 musicians interested", isNew: false, author: "eli" },
 ];
 
 export const THREADS = [
-  { id: "eli", with: "eli", preview: "We have a rehearsal space in Silver Lake. Want to come play Thursday?", time: "7:42 PM", unread: true },
+  { id: "eli", with: "eli", preview: "We have a rehearsal space downtown. Want to come play Thursday?", time: "7:42 PM", unread: true },
   { id: "maya", with: "maya", preview: "Voice note · 0:31", time: "Tue", unread: false },
 ];
 

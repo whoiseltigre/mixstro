@@ -84,7 +84,7 @@ export function PostCard({ post: p }: { post: BoardPost }) {
         <span className="text-body-lg font-semibold tracking-[-0.01em] leading-[1.25]">{p.title}</span>
         {p.payLabel && <PayTag label={p.payLabel} className="mt-1" />}
         {p.meta && <span className="text-footnote text-smoke">{p.meta}</span>}
-        <span className={`text-footnote ${p.answered || (p.mine && p.replies) ? "text-gel-blue font-semibold" : "text-smoke"}`}>{p.foot}</span>
+        {p.foot && <span className={`text-footnote ${p.answered || (p.mine && p.replies) ? "text-gel-blue font-semibold" : "text-smoke"}`}>{p.foot}</span>}
       </div>
     </Link>
   );

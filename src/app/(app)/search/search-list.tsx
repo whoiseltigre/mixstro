@@ -256,7 +256,7 @@ function BandResults({ bands, plays, q }: { bands: BandCard[]; plays: string[]; 
                   </span>
                   <span className="flex flex-col px-0.5">
                     <span className="text-callout font-semibold truncate">{b.name}</span>
-                    <span className="text-caption text-smoke truncate">{[b.genres[0], b.miles !== undefined ? `${b.miles.toLocaleString("en-US")} mi` : b.city?.split(",")[0]].filter(Boolean).join(" · ")}</span>
+                    <span className="text-caption text-smoke truncate">{[b.sample ? "Example" : null, b.genres[0], b.miles !== undefined ? `${b.miles.toLocaleString("en-US")} mi` : b.city?.split(",")[0]].filter(Boolean).join(" · ")}</span>
                   </span>
                 </Link>
               </li>
@@ -276,7 +276,10 @@ function BandResults({ bands, plays, q }: { bands: BandCard[]; plays: string[]; 
                     {b.photo && <FadeImg src={b.photo} alt="" className="absolute inset-0 size-full object-cover" />}
                   </span>
                   <span className="flex-1 min-w-0 flex flex-col gap-0.5">
-                    <span className="text-body font-semibold truncate">{b.name}</span>
+                    <span className="text-body font-semibold truncate">
+                      {b.name}
+                      {b.sample && <SampleTag />}
+                    </span>
                     <span className="text-footnote text-smoke truncate">
                       {[b.genres[0], b.city?.split(",")[0], b.miles !== undefined ? `${b.miles.toLocaleString("en-US")} mi` : null, `${b.members} ${b.members === 1 ? "member" : "members"}`].filter(Boolean).join(" · ")}
                     </span>
