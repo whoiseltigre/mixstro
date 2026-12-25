@@ -185,9 +185,9 @@ function LineupCard({
 
   return (
     <article className="h-full rounded-card-lg overflow-hidden bg-stage border border-paper/8 flex flex-col">
-      <HeroLink href={`/m/${m.username}`} heroKey={m.username} tint={artistTint(m.id)} className="press-card group relative block h-[250px] md:h-[280px] overflow-hidden">
-        <PersonPhoto person={m} priority={priority} sizes="(min-width: 768px) 420px, 100vw" initialsSize={72} className="object-[50%_28%] transition duration-500 group-hover:scale-[1.03]" />
-        <span className="absolute inset-0 bg-[linear-gradient(180deg,transparent_42%,rgb(26_24_22/0.96))]" />
+      <HeroLink href={`/m/${m.username}`} heroKey={m.username} tint={artistTint(m.id)} className="press-card group relative block aspect-[4/5] md:aspect-auto md:h-[280px] overflow-hidden">
+        <PersonPhoto person={m} priority={priority} sizes="(min-width: 768px) 420px, 100vw" initialsSize={72} className="object-[50%_30%] transition duration-500 group-hover:scale-[1.03]" />
+        <span className="absolute inset-0 bg-[linear-gradient(180deg,transparent_58%,rgb(26_24_22/0.96))]" />
         {(asked || showSampleTag) && (
           <span className="absolute left-3 top-3 glass-thick h-8 px-3 rounded-full flex items-center text-footnote font-semibold">{asked ? `${first} wants to play with you` : "Example"}</span>
         )}

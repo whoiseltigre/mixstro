@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { logEvent } from "@/app/(app)/pmf-actions";
 import { BRAND_PATHS } from "./brand-icons";
 import { Sheet, SheetCloser } from "./sheet";
+import { toast } from "./toast";
 
 import { Icon } from "@/components/icon";
 type Props = {
@@ -37,6 +38,15 @@ export function SharePage({ username, firstName, mine, url, className = "", labe
   useEffect(() => {
     if (openNow && mine) markShared();
   }, [openNow, mine]);
+  // Drawing the story card takes a few seconds. Start as soon as the button is on screen (your own
+  // page) or touched (anyone's), so the card is there when the sheet opens instead of an empty box.
+  const warm = () => {
+    if (typeof window !== "undefined") new window.Image().src = story;
+  };
+  useEffect(() => {
+    if (mine) warm();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [mine, username]);
   const [copied, setCopied] = useState(false);
   const [canShareFiles, setCanShareFiles] = useState(false);
 
@@ -85,6 +95,20 @@ export function SharePage({ username, firstName, mine, url, className = "", labe
     }
   }
 
+  /** Instagram has no share link: phones hand it the story card; elsewhere save the card and copy the link. */
+  async function instagram() {
+    if (canShareFiles) return nativeShare();
+    try {
+      await navigator.clipboard.writeText(url);
+    } catch {}
+    const a = document.createElement("a");
+    a.href = story;
+    a.download = `${username}-mixstro.png`;
+    a.click();
+    counted("instagram");
+    toast("Card saved and link copied. Add both to your story.");
+  }
+
   const u = encodeURIComponent(url);
   const t = encodeURIComponent(text);
   const links = [
@@ -104,6 +128,8 @@ export function SharePage({ username, firstName, mine, url, className = "", labe
       <button
         type="button"
         onClick={() => setOpen(true)}
+        onPointerEnter={warm}
+        onTouchStart={warm}
         className={`h-12 rounded-full px-5 text-body font-semibold inline-flex items-center justify-center gap-2 transition ${
           variant === "solid" ? "bg-paper text-ink hover:bg-paper/90" : "bg-paper/10 border border-paper/14 backdrop-blur hover:bg-paper/16"
         } ${className}`}
@@ -132,7 +158,7 @@ export function SharePage({ username, firstName, mine, url, className = "", labe
 
             <div className="flex gap-4 items-center">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={story} alt="Your story card" width={108} height={192} className="w-[108px] h-[192px] rounded-field bg-riser object-cover shrink-0 border border-paper/10" />
+              <img src={story} alt="Your story card" width={108} height={192} className="w-[108px] h-[192px] rounded-field bg-riser skeleton-shimmer object-cover shrink-0 border border-paper/10" />
               <div className="flex flex-col gap-2.5 min-w-0">
                 <p className="text-subhead text-smoke leading-snug">
                   {mine ? "A story card for Instagram and TikTok, and a link that plays your music for anyone, no account needed." : "Anyone can open the link and play their music, no account needed."}
@@ -152,6 +178,23 @@ export function SharePage({ username, firstName, mine, url, className = "", labe
             </div>
 
             <ul className="grid grid-cols-4 gap-y-4 gap-x-2">
+              {/* Where musicians actually share: a text to the band, and Instagram. */}
+              <li>
+                <a href={`sms:?&body=${encodeURIComponent(`${text} ${url}`)}`} onClick={() => counted("messages")} className="flex flex-col items-center gap-1.5 group">
+                  <span className="size-12 rounded-full bg-paper/8 flex items-center justify-center transition group-hover:bg-paper/16">
+                    <Icon name="chat-circle" size={20} />
+                  </span>
+                  <span className="text-caption text-smoke">Messages</span>
+                </a>
+              </li>
+              <li>
+                <button type="button" onClick={instagram} className="w-full flex flex-col items-center gap-1.5 group">
+                  <span className="size-12 rounded-full bg-paper/8 flex items-center justify-center transition group-hover:bg-paper/16">
+                    <Mark id="instagram" size={20} />
+                  </span>
+                  <span className="text-caption text-smoke">Instagram</span>
+                </button>
+              </li>
               {links.map((l) => (
                 <li key={l.id}>
                   <a href={l.href} target="_blank" rel="noopener noreferrer" onClick={() => counted(l.id)} className="flex flex-col items-center gap-1.5 group">

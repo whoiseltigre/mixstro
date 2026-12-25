@@ -64,9 +64,9 @@ export default async function Profile({ params }: { params: Promise<{ username: 
       {/* Wide screens: the photo, who they are and Connect stay pinned on the left; their music scrolls on the right. */}
       <PageGlow photo={m.photo} />
       <div className="lg:sticky lg:top-[96px]">
-      <div className="relative h-[330px] md:h-[420px] lg:h-[460px] md:rounded-sheet md:overflow-hidden">
+      <div className="relative h-[420px] lg:h-[460px] md:rounded-sheet md:overflow-hidden">
         <div data-hero={m.username} className="absolute inset-0 overflow-hidden md:rounded-sheet">
-          <PersonPhoto person={m} priority sizes="(min-width: 768px) 760px, 100vw" initialsSize={88} className="object-[50%_40%]" under={<HeroUnderlay heroKey={m.username} />} />
+          <PersonPhoto person={m} priority sizes="(min-width: 768px) 760px, 100vw" initialsSize={88} className="object-[50%_30%]" under={<HeroUnderlay heroKey={m.username} />} />
         </div>
         <div className="absolute inset-x-0 bottom-0 h-[170px] bg-gradient-to-b from-ink/0 to-ink [view-transition-name:hero-shade]" />
         <div className="absolute inset-x-5 top-0 pt-safe mt-2 flex justify-between [view-transition-name:hero-controls]">
