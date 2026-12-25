@@ -1,47 +1,21 @@
 /**
  * Solid instrument icons, one per family, on a 64px grid with the optical padding built in.
  * Drawn in currentColor so the parent sets the color (Sundy's set, 2026-12-23).
- * Guitar is acoustic, Keys shows four big keys and Strings drops the bow, so each reads at 24px.
+ * Guitar (acoustic) and Bass (long-neck electric) are free MIT icons so the two never look alike;
+ * Keys shows four big keys and Strings drops the bow, so each reads at 24px.
  */
 const ART: Record<string, React.ReactNode> = {
   Guitar: (
-    <g transform="translate(33 31) rotate(40) scale(1.08) translate(-32 -29)">
-      <path d="M32 18C26 18 22 21 22 26C22 29 24 31 24 33C24 35 19 37 19 44C19 52 25 58 32 58C39 58 45 52 45 44C45 37 40 35 40 33C40 31 42 29 42 26C42 21 38 18 32 18Z M27.5 32a4.5 4.5 0 1 0 9 0a4.5 4.5 0 1 0 -9 0Z M27 47H37V49.6H27Z" fillRule="evenodd" />
-      <rect x={29.6} y={5} width={4.8} height={15} />
-      <rect x={28.4} y={0} width={7.2} height={7} rx={1.5} />
-      <rect x={25.6} y={1.2} width={3} height={1.8} rx={0.6} />
-      <rect x={25.6} y={4.2} width={3} height={1.8} rx={0.6} />
-      <rect x={35.4} y={1.2} width={3} height={1.8} rx={0.6} />
-      <rect x={35.4} y={4.2} width={3} height={1.8} rx={0.6} />
-    </g>
-  ),
-  // Not a family: the no-photo picture for electric guitarists, so they don't get an acoustic.
-  // Same pose, neck and headstock as Guitar, with a double-cut body and pickups.
-  ElectricGuitar: (
-    <g transform="translate(33 31) rotate(40) scale(1.08) translate(-32 -29)">
-      <path d="M29.6 26C29 22 27 21 25 22C22 23.5 22 27 23 30C24 33 20 35 19.5 41C19 50 25 58 32 58C39 58 45 52 45 44C45 38 41 36 41 33C41 30 43 28 42 25C41 22.5 38 22 37 24.5L34.4 26Z M27 38H37V41H27Z M27 44.5H37V47.5H27Z M26.5 51H37.5V53H26.5Z M40 50a1.5 1.5 0 1 0 3 0a1.5 1.5 0 1 0 -3 0Z" fillRule="evenodd" />
-      <rect x={29.6} y={6} width={4.8} height={21} />
-      <rect x={28.4} y={0} width={7.2} height={7.5} rx={1.5} />
-      <rect x={25.6} y={0.6} width={3} height={1.6} rx={0.6} />
-      <rect x={25.6} y={3} width={3} height={1.6} rx={0.6} />
-      <rect x={25.6} y={5.4} width={3} height={1.6} rx={0.6} />
-      <rect x={35.4} y={0.6} width={3} height={1.6} rx={0.6} />
-      <rect x={35.4} y={3} width={3} height={1.6} rx={0.6} />
-      <rect x={35.4} y={5.4} width={3} height={1.6} rx={0.6} />
-    </g>
+    // Phosphor "guitar" fill (MIT, phosphoricons.com), on its own 256 grid.
+    <svg x={4} y={4} width={56} height={56} viewBox="0 0 256 256">
+      <path d="m249.66 46.34l-40-40a8 8 0 0 0-11.32 11.32l2.35 2.34l-60.17 60.16c-22.79-11.86-48.31-10.87-63.77 4.58a42.3 42.3 0 0 0-9.39 14.37a8.24 8.24 0 0 1-7.55 4.89c-14.59.49-27.26 5.72-36.65 15.11C11.08 131.22 6 148.6 8.74 168.07C11.4 186.7 21.07 205.15 36 220s33.34 24.56 52 27.22a71 71 0 0 0 10.1.78c15.32 0 28.83-5.23 38.76-15.16c9.39-9.39 14.62-22.06 15.11-36.65a8.24 8.24 0 0 1 4.92-7.55a42.2 42.2 0 0 0 14.37-9.39c15.45-15.46 16.44-41 4.58-63.77L236 55.31l2.34 2.35a8 8 0 0 0 11.32-11.32m-156 159.31a8 8 0 0 1-11.31 0l-32-32a8 8 0 0 1 11.32-11.31l32 32a8 8 0 0 1-.01 11.31m42.14-45.86a28 28 0 1 1 0-39.59a28 28 0 0 1 0 39.59m31.06-58a87 87 0 0 0-6-6.68a85 85 0 0 0-6.69-6L176 67.31L188.69 80ZM200 68.68L187.32 56L212 31.31L224.69 44Z" />
+    </svg>
   ),
   Bass: (
-    <g transform="translate(2 2) scale(.9375) rotate(-34 32 32)">
-      <path d="M-2 33Q-2 20 11 22C21 24 24 15 36 20C36 23 27 21 27 29.7H51L55 26H65Q69 26 67 31L62 34.3H27C25 39 30 39 32 39C31 45 20 40 15 42Q-2 48 -2 33Z M7 27H10V37H7Z M15 26H18V34H15Z M20 31H23V38H20Z M9 40a1.4 1.4 0 1 0 2.8 0a1.4 1.4 0 1 0 -2.8 0" fillRule="evenodd" />
-      <rect x={51} y={26} width={1.8} height={5} rx={0.5} />
-      <circle cx={51.9} cy={25.5} r={1.7} />
-      <rect x={55.5} y={25.3} width={1.8} height={5} rx={0.5} />
-      <circle cx={56.4} cy={24.8} r={1.7} />
-      <rect x={60} y={24.6} width={1.8} height={5} rx={0.5} />
-      <circle cx={60.9} cy={24.1} r={1.7} />
-      <rect x={64.5} y={23.9} width={1.8} height={5} rx={0.5} />
-      <circle cx={65.4} cy={23.4} r={1.7} />
-    </g>
+    // Pullo "guitar-electric" fill (MIT, github.com/pullo-si/pullo-icons): long neck reads as a bass.
+    <svg x={4} y={4} width={56} height={56} viewBox="0 0 256 256">
+      <path d="m216.08 54.3l-85.32 85.31q1.6-.02 2.75-.06q1.09-.03 2.79-.33q1.2-.22 3.79-.79q2.42-.55 3.63-.77q2.29-.43 4.03-.54q2.76-.16 4.98.44q3.75 1.01 5.96 3.97q3.92 5.22 2 15.46q-.68 3.66-1.99 7.35q-1.38 3.86-3.18 6.98q-1.84 3.2-5.2 6.35q-1.75 1.65-5.52 4.64q-3.71 2.94-5.36 4.51q-2.46 2.33-3.86 4.55q-1.07 1.7-2.11 4.81q-.73 2.17-2.05 7.17q-.98 3.7-1.54 5.58q-.97 3.29-1.96 5.83q-2.8 7.12-7.06 11.38q-3.58 3.58-8.26 6.77q-4.73 3.22-9.91 5.59q-5.56 2.53-10.99 3.77q-6.15 1.4-11.65 1.02q-5.41-.37-11.59-2.53q-5.47-1.91-11.21-5.09q-5.37-2.98-10.41-6.75q-4.98-3.73-8.97-7.72q-4-4-7.73-8.98q-3.77-5.04-6.75-10.41q-3.18-5.74-5.09-11.21q-2.16-6.18-2.53-11.59q-.38-5.49.98-11.63q1.21-5.49 3.71-11.05q2.38-5.27 5.61-9.98q3.29-4.78 7-8.3q4.27-4.05 11.4-6.41q2.51-.83 5.77-1.58q1.85-.43 5.51-1.17q5.62-1.14 8-1.84q3.23-.96 4.79-2.07q2.1-1.5 4.05-4.38q.9-1.32 1.93-3.17q.66-1.18 1.96-3.68q2.17-4.19 3.44-6.25q2.34-3.82 4.91-6.38q2.73-2.74 6.12-5.49q3.27-2.65 6.67-4.93q7.92-5.32 13.31-6.55q3.43-.8 6.65-.38q3.7.49 6.63 2.49q3.19 2.19 4.87 5.75q1.55 3.3 1.55 7.35q0 2.2-.67 5.03q-.49 2.08-1.41 4.77q-1.05 3.11-3.75 9.84q-1.75 4.36-2.55 6.49l80.61-80.6l1.81-16.3a8 8 0 0 1 3.66-5.87l15.56-9.9a8 8 0 0 1 2.49-1.05l9.19-2.12a8 8 0 0 1 9.65 9.36l-1.41 7.07a8 8 0 0 1-2.36 4.26ZM82.17 149.69a8 8 0 0 0-11.32 0a8 8 0 0 0 0 11.32l27.2 27.2a8 8 0 0 0 11.32 0a8 8 0 0 0 0-11.32Zm5.71 48.69l-27.2-27.19a8 8 0 0 0-11.32 0a8 8 0 0 0 0 11.32l27.2 27.19a8 8 0 0 0 13.66-5.66a8 8 0 0 0-2.34-5.66" />
+    </svg>
   ),
   Drums: (
     <>
