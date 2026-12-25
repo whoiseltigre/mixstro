@@ -414,7 +414,7 @@ function EditForm({ hub, onDone }: { hub: BandHub; onDone: () => void }) {
         <label htmlFor="band-city" className={labelCls}>
           Based in
         </label>
-        <input id="band-city" value={city} onChange={(e) => setCity(e.target.value)} maxLength={80} placeholder="Echo Park, LA" className={input} />
+        <input id="band-city" value={city} onChange={(e) => setCity(e.target.value)} maxLength={80} placeholder="Neighborhood or city" className={input} />
       </div>
       <div className="flex flex-col gap-2">
         <label htmlFor="band-genres" className={labelCls}>
@@ -490,7 +490,7 @@ function ShowForm({ hub, onDone }: { hub: BandHub; onDone: () => void }) {
         <label htmlFor="show-city" className={labelCls}>
           City
         </label>
-        <input id="show-city" placeholder="Echo Park" maxLength={80} className={input} {...field("city")} />
+        <input id="show-city" placeholder="City" maxLength={80} className={input} {...field("city")} />
       </div>
       <div className="flex flex-col gap-2">
         <label htmlFor="show-ticket" className={labelCls}>

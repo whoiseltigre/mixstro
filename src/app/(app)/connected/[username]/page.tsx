@@ -18,10 +18,8 @@ export default async function Connected({ params }: { params: Promise<{ username
   const { person: m, viewerPhoto } = view;
   const first = callName(m);
   const overlap = m.distanceMi
-    ? `You're ${m.distanceMi} miles apart and both ${m.commitment.toLowerCase()}.`
-    : m.sameCommitment
-      ? `You're both ${m.commitment.toLowerCase()}.`
-      : `${first} plays ${m.instrument.toLowerCase()} around ${m.neighborhood}.`;
+    ? `${first} plays ${m.instrument.toLowerCase()}, ${m.distanceMi.toLocaleString("en-US")} ${m.distanceMi === 1 ? "mile" : "miles"} from you.`
+    : `${first} plays ${m.instrument.toLowerCase()} around ${m.neighborhood}.`;
 
   return (
     <main className="relative min-h-dvh md:min-h-[calc(100dvh-88px)] flex flex-col px-5 pt-safe pb-safe overflow-hidden md:max-w-[560px] md:mx-auto">

@@ -30,7 +30,7 @@ export function EditPostForm({ postId, opening, initial }: { postId: number; ope
         <h1 className="headline text-display-sm md:text-display">Edit your post</h1>
         <Field id="title" label="Headline" value={f.title} maxLength={80} required onChange={(e) => set({ title: e.target.value })} />
         <TextArea id="details" label="Details" value={f.details} maxLength={1000} rows={5} onChange={(e) => set({ details: e.target.value })} />
-        <Field id="where" label="Where" placeholder="Echo Park, Los Angeles" value={f.neighborhood} maxLength={80} onChange={(e) => set({ neighborhood: e.target.value })} />
+        <Field id="where" label="Where" placeholder="Neighborhood or city" value={f.neighborhood} maxLength={80} onChange={(e) => set({ neighborhood: e.target.value })} />
         <div className="flex flex-col gap-3">
           <ToggleRow on={f.paid} onChange={(paid) => set({ paid })}>It&rsquo;s paid</ToggleRow>
           {f.paid && <Field id="pay" label="Pay (optional)" placeholder="$300/day" value={f.pay} maxLength={40} onChange={(e) => set({ pay: e.target.value })} />}

@@ -98,7 +98,7 @@ export function TodayDeck({
           <p className="text-callout text-smoke text-pretty max-w-[520px]">
             {onlySamples
               ? "These are examples, so you can see how it works. Real musicians near you take their place as they join."
-              : "Picked for what you play, who you love and where you are. New every morning."}
+              : "The musicians nearest you, and what you have in common. New every morning."}
           </p>
         </header>
 
@@ -179,7 +179,8 @@ function LineupCard({
   const why =
     m.sample && !m.shared.length && m.distanceMi == null
       ? m.lookingFor
-      : whyYouTwo({ shared: m.shared.map((a) => a.name), commitment: m.commitment, sameCommitment: m.sameCommitment, sharedDays: m.sharedDays, distanceMi: m.distanceMi });
+      : // What you share, else what they said they're after, else nothing.
+        whyYouTwo({ shared: m.shared.map((a) => a.name), sharedDays: m.sharedDays, distanceMi: m.distanceMi }) || m.lookingFor;
   const artists = (m.shared.length ? m.shared : m.influences).slice(0, 4);
 
   return (
@@ -202,7 +203,7 @@ function LineupCard({
       </HeroLink>
 
       <div className="flex-1 p-4 pt-3 flex flex-col gap-3.5">
-        <p className="text-callout leading-[1.4] text-paper/85 text-pretty">{why}</p>
+        {why && <p className="text-callout leading-[1.4] text-paper/85 text-pretty">{why}</p>}
         {m.prompts?.[0] && (
           <Link href={`/m/${m.username}`} className="rounded-tile bg-paper/6 border border-paper/10 px-3.5 py-3 flex flex-col gap-0.5 transition hover:border-paper/30">
             <span className="text-caption font-semibold text-smoke">{m.prompts[0].q}</span>

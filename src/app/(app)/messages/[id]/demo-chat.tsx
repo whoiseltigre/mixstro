@@ -26,13 +26,13 @@ export function DemoChat({ person: m }: { person: Musician }) {
           <span className="text-caption font-medium">0:31</span>
         </div>
         <div className="self-start max-w-[78%] px-3.5 py-2.5 rounded-[20px_20px_20px_6px] bg-stage text-callout leading-[1.4] text-pretty">Ha, that riff is very Big Thief. I love it.</div>
-        <div className="self-start max-w-[78%] px-3.5 py-2.5 rounded-[20px_20px_20px_6px] bg-stage text-callout leading-[1.4] text-pretty">We have a rehearsal space in Silver Lake. Want to come play Thursday?</div>
+        <div className="self-start max-w-[78%] px-3.5 py-2.5 rounded-[20px_20px_20px_6px] bg-stage text-callout leading-[1.4] text-pretty">We have a rehearsal space downtown. Want to come play Thursday?</div>
         <div className="self-start w-[260px] rounded-card bg-stage p-3 flex flex-col gap-2.5 border border-paper/10">
           <div className="flex items-center gap-2">
             <Icon name="calendar-blank" size={18} />
             <span className="text-subhead font-semibold">Jam session</span>
           </div>
-          <span className="text-subhead text-smoke">Thu · 7:00 PM · Silver Lake</span>
+          <span className="text-subhead text-smoke">Thu · 7:00 PM · Rehearsal space</span>
           <div className="flex gap-2">
             <button className="flex-1 h-11 rounded-full bg-paper text-ink text-subhead font-semibold">I&apos;m in</button>
             <button className="flex-1 h-11 rounded-full border border-paper/20 text-subhead">Suggest time</button>

@@ -15,7 +15,7 @@ const RADII = [5, 10, 15, 25];
 type Reach = number | "remote";
 
 const HINTS: Record<BoardKind, { title: string; role: string; details: string }> = {
-  band_seeking: { title: "Drummer for a neo-soul trio", role: "Drummer", details: "We gig about once a month and rehearse Thursdays in Echo Park. Into D'Angelo, Hiatus Kaiyote." },
+  band_seeking: { title: "Drummer for a neo-soul trio", role: "Drummer", details: "We gig about once a month and rehearse Thursday nights. Into D'Angelo, Hiatus Kaiyote." },
   session: { title: "Rhythm guitar for an EP", role: "Rhythm guitar", details: "Three days at a studio in Studio City. Charts provided." },
   collab: { title: "Co-writer, folk and ambient", role: "Songwriter", details: "Remote is fine. I have a pile of half-finished songs." },
 };
@@ -196,7 +196,7 @@ export function NewPostForm({ neighborhood, signedIn, myRole }: { neighborhood: 
           <>
             <Field id="title" label="Headline" placeholder={hint.title} value={title} maxLength={80} required onChange={(e) => setTitle(e.target.value)} />
             <TextArea id="details" label="Details" value={details} maxLength={1000} rows={4} onChange={(e) => setDetails(e.target.value)} placeholder={hint.details} />
-            <Field id="where" label="Where" placeholder="Echo Park, Los Angeles" value={where} maxLength={80} onChange={(e) => setWhere(e.target.value)} />
+            <Field id="where" label="Where" placeholder="Neighborhood or city" value={where} maxLength={80} onChange={(e) => setWhere(e.target.value)} />
             <div className="flex flex-col gap-3">
               <ToggleRow on={paid} onChange={setPaid}>It&rsquo;s paid</ToggleRow>
               {paid && <Field id="pay" label="Pay (optional)" placeholder="$300/day" value={pay} maxLength={40} onChange={(e) => setPay(e.target.value)} />}
